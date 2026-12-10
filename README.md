@@ -1,132 +1,96 @@
-# PlayWise
+<div align="center">
 
-PlayWise is a game decision-support platform that helps players decide what to buy, download, save, or join. It brings game discovery, price tracking, hardware compatibility, wishlist activity, community comments, tournament registration discovery, and alerts into one workflow.\
-No more site hopping. Save your time and never miss a deal.
+# 🎮 PlayWise
 
-The goal is simple: reduce the time players spend jumping between store pages, specs pages, reviews, and event sites before deciding whether a game is worth their time and money.
+**One tab for everything you check before buying a game — live prices, deal history, "will it run?", wishlist, and tournaments.**
 
-## What PlayWise Does
+[![Live Demo](https://img.shields.io/badge/▶_Live-playwise--production.vercel.app-00C853?style=for-the-badge)](https://playwise-production.vercel.app/)
+&nbsp;
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat&logo=typescript&logoColor=white)
+![React](https://img.shields.io/badge/React-20232A?style=flat&logo=react&logoColor=61DAFB)
+![Express](https://img.shields.io/badge/Express_5-000000?style=flat&logo=express&logoColor=white)
+![Prisma](https://img.shields.io/badge/Prisma-2D3748?style=flat&logo=prisma&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=flat&logo=postgresql&logoColor=white)
 
-- Indexes a large game catalog with metadata, ratings, pricing signals, and event context.
-- Helps users check whether a game should run on their laptop or custom hardware specs.
-- Tracks pricing and historical price movement to support buy-or-wait decisions.
-- Lets users save games to a wishlist, react to games, and comment on game pages.
-- Finds tournament registration opportunities and links users to official registration pages.
-- Sends account, price, tournament, and newsletter-style email notifications.
-- Provides SEO-friendly routes, sitemap output, monitoring hooks, and production configuration.
+</div>
 
-## Core User Flows
+<!-- ⬇️ Record a 10-second screen capture of a game page (price → "will it run?" → add to wishlist), save it as docs/demo.gif, and uncomment the line below. A demo GIF at the top is the single biggest upgrade this README can get. -->
+<!-- ![PlayWise demo](docs/demo.gif) -->
 
-- A visitor browses or searches games from the catalog.
-- A user opens a game page and checks overview, compatibility, pricing, community feedback, and tournament opportunities.
-- A signed-in user can save the game, react, comment, set alerts, and receive notifications.
-- Admin-ready views expose subscriptions, notification deliveries, and operational data for future management.
+## Why it exists
 
-## Tech Stack
+Buying a game means tab-hopping: *Is it on sale? Was it ever cheaper? Will it run on my laptop? Is there a tournament for it?* You end up with a store page, a specs page, two deal trackers, and an events site open at once.
 
-- Frontend: React, TypeScript, Vite, React Router, Sentry React, responsive CSS.
-- Backend: Node.js, Express, REST APIs, Zod validation, JWT auth, Google OAuth, Nodemailer.
-- Database: PostgreSQL, Supabase-compatible connection strings, Prisma schema, SQL-backed persistence.
-- Integrations: IGDB, RAWG/metadata-style catalog sources, ITAD/CheapShark-style pricing, start.gg tournament discovery, Gemini assistant support, Sentry monitoring.
-- Deployment: Vercel for frontend assets and Render/Node hosting for the backend.
+**PlayWise answers all of that on one page**, so you can decide in seconds instead of minutes.
 
-## Project Structure
+## What it does
 
-```text
-.
-├── backend/
-│   ├── prisma/              # Prisma schema and database models
-│   ├── routes/              # Express route modules
-│   ├── utils/               # Catalog, notification, email, SEO, auth helpers
-│   └── server.js            # Backend entry point
-├── public/                  # Static frontend assets
-├── src/                     # React frontend source
-├── package.json             # Frontend scripts
-└── vite.config.ts           # Vite configuration
-```
+- 💸 **Price tracking + history** — current price plus how it's moved over time, so you know whether to buy now or wait.
+- 🔔 **Price & deal alerts** — set a target, get an email the moment a game drops.
+- 🖥️ **"Will it run?"** — check a game against your laptop or custom-rig specs before you spend.
+- 🏆 **Tournament finder** — surfaces registration for games you follow and links to the official sign-up (start.gg).
+- ❤️ **Wishlist + community** — save games, react, and leave comments on game pages.
+- 📬 **Notifications** — account, price, tournament, and newsletter emails, handled server-side.
 
-## Documentation
+## Tech stack
 
-- [Architecture](docs/ARCHITECTURE.md) explains the frontend, backend, data, and deployment shape.
-- [API overview](docs/API_OVERVIEW.md) maps route groups to product workflows.
-- [Environment](docs/ENVIRONMENT.md) lists the local and deployment configuration checklist.
+| Layer | Tools |
+|---|---|
+| **Frontend** | React 18 · TypeScript · Vite · React Router · Tailwind · Framer Motion · Sentry |
+| **Backend** | Node · Express 5 · Prisma · PostgreSQL · JWT + Google OAuth · Zod · Nodemailer · Helmet · rate-limiting · pino |
+| **Data & services** | IGDB / RAWG-style catalog · CheapShark / ITAD-style pricing · start.gg tournaments · Gemini assistant · Sentry monitoring |
+| **Deploy** | Vercel (web) · Node host (API) · Docker Compose for local full-stack |
 
-## Local Setup
+## Run it locally
 
-Install frontend dependencies:
+**Prerequisites:** Node 20+ and PostgreSQL (or just `docker compose up -d`).
 
 ```bash
+# 1 — install
 npm install
-```
-
-Install backend dependencies:
-
-```bash
 npm --prefix backend install
-```
 
-Create backend environment config:
+# 2 — configure the backend
+cp backend/.env.example backend/.env      # Windows: copy backend\.env.example backend\.env
 
-```bash
-copy backend\.env.example backend\.env
-```
-
-Push Prisma schema to the database:
-
-```bash
+# 3 — set up the database
 npm --prefix backend run db:push
-```
 
-Run the full app:
-
-```bash
+# 4 — run everything (build + API)
 npm start
 ```
 
-For development, run frontend and backend separately:
+Prefer running the two halves separately in dev:
 
 ```bash
-npm run dev:frontend
-npm run dev:backend
+npm run dev:frontend      # Vite dev server
+npm run dev:backend       # Express API with nodemon
 ```
 
-## Useful Scripts
+## Project structure
 
-```bash
-npm run build
-npm run preview
-npm run typecheck
-npm --prefix backend run db:generate
-npm --prefix backend run db:push
-npm --prefix backend run catalog:sync
+```text
+.
+├── src/                 # React + TypeScript frontend
+├── backend/
+│   ├── prisma/          # Prisma schema + models
+│   ├── routes/          # Express route modules
+│   ├── utils/           # catalog, pricing, notifications, email, auth
+│   └── server.js        # API entry point
+├── docs/                # architecture, API overview, environment
+└── docker-compose.yml   # local Postgres + full stack
 ```
 
-## Environment Notes
+## Docs
 
-Use `backend/.env.example` as the safe public template. Real secrets belong only in `backend/.env` or in deployment provider environment variables.
-
-Important optional integrations include:
-
-- `DATABASE_URL` for PostgreSQL/Supabase.
-- `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` for Google sign-in.
-- `IGDB_CLIENT_ID` and `IGDB_CLIENT_SECRET` for catalog enrichment.
-- `ITAD_API_KEY` and price cache settings for pricing workflows.
-- `STARTGG_API_TOKEN` for tournament registration discovery.
-- SMTP settings for verification emails and alerts.
-- `SENTRY_DSN` for backend monitoring.
-
-## Production Readiness
-
-PlayWise includes:
-
-- JWT authentication and OAuth account linking.
-- Email verification and account notification flows.
-- API validation and rate limiting.
-- Sentry monitoring hooks.
-- SEO routes for sitemap and robots output.
-- Environment-based configuration for local and deployed environments.
-- Background notification jobs for price and tournament workflows.
+[Architecture](docs/ARCHITECTURE.md) · [API overview](docs/API_OVERVIEW.md) · [Environment](docs/ENVIRONMENT.md)
 
 ## Status
 
-PlayWise is an active full-stack project focused on real product workflows: game discovery, decision support, user persistence, and automated alerts.
+Live and actively built. Bugs, ideas, and feature requests welcome — [open an issue](https://github.com/Kelpy2004/PlayWise/issues).
+
+---
+
+<div align="center">
+<sub>Built by <a href="https://github.com/Kelpy2004">Aryan Katiyar</a> · <a href="https://playwise-production.vercel.app/">Try it live →</a></sub>
+</div>

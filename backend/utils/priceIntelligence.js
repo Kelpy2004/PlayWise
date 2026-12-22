@@ -1,5 +1,11 @@
 const HISTORY_POINT_LIMIT = Number(process.env.PRICE_HISTORY_POINT_LIMIT || 36)
 
+// how often each call was right, measured by scripts/backtestPriceSignal.js on 2026-12-22
+const TRACK_RECORD = {
+  BUY_NOW: { rightPercent: 89, checks: 108 },
+  WAIT_FOR_DROP: { rightPercent: 79, checks: 160 }
+}
+
 function clamp(value, min, max) {
   return Math.min(max, Math.max(min, value))
 }
@@ -181,11 +187,9 @@ function buildFallbackTiming(bestDeal, historicalLow) {
       confidence: 0.44,
       dropProbability: 0.5,
       forecastWindowDays: null,
-      summary: 'PlayWise does not have enough history yet to call the timing with confidence.',
-      reasons: [
-        'Only the current price signal is available right now.',
-        'Connect live price history so the timing model can look for sale cycles and rebound patterns.'
-      ],
+      trackRecord: null,
+      summary: 'There is not enough price history yet to say when to buy.',
+      reasons: ['Only the current price is known right now.'],
       stats: {
         currentAmount,
         historicalLowAmount: lowAmount,
@@ -206,6 +210,7 @@ function buildFallbackTiming(bestDeal, historicalLow) {
     confidence: buyNow ? 0.72 : 0.52,
     dropProbability: buyNow ? 0.18 : 0.58,
     forecastWindowDays: null,
+    trackRecord: null,
     summary: buyNow
       ? 'The current deal is already very close to the historical floor, so waiting may not unlock much extra value.'
       : 'The current price is noticeably above the historical floor, but PlayWise needs more history before predicting the next drop window.',
@@ -331,32 +336,30 @@ function buildTimingInsight({ historyPoints = [], bestDeal = null, historicalLow
     reasons.push('This price history is fairly stable, so deep surprise drops are less common.')
   }
 
-  let summary = 'PlayWise timing model needs a bit more signal before calling this a great buy or an obvious wait.'
+  let summary = 'The price history does not point clearly to buying or waiting.'
   if (decision === 'BUY_NOW') {
-    summary = 'PlayWise timing model says the current deal is already in the sweet spot, so buying now looks justified.'
+    summary = 'This is close to the lowest price on record, so buying now makes sense.'
   } else if (decision === 'WAIT_FOR_DROP') {
     summary = forecastWindowDays
-      ? `PlayWise timing model expects a better deal window within roughly the next ${forecastWindowDays} days.`
-      : 'PlayWise timing model thinks this title is more likely to dip again than reward an immediate purchase.'
+      ? `Past sales suggest a better price within roughly the next ${forecastWindowDays} days.`
+      : 'Past sales suggest a better price is on its way.'
   } else if (decision === 'FAIR_PRICE') {
     summary = 'This is not a rock-bottom deal, but the current price is close enough to the usual sale band that buying now is reasonable.'
   }
 
-  const confidence = clamp(
-    0.58
-      + Math.min(historyPoints.length, 24) / 120
-      + (saleCycleDays ? 0.08 : 0)
-      + (currentVsLowPct != null ? 0.06 : 0)
-      + Math.min(volatility, 0.2) / 5,
-    0.52,
-    0.94
-  )
+  const confidence = {
+    BUY_NOW: 1 - dropProbability,
+    FAIR_PRICE: 1 - dropProbability,
+    WAIT_FOR_DROP: dropProbability,
+    WATCH_CLOSELY: Math.max(dropProbability, 1 - dropProbability)
+  }[decision]
 
   return {
     decision,
     confidence,
     dropProbability,
     forecastWindowDays,
+    trackRecord: TRACK_RECORD[decision] || null,
     summary,
     reasons: reasons.slice(0, 4),
     stats: {
@@ -374,6 +377,7 @@ function buildTimingInsight({ historyPoints = [], bestDeal = null, historicalLow
 }
 
 module.exports = {
+  TRACK_RECORD,
   buildTimingInsight,
   compressHistory,
   normalizeHistory

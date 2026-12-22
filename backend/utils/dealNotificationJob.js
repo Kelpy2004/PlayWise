@@ -1,111 +1,68 @@
 const { env } = require('../lib/env')
 const { logger } = require('../lib/logger')
-const { getPrisma, isDatabaseReady } = require('../lib/prisma')
-const { getAllRuntimeDealSubscriptions } = require('./runtimeStore')
-const { sendTypedNotification } = require('./notificationService')
-const { getDealsCache } = require('./dealsAggregator')
+const { getPrisma } = require('../lib/prisma')
+const { getDeals } = require('./dealsAggregator')
+const { findFailingRecipients, sendTypedNotification } = require('./notificationService')
 
-const BATCH_LIMIT = env.NOTIFICATION_BATCH_LIMIT || 200
-
-async function getActiveSubscriptions() {
-  if (isDatabaseReady()) {
-    const prisma = getPrisma()
-    return prisma.dealSubscription.findMany({
-      where: { isActive: true },
-      take: BATCH_LIMIT
-    })
-  }
-  return getAllRuntimeDealSubscriptions().filter((s) => s.isActive !== false)
+function isFree(deal) {
+  return deal.type === 'FREE_GAME' || deal.type === 'MISSION_FREE'
 }
 
-function shouldNotify(subscription, deal) {
-  // Respect subscription preferences
-  if (deal.type === 'FREE_GAME' || deal.type === 'MISSION_FREE') {
-    return subscription.notifyFreeGames !== false
-  }
-  if (deal.type === 'DISCOUNT') {
-    if (!subscription.notifyDiscounts) return false
-    const minPct = subscription.minDiscountPct || 75
-    return (deal.discountPct || 0) >= minPct
-  }
-  return true
+function isWanted(subscription, deal) {
+  if (isFree(deal)) return subscription.notifyFreeGames
+  return subscription.notifyDiscounts && (deal.discountPct || 0) >= subscription.minDiscountPct
 }
 
 function isNewDeal(deal, lastNotifiedAt) {
-  if (!lastNotifiedAt) return true
-  const dealCreated = new Date(deal.createdAt || deal.startsAt || 0).getTime()
-  const lastNotified = new Date(lastNotifiedAt).getTime()
-  return dealCreated > lastNotified
+  return !lastNotifiedAt || new Date(deal.createdAt) > lastNotifiedAt
 }
 
 async function runDealNotificationCycle() {
-  const cache = getDealsCache()
-  if (!cache.data.length) return
-
-  const subscriptions = await getActiveSubscriptions()
+  const prisma = getPrisma()
+  const subscriptions = await prisma.dealSubscription.findMany({
+    where: { isActive: true },
+    take: env.NOTIFICATION_BATCH_LIMIT
+  })
   if (!subscriptions.length) return
 
-  // Only notify about active deals
-  const activeDeals = cache.data.filter((d) => d.isActive !== false)
-  if (!activeDeals.length) return
+  const deals = await getDeals()
+  const failing = await findFailingRecipients([...new Set(subscriptions.map((subscription) => subscription.email))])
 
-  let sent = 0
-  for (const sub of subscriptions) {
-    const newDeals = activeDeals.filter(
-      (deal) => shouldNotify(sub, deal) && isNewDeal(deal, sub.lastNotifiedAt)
-    )
+  let sentCount = 0
+  for (const subscription of subscriptions) {
+    if (failing.has(subscription.email)) continue
+
+    const newDeals = deals.filter((deal) => isWanted(subscription, deal) && isNewDeal(deal, subscription.lastNotifiedAt))
     if (!newDeals.length) continue
 
-    // Group deals for one email
-    const freeDeals = newDeals.filter((d) => d.type === 'FREE_GAME' || d.type === 'MISSION_FREE')
-    const discountDeals = newDeals.filter((d) => d.type === 'DISCOUNT')
-
-    try {
-      await sendTypedNotification({
-        type: 'DEAL_ALERT',
-        email: sub.email,
-        userId: sub.userId || null,
-        payload: {
-          freeGames: freeDeals.slice(0, 10).map((d) => ({
-            title: d.title,
-            store: d.store,
-            url: d.url,
-            endsAt: d.endsAt
-          })),
-          discounts: discountDeals.slice(0, 10).map((d) => ({
-            title: d.title,
-            store: d.store,
-            discountPct: d.discountPct,
-            dealPrice: d.dealPrice,
-            originalPrice: d.originalPrice,
-            currency: d.currency,
-            url: d.url
-          })),
-          totalFree: freeDeals.length,
-          totalDiscounts: discountDeals.length
-        }
-      })
-
-      // Update lastNotifiedAt
-      if (isDatabaseReady()) {
-        const prisma = getPrisma()
-        await prisma.dealSubscription.update({
-          where: { id: sub.id },
-          data: { lastNotifiedAt: new Date() }
-        })
+    const freeGames = newDeals.filter(isFree)
+    const discounts = newDeals.filter((deal) => !isFree(deal))
+    const sent = await sendTypedNotification({
+      type: 'DEAL_ALERT',
+      email: subscription.email,
+      userId: subscription.userId,
+      payload: {
+        freeGames: freeGames.slice(0, 10).map(({ title, store, url, endsAt }) => ({ title, store, url, endsAt })),
+        discounts: discounts.slice(0, 10).map(({ title, store, discountPct, dealPrice, originalPrice, currency, url }) => ({
+          title, store, discountPct, dealPrice, originalPrice, currency, url
+        })),
+        totalFree: freeGames.length,
+        totalDiscounts: discounts.length
       }
-
-      sent++
-    } catch (error) {
-      logger.warn({ error, email: sub.email }, 'Deal notification failed for subscriber')
+    })
+    if (!sent) {
+      failing.add(subscription.email)
+      continue
     }
 
-    if (sent >= BATCH_LIMIT) break
+    await prisma.dealSubscription.update({
+      where: { id: subscription.id },
+      data: { lastNotifiedAt: new Date() }
+    })
+    sentCount++
   }
 
-  if (sent > 0) {
-    logger.info({ sent }, 'Deal notifications dispatched')
-  }
+  if (sentCount) logger.info({ sent: sentCount }, 'Deal notifications dispatched')
 }
 
 module.exports = {

@@ -1,96 +1,71 @@
-const { getPrisma, isDatabaseReady } = require('../lib/prisma')
-const { addRuntimeNotificationDelivery } = require('./runtimeStore')
+const { getPrisma } = require('../lib/prisma')
 const { sendEmail } = require('./emailService')
-const {
-  dealAlertEmail,
-  newsletterCampaignEmail,
-  priceAlertEmail,
-  tournamentLiveEmail,
-  tournamentSoonEmail
-} = require('./emailTemplates')
+const { dealAlertEmail, priceAlertEmail, tournamentDigestEmail } = require('./emailTemplates')
 
-function resolveTemplate(type, payload) {
-  if (type === 'PRICE_DROP' || type === 'PRICE_TARGET') {
-    return priceAlertEmail(payload)
-  }
-  if (type === 'TOURNAMENT_SOON') {
-    return tournamentSoonEmail(payload)
-  }
-  if (type === 'TOURNAMENT_LIVE') {
-    return tournamentLiveEmail(payload)
-  }
-  if (type === 'DEAL_ALERT') {
-    return dealAlertEmail(payload)
-  }
-  return newsletterCampaignEmail(payload)
+const RETRY_AFTER_MS = 60 * 60 * 1000
+
+const TEMPLATES = {
+  PRICE_DROP: priceAlertEmail,
+  PRICE_TARGET: priceAlertEmail,
+  DEAL_ALERT: dealAlertEmail
 }
 
-async function writeDeliveryLog(data) {
-  if (isDatabaseReady()) {
-    const prisma = getPrisma()
-    let safeTournamentId = data.tournamentId || null
-
-    // External providers (e.g. PandaScore) may send ids that do not exist in our Tournament table.
-    // To avoid FK failures, only persist tournamentId when the record exists locally.
-    if (safeTournamentId) {
-      const existingTournament = await prisma.tournament.findUnique({
-        where: { id: safeTournamentId },
-        select: { id: true }
-      })
-      if (!existingTournament) {
-        safeTournamentId = null
-      }
-    }
-
-    return prisma.notificationDelivery.create({
-      data: {
-        ...data,
-        tournamentId: safeTournamentId
-      }
-    })
-  }
-
-  return addRuntimeNotificationDelivery({
-    ...data,
-    sentAt: data.sentAt ? data.sentAt.toISOString() : null,
-    updatedAt: new Date().toISOString()
-  })
-}
-
-async function sendTypedNotification({
-  type,
-  email,
-  userId = null,
-  gameSlug = null,
-  tournamentId = null,
-  payload = {}
-}) {
-  const template = resolveTemplate(type, payload)
-  const sendResult = await sendEmail({
-    to: email,
-    subject: template.subject,
-    html: template.html
-  })
-
-  const status = sendResult.status || (sendResult.ok ? 'SENT' : 'FAILED')
-  const sentAt = status === 'SENT' ? new Date() : null
-
-  const log = await writeDeliveryLog({
-    type,
-    channel: 'EMAIL',
-    status,
+function deliveryRow({ email, userId, result, ...rest }) {
+  return {
+    ...rest,
+    status: result.status,
     recipientEmail: email,
-    userId,
-    gameSlug,
-    tournamentId,
-    payload,
-    errorMessage: sendResult.error || null,
-    sentAt
-  })
+    userId: userId || null,
+    errorMessage: result.error || null,
+    sentAt: result.ok ? new Date() : null
+  }
+}
 
-  return { sendResult, log }
+// the jobs run every few minutes, so without a pause a dead mail server gets a failed row per alert per run
+async function findFailingRecipients(emails) {
+  const failures = await getPrisma().notificationDelivery.findMany({
+    where: {
+      status: 'FAILED',
+      recipientEmail: { in: emails },
+      createdAt: { gt: new Date(Date.now() - RETRY_AFTER_MS) }
+    },
+    distinct: ['recipientEmail'],
+    select: { recipientEmail: true }
+  })
+  return new Set(failures.map((failure) => failure.recipientEmail))
+}
+
+async function sendTypedNotification({ type, email, userId, gameSlug = null, payload }) {
+  const { subject, html } = TEMPLATES[type](payload)
+  const result = await sendEmail({ to: email, subject, html })
+  await getPrisma().notificationDelivery.create({ data: deliveryRow({ type, email, userId, result, gameSlug, payload }) })
+  return result.ok
+}
+
+async function sendTournamentDigest({ email, userId, announcements }) {
+  const { subject, html } = tournamentDigestEmail(announcements)
+  const result = await sendEmail({ to: email, subject, html })
+
+  // a row per event is what stops repeats, a failed send only needs one
+  const logged = result.ok ? announcements : announcements.slice(0, 1)
+  await getPrisma().notificationDelivery.createMany({
+    data: logged.map(({ type, tournament }) =>
+      deliveryRow({
+        type,
+        email,
+        userId,
+        result,
+        gameSlug: tournament.gameSlug,
+        tournamentId: tournament.id,
+        payload: { tournamentTitle: tournament.title, startsAt: tournament.startsAt, tournamentSlug: tournament.slug }
+      })
+    )
+  })
+  return result.ok
 }
 
 module.exports = {
+  findFailingRecipients,
+  sendTournamentDigest,
   sendTypedNotification
 }

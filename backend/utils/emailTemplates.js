@@ -63,39 +63,29 @@ function priceAlertEmail({ gameTitle, gameSlug, currentPrice, targetPrice, reaso
   })
 }
 
-function tournamentSoonEmail({ tournamentTitle, startsAt, gameSlug }) {
+function tournamentDigestEmail(announcements) {
+  const soon = announcements.filter(({ type }) => type === 'TOURNAMENT_SOON')
+  const live = announcements.filter(({ type }) => type === 'TOURNAMENT_LIVE')
+  const listed = [...soon, ...live].slice(0, 10)
+  const hiddenCount = announcements.length - listed.length
+  const summary = [soon.length && `${soon.length} starting soon`, live.length && `${live.length} live now`]
+    .filter(Boolean)
+    .join(', ')
+
   return renderLayout({
-    title: `PlayWise tournament reminder: ${tournamentTitle} starts soon`,
-    heading: `${tournamentTitle} starts soon`,
-    intro: 'Your tournament subscription is active, and this event is about to begin.',
+    title: `PlayWise tournaments: ${summary}`,
+    heading: `Tournaments: ${summary}`,
+    intro: 'These events match the tournament alerts you set up.',
     bodyLines: [
-      `Start time: ${new Date(startsAt).toLocaleString()}`,
-      'Jump in now to register, warm up, and review your setup.'
+      ...listed.map(({ type, tournament }) =>
+        type === 'TOURNAMENT_LIVE'
+          ? `Live now: ${tournament.title}`
+          : `Starts ${new Date(tournament.startsAt).toLocaleString('en-US', { timeZone: 'UTC' })} UTC: ${tournament.title}`
+      ),
+      ...(hiddenCount ? [`And ${hiddenCount} more on PlayWise.`] : [])
     ],
-    ctaLabel: 'Open PlayWise',
-    ctaUrl: siteUrl(gameSlug ? `/games/${gameSlug}` : '/games')
-  })
-}
-
-function tournamentLiveEmail({ tournamentTitle, gameSlug }) {
-  return renderLayout({
-    title: `PlayWise tournament live: ${tournamentTitle}`,
-    heading: `${tournamentTitle} is live now`,
-    intro: 'A tournament you subscribed to is now live.',
-    bodyLines: ['Open PlayWise to check details and join quickly.'],
-    ctaLabel: 'Open live tournament',
-    ctaUrl: siteUrl(gameSlug ? `/games/${gameSlug}` : '/games')
-  })
-}
-
-function newsletterCampaignEmail({ heading, intro, lines = [] }) {
-  return renderLayout({
-    title: `PlayWise newsletter: ${heading}`,
-    heading,
-    intro,
-    bodyLines: lines,
-    ctaLabel: 'Visit PlayWise',
-    ctaUrl: siteUrl('/games')
+    ctaLabel: 'Open tournaments',
+    ctaUrl: siteUrl('/tournaments')
   })
 }
 
@@ -118,7 +108,7 @@ function dealAlertEmail({ freeGames = [], discounts = [], totalFree = 0, totalDi
     (g) => `FREE: ${g.title} on ${g.store}${g.endsAt ? ` (ends ${new Date(g.endsAt).toLocaleDateString()})` : ''}`
   )
   const discountLines = discounts.slice(0, 5).map(
-    (d) => `${d.discountPct}% off: ${d.title} on ${d.store} — ${d.currency || '$'}${d.dealPrice} (was ${d.currency || '$'}${d.originalPrice})`
+    (d) => `${d.discountPct}% off: ${d.title} on ${d.store}, ${d.currency} ${d.dealPrice} (was ${d.currency} ${d.originalPrice})`
   )
 
   const bodyLines = []
@@ -178,11 +168,9 @@ function signInNoticeEmail({ username, providerLabel, siteUrl }) {
 
 module.exports = {
   dealAlertEmail,
-  newsletterCampaignEmail,
   passwordResetEmail,
   priceAlertEmail,
   signInNoticeEmail,
-  tournamentLiveEmail,
-  tournamentSoonEmail,
+  tournamentDigestEmail,
   welcomeEmail
 }

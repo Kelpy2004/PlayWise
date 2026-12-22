@@ -1,10 +1,8 @@
 const { env } = require('../lib/env')
-const { logger } = require('../lib/logger')
-const { getPrisma, isDatabaseReady } = require('../lib/prisma')
+const { getPrisma } = require('../lib/prisma')
 const { loadGames } = require('./gameCatalog')
 const { getPriceSnapshot } = require('./priceTracker')
-const { sendTypedNotification } = require('./notificationService')
-const { getAllRuntimePriceAlerts, upsertRuntimePriceAlert } = require('./runtimeStore')
+const { findFailingRecipients, sendTypedNotification } = require('./notificationService')
 
 function resolveCurrentAmount(snapshot) {
   if (typeof snapshot?.bestDeal?.amount === 'number') {
@@ -19,108 +17,61 @@ function resolveCurrentAmount(snapshot) {
   return Math.min(...pricedStores)
 }
 
-function shouldNotify(alert, currentAmount) {
-  const hasTarget = typeof alert.targetPrice === 'number'
-  const targetReached = hasTarget && currentAmount <= alert.targetPrice
-  const droppedSinceLastSeen = typeof alert.lastSeenPrice === 'number' && currentAmount < alert.lastSeenPrice
-  const changedSinceNotify = alert.lastNotifiedPrice == null || currentAmount !== alert.lastNotifiedPrice
-
-  if (!changedSinceNotify) {
-    return { notify: false, reason: null }
-  }
-
-  if (targetReached) {
-    return { notify: true, reason: 'TARGET_REACHED' }
-  }
-
-  if (droppedSinceLastSeen) {
-    return { notify: true, reason: 'PRICE_DROPPED' }
-  }
-
-  return { notify: false, reason: null }
+function getAlertType(alert, currentAmount) {
+  if (alert.lastNotifiedPrice === currentAmount) return null
+  if (typeof alert.targetPrice === 'number' && currentAmount <= alert.targetPrice) return 'PRICE_TARGET'
+  if (typeof alert.lastSeenPrice === 'number' && currentAmount < alert.lastSeenPrice) return 'PRICE_DROP'
+  return null
 }
 
 async function runPriceAlertCycle() {
-  try {
-    const games = await loadGames()
-    const titleBySlug = new Map(games.map((game) => [game.slug, game.title]))
+  const prisma = getPrisma()
+  const alerts = await prisma.priceAlert.findMany({
+    where: { isActive: true },
+    take: env.NOTIFICATION_BATCH_LIMIT
+  })
+  if (!alerts.length) return
 
-    if (isDatabaseReady()) {
-      const prisma = getPrisma()
-      const alerts = await prisma.priceAlert.findMany({
-        where: { isActive: true },
-        take: env.NOTIFICATION_BATCH_LIMIT
-      })
+  const titleBySlug = new Map((await loadGames()).map((game) => [game.slug, game.title]))
+  const failing = await findFailingRecipients([...new Set(alerts.map((alert) => alert.email))])
 
-      for (const alert of alerts) {
-        const snapshot = await getPriceSnapshot(alert.gameSlug, { title: titleBySlug.get(alert.gameSlug) })
-        const currentAmount = resolveCurrentAmount(snapshot)
-        if (typeof currentAmount !== 'number') continue
+  for (const alert of alerts) {
+    // leaving the alert untouched keeps the price drop pending until email works again
+    if (failing.has(alert.email)) continue
 
-        const decision = shouldNotify(alert, currentAmount)
-        if (decision.notify) {
-          await sendTypedNotification({
-            type: decision.reason === 'TARGET_REACHED' ? 'PRICE_TARGET' : 'PRICE_DROP',
-            email: alert.email,
-            userId: alert.userId || null,
-            gameSlug: alert.gameSlug,
-            payload: {
-              gameTitle: titleBySlug.get(alert.gameSlug) || alert.gameSlug,
-              gameSlug: alert.gameSlug,
-              currentPrice: snapshot?.bestDeal?.currentPrice || String(currentAmount),
-              targetPrice: alert.targetPrice,
-              reason: decision.reason
-            }
-          })
-        }
+    const gameTitle = titleBySlug.get(alert.gameSlug)
+    const snapshot = await getPriceSnapshot(alert.gameSlug, { title: gameTitle })
+    const currentAmount = resolveCurrentAmount(snapshot)
+    if (currentAmount === null) continue
 
-        await prisma.priceAlert.update({
-          where: { id: alert.id },
-          data: {
-            lastSeenPrice: currentAmount,
-            ...(decision.notify ? { lastNotifiedPrice: currentAmount, lastTriggeredAt: new Date() } : {})
-          }
-        })
-      }
-      return
-    }
-
-    const runtimeAlerts = getAllRuntimePriceAlerts().filter((alert) => alert.isActive)
-    for (const alert of runtimeAlerts.slice(0, env.NOTIFICATION_BATCH_LIMIT)) {
-      const snapshot = await getPriceSnapshot(alert.gameSlug, { title: titleBySlug.get(alert.gameSlug) })
-      const currentAmount = resolveCurrentAmount(snapshot)
-      if (typeof currentAmount !== 'number') continue
-
-      const decision = shouldNotify(alert, currentAmount)
-      if (decision.notify) {
-        await sendTypedNotification({
-          type: decision.reason === 'TARGET_REACHED' ? 'PRICE_TARGET' : 'PRICE_DROP',
-          email: alert.email,
-          userId: alert.userId || null,
+    const type = getAlertType(alert, currentAmount)
+    if (type) {
+      const sent = await sendTypedNotification({
+        type,
+        email: alert.email,
+        userId: alert.userId,
+        gameSlug: alert.gameSlug,
+        payload: {
+          gameTitle: gameTitle || alert.gameSlug,
           gameSlug: alert.gameSlug,
-          payload: {
-            gameTitle: titleBySlug.get(alert.gameSlug) || alert.gameSlug,
-            gameSlug: alert.gameSlug,
-            currentPrice: snapshot?.bestDeal?.currentPrice || String(currentAmount),
-            targetPrice: alert.targetPrice,
-            reason: decision.reason
-          }
-        })
-      }
-
-      if (alert.userId) {
-        upsertRuntimePriceAlert(alert.userId, {
-          ...alert,
-          lastSeenPrice: currentAmount,
-          ...(decision.notify
-            ? { lastNotifiedPrice: currentAmount, lastTriggeredAt: new Date().toISOString() }
-            : {}),
-          updatedAt: new Date().toISOString()
-        })
+          currentPrice: snapshot.bestDeal?.currentPrice || String(currentAmount),
+          targetPrice: alert.targetPrice,
+          reason: type === 'PRICE_TARGET' ? 'TARGET_REACHED' : 'PRICE_DROPPED'
+        }
+      })
+      if (!sent) {
+        failing.add(alert.email)
+        continue
       }
     }
-  } catch (error) {
-    logger.error({ error }, 'Price alert notification cycle failed')
+
+    await prisma.priceAlert.update({
+      where: { id: alert.id },
+      data: {
+        lastSeenPrice: currentAmount,
+        ...(type ? { lastNotifiedPrice: currentAmount, lastTriggeredAt: new Date() } : {})
+      }
+    })
   }
 }
 

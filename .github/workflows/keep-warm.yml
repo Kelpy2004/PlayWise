@@ -1,0 +1,14 @@
+name: Keep API warm
+
+# render's free tier sleeps after 15 idle minutes, and the first visitor then waits for a cold start
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - run: curl --fail --silent --show-error --max-time 90 https://playwise-cda1.onrender.com/api/health

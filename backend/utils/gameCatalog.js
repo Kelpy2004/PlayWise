@@ -271,8 +271,12 @@ async function loadGames() {
       averageRating: true, image: true, banner: true,
       imdbRating: true, imdbRatingRank: true, imdbPopularityRank: true,
     },
-    orderBy: [{ popularityScore: 'desc' }, { averageRating: 'desc' }, { title: 'asc' }],
-    take: Math.max(3000, Number(env.IGDB_TOP_GAMES_LIMIT) || 500)
+    // postgres puts empty values first when sorting downwards
+    orderBy: [
+      { popularityScore: { sort: 'desc', nulls: 'last' } },
+      { averageRating: { sort: 'desc', nulls: 'last' } },
+      { title: 'asc' }
+    ]
   })
 
   const parsedDbGames = dbGames.map(mapDbGameToCatalog)

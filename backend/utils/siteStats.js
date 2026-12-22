@@ -14,7 +14,7 @@ function withTimeout(promise) {
   ])
 }
 
-// the in-memory catalog stops at the top 3000 games, so the full count comes from the database
+// counting in the database is much cheaper than loading every game
 async function countGames() {
   return isDatabaseReady() ? getPrisma().game.count() : (await loadGames()).length
 }

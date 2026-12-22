@@ -2,6 +2,9 @@
   "framework": "vite",
   "buildCommand": "vite build",
   "outputDirectory": "dist",
+  "git": {
+    "deploymentEnabled": { "feature/*": false, "fix/*": false, "dependabot/**": false }
+  },
   "rewrites": [
     { "source": "/games/:slug", "destination": "/api/game-page?slug=:slug" },
     { "source": "/sitemap.xml", "destination": "https://playwise-cda1.onrender.com/sitemap.xml" },

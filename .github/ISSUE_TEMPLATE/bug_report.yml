@@ -1,0 +1,41 @@
+name: Bug report
+description: Something on the site or in the code doesn't work as it should
+labels: [bug]
+body:
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Say what you saw and what you expected. Screenshots help.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open the Deals page
+        2. Click ...
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where did you see it?
+      options:
+        - Live site
+        - Local run in demo mode
+        - Local run with Postgres
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Browser and device
+      placeholder: Chrome on Android
+  - type: textarea
+    id: logs
+    attributes:
+      label: Console or server output
+      description: Remove any keys, tokens or email addresses first.
+      render: text

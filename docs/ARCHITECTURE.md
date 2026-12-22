@@ -40,12 +40,12 @@ Prices are stored as floats. They come from third-party APIs as display values a
 
 ## Demo mode
 
-When `DATABASE_URL` is empty, every route falls back to an in-memory store in `backend/utils/runtimeStore.js`, which is saved to `backend/data/runtime-store.json` between restarts. This lets anyone run the whole app without a database. Tests use the same store, with disk persistence turned off.
+When `DATABASE_URL` is empty, routes fall back to an in-memory store in `backend/utils/runtimeStore.js`, which is saved to `backend/data/runtime-store.json` between restarts. This lets anyone run the app without a database. Alert emails and unsubscribing are the parts that need one. Tests use the same store, with disk persistence turned off.
 
 ## Auth
 
 - Passwords are hashed with bcrypt (12 rounds).
-- Sessions are JWTs signed with `JWT_SECRET`. Each token type has its own audience (session, password reset, OAuth state), so a token issued for one purpose is rejected everywhere else.
+- Sessions are JWTs signed with `JWT_SECRET`. Each token type has its own audience (session, password reset, OAuth state, unsubscribe), so a token issued for one purpose is rejected everywhere else.
 - A password reset link carries a fingerprint of the current password hash. Once the password changes the fingerprint no longer matches, so each link works only once. The update itself is a compare-and-set on the old hash.
 - OAuth state is a short-lived signed token, which protects the callback from forged requests.
 - An OAuth sign-in only links to an existing account when the provider says the email is verified. Microsoft does not guarantee that for every account type, so Microsoft emails are never used for linking.

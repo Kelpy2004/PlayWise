@@ -36,14 +36,14 @@ async function findFailingRecipients(emails) {
 }
 
 async function sendTypedNotification({ type, email, userId, gameSlug = null, payload }) {
-  const { subject, html } = TEMPLATES[type](payload)
+  const { subject, html } = TEMPLATES[type]({ ...payload, email })
   const result = await sendEmail({ to: email, subject, html })
   await getPrisma().notificationDelivery.create({ data: deliveryRow({ type, email, userId, result, gameSlug, payload }) })
   return result.ok
 }
 
 async function sendTournamentDigest({ email, userId, announcements }) {
-  const { subject, html } = tournamentDigestEmail(announcements)
+  const { subject, html } = tournamentDigestEmail({ email, announcements })
   const result = await sendEmail({ to: email, subject, html })
 
   // a row per event is what stops repeats, a failed send only needs one

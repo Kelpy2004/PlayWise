@@ -26,6 +26,7 @@ The Express backend serves a REST API under `/api`. Each route module in `backen
 | `/api/news` | `news.js` | News feed, sources and news for one game. |
 | `/api/tournaments` | `tournaments.js` | Tournament listings and subscriptions. |
 | `/api/newsletter` | `newsletter.js` | Newsletter sign-up and unsubscribe. |
+| `/api/unsubscribe` | `unsubscribe.js` | Stops deal, price or tournament alerts using the signed link from an email. |
 | `/api/recommendations` | `recommendations.js` | Buy-now or wait recommendation for a game. |
 | `/api/assistant` | `assistant.js` | Assistant replies. |
 | `/api/contact` | `contact.js` | Contact form. |

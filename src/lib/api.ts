@@ -213,6 +213,8 @@ export const api = {
     request<{ ok: boolean; message: string }>('/auth/forgot-password', { method: 'POST', body }),
   resetPassword: (body: { token: string; password: string }) =>
     request<{ ok: boolean; message: string }>('/auth/reset-password', { method: 'POST', body }),
+  unsubscribe: (token: string) =>
+    request<{ email: string; alerts: string }>('/unsubscribe', { method: 'POST', body: { token } }),
   sendContact: (body: { name: string; email: string; message: string }) =>
     request<ContactResponse>('/contact', { method: 'POST', body }),
   fetchComments: (slug: string, token?: string | null) => request<CommentRecord[]>(`/comments/${slug}`, { token }),

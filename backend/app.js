@@ -30,6 +30,7 @@ const ROUTES = {
   '/api/assistant': './routes/assistant',
   '/api/tournaments': './routes/tournaments',
   '/api/newsletter': './routes/newsletter',
+  '/api/unsubscribe': './routes/unsubscribe',
   '/api/admin/notifications': './routes/adminNotifications',
   '/api/deals': './routes/deals',
   '/api/admin/deals': './routes/adminDeals',

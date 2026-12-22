@@ -1,9 +1,15 @@
 const { env } = require('../lib/env')
+const { signUnsubscribeToken } = require('../lib/tokens')
 
 function siteUrl(path) {
   const origin = (env.APP_ORIGIN || 'https://playwise.gg').replace(/\/+$/, '')
   if (!path || path.startsWith('http')) return path || origin
   return origin + (path.startsWith('/') ? path : `/${path}`)
+}
+
+function buildUnsubscribeUrl(email, alerts) {
+  const query = new URLSearchParams({ alerts, token: signUnsubscribeToken(email, alerts) })
+  return siteUrl(`/unsubscribe?${query}`)
 }
 
 function escapeHtml(value) {
@@ -19,12 +25,15 @@ function escapeAttribute(value) {
   return escapeHtml(value).replace(/`/g, '&#96;')
 }
 
-function renderLayout({ title, heading, intro, bodyLines = [], ctaLabel, ctaUrl, footerNote }) {
+function renderLayout({ title, heading, intro, bodyLines = [], ctaLabel, ctaUrl, footerNote, unsubscribeUrl }) {
   const bodyHtml = bodyLines
     .map((line) => `<p style="margin:0 0 10px;line-height:1.55;color:#1b2a36;">${escapeHtml(line)}</p>`)
     .join('')
   const ctaHtml = ctaLabel && ctaUrl
     ? `<p style="margin:18px 0 0;"><a href="${escapeAttribute(ctaUrl)}" style="display:inline-block;padding:10px 16px;border-radius:10px;background:#b1fa50;color:#0b1600;text-decoration:none;font-weight:700;">${escapeHtml(ctaLabel)}</a></p>`
+    : ''
+  const unsubscribeHtml = unsubscribeUrl
+    ? ` <a href="${escapeAttribute(unsubscribeUrl)}" style="color:#6b7f91;">Unsubscribe</a>`
     : ''
 
   return {
@@ -38,14 +47,14 @@ function renderLayout({ title, heading, intro, bodyLines = [], ctaLabel, ctaUrl,
           ${bodyHtml}
           ${ctaHtml}
           <hr style="border:none;border-top:1px solid #edf2f7;margin:18px 0;" />
-          <p style="margin:0;font-size:12px;color:#6b7f91;">${escapeHtml(footerNote || 'You are receiving this because you subscribed in PlayWise.')}</p>
+          <p style="margin:0;font-size:12px;color:#6b7f91;">${escapeHtml(footerNote || 'You are receiving this because you subscribed in PlayWise.')}${unsubscribeHtml}</p>
         </div>
       </div>
     `.trim()
   }
 }
 
-function priceAlertEmail({ gameTitle, gameSlug, currentPrice, targetPrice, reason }) {
+function priceAlertEmail({ email, gameTitle, gameSlug, currentPrice, targetPrice, reason }) {
   return renderLayout({
     title: `PlayWise price alert: ${gameTitle}`,
     heading: `Price update for ${gameTitle}`,
@@ -59,11 +68,12 @@ function priceAlertEmail({ gameTitle, gameSlug, currentPrice, targetPrice, reaso
     ],
     ctaLabel: 'Open game page',
     ctaUrl: siteUrl(`/games/${gameSlug}`),
-    footerNote: 'You can disable this alert anytime from your PlayWise account.'
+    footerNote: 'You are receiving this because you set a price alert on PlayWise.',
+    unsubscribeUrl: buildUnsubscribeUrl(email, 'price')
   })
 }
 
-function tournamentDigestEmail(announcements) {
+function tournamentDigestEmail({ email, announcements }) {
   const soon = announcements.filter(({ type }) => type === 'TOURNAMENT_SOON')
   const live = announcements.filter(({ type }) => type === 'TOURNAMENT_LIVE')
   const listed = [...soon, ...live].slice(0, 10)
@@ -85,7 +95,8 @@ function tournamentDigestEmail(announcements) {
       ...(hiddenCount ? [`And ${hiddenCount} more on PlayWise.`] : [])
     ],
     ctaLabel: 'Open tournaments',
-    ctaUrl: siteUrl('/tournaments')
+    ctaUrl: siteUrl('/tournaments'),
+    unsubscribeUrl: buildUnsubscribeUrl(email, 'tournaments')
   })
 }
 
@@ -103,7 +114,7 @@ function welcomeEmail({ username, loginUrl }) {
   })
 }
 
-function dealAlertEmail({ freeGames = [], discounts = [], totalFree = 0, totalDiscounts = 0 }) {
+function dealAlertEmail({ email, freeGames = [], discounts = [], totalFree = 0, totalDiscounts = 0 }) {
   const freeLines = freeGames.slice(0, 5).map(
     (g) => `FREE: ${g.title} on ${g.store}${g.endsAt ? ` (ends ${new Date(g.endsAt).toLocaleDateString()})` : ''}`
   )
@@ -131,7 +142,8 @@ function dealAlertEmail({ freeGames = [], discounts = [], totalFree = 0, totalDi
     bodyLines,
     ctaLabel: 'View All Deals',
     ctaUrl: siteUrl('/deals'),
-    footerNote: 'You are receiving this because you subscribed to deal alerts on PlayWise.'
+    footerNote: 'You are receiving this because you subscribed to deal alerts on PlayWise.',
+    unsubscribeUrl: buildUnsubscribeUrl(email, 'deals')
   })
 }
 

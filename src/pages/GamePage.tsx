@@ -3,6 +3,7 @@ import {
   type CSSProperties, type FormEvent,
   type PointerEvent as ReactPointerEvent,
 } from 'react'
+import { createPortal } from 'react-dom'
 import { Link, useParams } from 'react-router-dom'
 import {
   motion,
@@ -627,8 +628,8 @@ export default function GamePage() {
       <div style={{ background: 'var(--deep)', minHeight: '100vh', fontFamily: "'Outfit', system-ui, sans-serif", color: 'var(--ds-text)', overflowX: 'hidden' }}>
 
         {/* ── Tournament Popup ── */}
-        {tournamentPopupOpen && (
-          <div style={{ position: 'fixed', inset: 0, zIndex: 120, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(0,0,0,0.45)', padding: 16 }}>
+        {tournamentPopupOpen && createPortal(
+          <div className="pw" style={{ position: 'fixed', inset: 0, zIndex: 700, fontFamily: "'Outfit', system-ui, sans-serif", display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(0,0,0,0.45)', padding: 16 }}>
             <motion.div initial={{ opacity: 0, scale: 0.95, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }}
               style={{ position: 'relative', width: '100%', maxWidth: 480, borderRadius: 20, border: '1px solid var(--card-border)', background: 'var(--card-bg)', padding: 28, boxShadow: '0 30px 70px rgba(0,0,0,0.5)' }}>
               <button type="button" onClick={handleDismissTournamentPopup} style={{ position: 'absolute', right: 12, top: 12, width: 32, height: 32, borderRadius: 8, border: '1px solid var(--card-border)', background: 'none', cursor: 'pointer', color: 'var(--ds-muted)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -648,7 +649,8 @@ export default function GamePage() {
                 </motion.button>
               </div>
             </motion.div>
-          </div>
+          </div>,
+          document.body
         )}
 
         {/* ══════════════════════════════════════════════════════════════ */}

@@ -64,6 +64,8 @@ test('offers tournament alerts when the game has tournaments', async () => {
   openGamePage('valorant', [FINALS])
 
   await vi.waitFor(() => expect(document.body.textContent).toContain(POPUP), 3000)
+  // inside the page the site header would cover it
+  expect(document.getElementById('root')!.textContent).not.toContain(POPUP)
 })
 
 test('does not offer tournament alerts for a game without any', async () => {

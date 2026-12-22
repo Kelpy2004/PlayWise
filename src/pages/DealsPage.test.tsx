@@ -145,3 +145,11 @@ test('saving keeps price alerts for games the page does not list', async () => {
 
   expect(changes).toEqual(['POST /deals/price-alerts'])
 })
+
+test('the alert window opens outside the page, where the site header cannot cover it', async () => {
+  openDealsPage()
+
+  await openAlerts()
+
+  expect(document.querySelector('#root [role="dialog"]')).toBeNull()
+})

@@ -83,7 +83,7 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-test('the game list is only downloaded once the alert window opens', async () => {
+test('for guests the game list is only downloaded once the alert window opens', async () => {
   openDealsPage()
   await findButton('Set alert for deals')
   const countGameRequests = () => vi.mocked(fetch).mock.calls.filter(([url]) => String(url).includes('/games')).length
@@ -93,6 +93,15 @@ test('the game list is only downloaded once the alert window opens', async () =>
   await openAlerts()
 
   await vi.waitFor(() => expect(countGameRequests()).toBe(1))
+})
+
+test('a signed-in player sees how many games they track before opening the alert window', async () => {
+  window.localStorage.removeItem('playwise-alerts')
+  window.localStorage.setItem('playwise-token', 'token')
+
+  openDealsPage({ priceAlerts: ['hades'] })
+
+  await vi.waitFor(() => expect(document.body.textContent).toContain('1 tracked'))
 })
 
 test('saving waits for the game list, so a picked game is never dropped', async () => {

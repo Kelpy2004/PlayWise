@@ -133,11 +133,13 @@ export default function DealsPage() {
   const [alertQuery, setAlertQuery] = useState('')
   const [alertList, setAlertList] = useState<string[]>([])
   const [alertSaving, setAlertSaving] = useState(false)
+  const [dealEmails, setDealEmails] = useState(false)
   const [catalog, setCatalog] = useState<Array<{ title: string; slug: string }>>([])
   const rootRef = useRef<HTMLDivElement>(null)
   const alertEmailRef = useRef<HTMLInputElement>(null)
   // gameSlugs that already have an active server-side alert (for save-time diffing)
   const serverSlugsRef = useRef<Set<string>>(new Set())
+  const savedDealEmailsRef = useRef(false)
 
   useEffect(() => {
     let ignore = false
@@ -186,17 +188,33 @@ export default function DealsPage() {
       try {
         const alerts = await api.fetchPriceAlerts(token)
         if (ignore) return
-        const active = alerts.filter((a) => a.isActive)
-        serverSlugsRef.current = new Set(active.map((a) => a.gameSlug))
-        const titleBySlug = new Map(catalog.map((c) => [c.slug, c.title]))
-        const titles = active.map((a) => titleBySlug.get(a.gameSlug)).filter((t): t is string => Boolean(t))
-        if (titles.length) setAlertList((prev) => [...new Set([...prev, ...titles])])
+        const activeSlugs = new Set(alerts.filter((a) => a.isActive).map((a) => a.gameSlug))
+        // the catalog isn't every game, tracking an alert we can't list would delete it on save
+        const listed = catalog.filter((c) => activeSlugs.has(c.slug))
+        serverSlugsRef.current = new Set(listed.map((c) => c.slug))
+        if (listed.length) setAlertList((prev) => [...new Set([...prev, ...listed.map((c) => c.title)])])
       } catch {
         /* keep local list */
       }
     })()
     return () => { ignore = true }
   }, [token, catalog])
+
+  useEffect(() => {
+    if (!token) return
+    let ignore = false
+    void (async () => {
+      try {
+        const isOn = (await api.fetchDealSubscriptions(token)).length > 0
+        if (ignore) return
+        savedDealEmailsRef.current = isOn
+        setDealEmails(isOn)
+      } catch {
+        /* the box stays unticked, saving then changes nothing */
+      }
+    })()
+    return () => { ignore = true }
+  }, [token])
 
   const persistAlerts = (list: string[]) => {
     try {
@@ -218,7 +236,8 @@ export default function DealsPage() {
 
   const saveAlerts = async () => {
     const email = alertEmailRef.current?.value.trim() || user?.email || ''
-    if (!alertList.length) { toast('Add at least one game to track'); return }
+    const hadAlerts = serverSlugsRef.current.size > 0 || savedDealEmailsRef.current
+    if (!alertList.length && !dealEmails && !hadAlerts) { toast('Add at least one game to track'); return }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { toast('Enter a valid email to get alerts'); alertEmailRef.current?.focus(); return }
     persistAlerts(alertList)
     setAlertSaving(true)
@@ -228,22 +247,25 @@ export default function DealsPage() {
     const results = await Promise.allSettled([
       ...slugs.map((gameSlug) => api.createDealPriceAlert({ email, gameSlug }, token)),
       ...removed.map((gameSlug) => api.removeDealPriceAlert({ email, gameSlug }, token)),
-      api.subscribeToDealAlerts({ email, notifyFreeGames: true, notifyDiscounts: true }, token),
+      dealEmails && api.subscribeToDealAlerts({ email, notifyFreeGames: true, notifyDiscounts: true }, token),
+      !dealEmails && savedDealEmailsRef.current && api.unsubscribeFromDealAlerts({ email }, token),
     ])
     setAlertSaving(false)
 
     const created = results.slice(0, slugs.length)
     const okCount = created.filter((r) => r.status === 'fulfilled').length
-    if (okCount > 0) {
-      serverSlugsRef.current = new Set(slugs.filter((_, i) => created[i].status === 'fulfilled'))
-      setAlertOpen(false)
-      toast(`${okCount} ${okCount === 1 ? 'alert' : 'alerts'} set — we'll email ${email}`)
-    } else if (results.at(-1)?.status === 'fulfilled') {
-      setAlertOpen(false)
-      toast(`Deal digest on — we'll email ${email} about free games & big drops`)
-    } else {
+    const isRestSaved = results.slice(slugs.length).every((r) => r.status === 'fulfilled')
+    if (!isRestSaved || (slugs.length > 0 && okCount === 0)) {
       toast('Could not reach the alert service — your list is saved, try again soon')
+      return
     }
+
+    serverSlugsRef.current = new Set(slugs.filter((_, i) => created[i].status === 'fulfilled'))
+    savedDealEmailsRef.current = dealEmails
+    setAlertOpen(false)
+    if (okCount > 0) toast(`${okCount} ${okCount === 1 ? 'alert' : 'alerts'} set — we'll email ${email}`)
+    else if (dealEmails) toast(`Deal digest on — we'll email ${email} about free games & big drops`)
+    else toast('Your alerts are updated')
   }
 
   const searchCatalog = useMemo(
@@ -566,6 +588,10 @@ export default function DealsPage() {
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--tx3,#736c92)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></svg>
                 <input ref={alertEmailRef} type="email" placeholder="you@email.com" style={{ flex: 1, background: 'none', border: 'none', outline: 'none', color: 'var(--tx,#f6f4ff)', font: 'inherit', fontSize: 15 }} />
               </div>
+              <label style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 11, fontSize: 13.5, color: 'var(--tx2,#aaa3c6)', lineHeight: 1.45, cursor: 'pointer' }}>
+                <input type="checkbox" checked={dealEmails} onChange={(e) => setDealEmails(e.target.checked)} style={{ width: 18, height: 18, flexShrink: 0, accentColor: 'var(--lime)', cursor: 'pointer' }} />
+                Also email me about free games and big discounts
+              </label>
 
               <div style={{ fontFamily: 'var(--fm)', fontSize: 11, fontWeight: 700, letterSpacing: '.1em', color: 'var(--tx3,#736c92)', textTransform: 'uppercase', margin: '18px 0 8px' }}>Find a game</div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, background: 'var(--bg,#0b0a12)', border: '2.5px solid var(--bd,#f6f4ff)', borderRadius: 12, padding: '10px 13px', boxShadow: '3px 3px 0 var(--hard)' }}>

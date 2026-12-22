@@ -74,7 +74,7 @@ function SourceFilters({
   return (
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 9 }}>
       <button type="button" className="press" onClick={() => onSelect('all')} style={pill(active === 'all')}>
-        All <span style={{ fontFamily: 'var(--fm)', fontSize: 11 }}>{totalCount}</span>
+        All <span style={{ fontFamily: 'var(--fm)', fontSize: 11, minWidth: '3ch' }}>{totalCount || ''}</span>
       </button>
       {SOURCE_ORDER.map((slug) => {
         const src = sources.find((s) => s.slug === slug)
@@ -84,7 +84,7 @@ function SourceFilters({
           <button key={slug} type="button" className="press" onClick={() => onSelect(slug)} style={pill(on, style.accent)}>
             <span style={{ width: 9, height: 9, borderRadius: 3, background: style.accent, border: '1.5px solid currentColor' }} />
             {style.name}
-            {src ? <span style={{ fontFamily: 'var(--fm)', fontSize: 11 }}>{src.count}</span> : null}
+            <span style={{ fontFamily: 'var(--fm)', fontSize: 11, minWidth: '2ch' }}>{src?.count}</span>
           </button>
         )
       })}
@@ -96,7 +96,7 @@ function SourceFilters({
 function FeaturedNewsCard({ item }: { item: NewsItem }) {
   return (
     <a href={item.url} target="_blank" rel="noreferrer" className="leadcard" style={{ display: 'block', textDecoration: 'none', color: 'var(--tx,#f6f4ff)', ...card, borderRadius: 20, overflow: 'hidden', boxShadow: '6px 7px 0 var(--hard)' }}>
-      <div style={{ position: 'relative', aspectRatio: '16 / 8', width: '100%', overflow: 'hidden', borderBottom: '2.5px solid var(--bd,#f6f4ff)', background: 'var(--panel,#120f1f)' }}>
+      <div style={{ position: 'relative', aspectRatio: '16 / 8', minHeight: 340, width: '100%', overflow: 'hidden', borderBottom: '2.5px solid var(--bd,#f6f4ff)', background: 'var(--panel,#120f1f)' }}>
         {item.image ? (
           <img src={item.image} alt={item.title} loading="lazy" className="lead-img-zoom" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
         ) : (

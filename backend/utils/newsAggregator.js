@@ -218,13 +218,17 @@ const STEAM_GLOBAL_APP_IDS = [
   '1971870', // Helldivers 2
 ]
 
+// steam mixes in russian news sites, so ask for spare stories and drop those
+const SPARE_STORIES = 15
+
 async function fetchSteamGameNews(appId, count = 5) {
   try {
-    const url = `https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/?appid=${appId}&count=${count}&maxlength=600`
+    const url = `https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/?appid=${appId}&count=${count + SPARE_STORIES}&maxlength=600`
     const response = await fetchWithTimeout(url, { headers: { Accept: 'application/json' } })
     if (!response.ok) return []
     const json = await response.json()
-    return Array.isArray(json?.appnews?.newsitems) ? json.appnews.newsitems : []
+    const stories = Array.isArray(json?.appnews?.newsitems) ? json.appnews.newsitems : []
+    return stories.filter((story) => !/\p{Script=Cyrillic}/u.test(story.title)).slice(0, count)
   } catch (error) {
     logger.warn({ error: error.message, appId }, 'Steam news fetch failed')
     return []

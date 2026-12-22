@@ -84,15 +84,15 @@ router.get(
         lead(amount) over w as "nextAmount",
         amount - lag(amount)  over w as "changeFromPrev",
         round(
-          ((amount - lag(amount) over w) / nullif(lag(amount) over w, 0)) * 100,
+          (((amount - lag(amount) over w) / nullif(lag(amount) over w, 0)) * 100)::numeric,
           1
-        ) as "pctChange",
+        )::float as "pctChange",
         min(amount)  over () as "allTimeLow",
         max(amount)  over () as "allTimeHigh",
         round(avg(amount) over (
           order by "recordedAt"
           rows between 6 preceding and current row
-        ), 2) as "movingAvg7"
+        )::numeric, 2)::float as "movingAvg7"
       from "PriceHistoryEntry"
       where "gameSlug" = $1
       window w as (order by "recordedAt")

@@ -1,9 +1,11 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 
-const PAGES = ['/', '/games', '/games/assassins-creed', '/deals', '/tournaments', '/news', '/open-source', '/privacy', '/login']
+const PAGES = ['/', '/games', '/games/assassins-creed', '/deals', '/tournaments', '/news', '/open-source', '/developers', '/privacy', '/login']
 
 test.beforeEach(async ({ page }) => {
+  // game covers come from other sites, and one slow picture would stall a test
+  await page.route((url) => url.hostname !== 'localhost', (route) => route.abort())
   await page.addInitScript(() => sessionStorage.setItem('pw.intro.played', '1'))
 })
 
@@ -20,6 +22,8 @@ for (const path of PAGES) {
     const isTooWide = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)
     expect(isTooWide, 'the page scrolls sideways').toBe(false)
 
+    // text that is still fading in counts as too faint
+    await page.waitForFunction(() => document.getAnimations().every((animation) => animation.playState !== 'running' || animation.effect?.getComputedTiming().endTime === Infinity))
     const { violations } = await new AxeBuilder({ page }).analyze()
     expect(violations.map(({ id, nodes }) => `${id}: ${nodes[0].html}`)).toEqual([])
   })
@@ -38,6 +42,13 @@ test('an unknown game says so', async ({ page }) => {
   await page.goto('/games/not-a-real-game')
 
   await expect(page.getByRole('heading', { name: 'This game was not found' })).toBeVisible()
+})
+
+test('the API page shows a real answer', async ({ page }) => {
+  await page.goto('/developers')
+  await page.getByRole('button', { name: 'Try it: Search games' }).click()
+
+  await expect(page.getByLabel('Answer')).toContainText('assassins-creed')
 })
 
 test('someone can sign up, save a game and delete the account', async ({ page }, { project }) => {

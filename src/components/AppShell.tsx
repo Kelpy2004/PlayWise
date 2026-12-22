@@ -13,6 +13,7 @@ import AskPlayWise from './shell/AskPlayWise'
 
 const INTRO_FLAG = 'pw.intro.played'
 const FOOTER_LINKS = [
+  { to: '/developers', label: 'API' },
   { to: '/privacy', label: 'Privacy' },
   { to: '/terms', label: 'Terms' },
   { to: '/cookies', label: 'Cookie Policy' }

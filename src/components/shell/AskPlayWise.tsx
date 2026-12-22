@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { useLocation } from 'react-router-dom'
+import { matchPath, useLocation } from 'react-router-dom'
 
 import { api } from '../../lib/api'
 import { useAuth } from '../../context/AuthContext'
@@ -15,16 +15,9 @@ const GREETING: BotMsg = {
   text: "Hey! I'm your PlayWise buddy 🎮 Ask me for the cheapest price on any game, what's free this week, or who's live right now.",
 }
 
-function botFallback(q: string): string {
-  q = (q || '').toLowerCase()
-  if (q.includes('free')) return 'This week Fall Guys and Control are FREE on Epic 🎉 Grab them before the rotation flips!'
-  if (q.includes('cyberpunk')) return 'Cyberpunk 2077 is at its lowest ever — $8.99 on Steam (−85% off $59.99). 🔥'
-  if (q.includes('elden')) return 'Elden Ring is $29.99 on Steam right now (−50%). Solid time to jump in.'
-  if (q.includes('baldur')) return "Baldur's Gate 3 is $35.99 on GOG (−40%) — DRM-free too."
-  if (q.includes('live') || q.includes('tournament') || q.includes('esport')) return 'Valorant Champions and the CS2 Major are LIVE right now! 🏆 Peek the Tournaments rail for the bracket.'
-  if (q.includes('cheap') || q.includes('deal') || q.includes('price') || q.includes('discount')) return "Top deal today: Cyberpunk 2077 at $8.99. Name a game and I'll hunt its best price across all 7 stores!"
-  return "I track deals, free games, tournaments and news across 7 stores. Try 'what's free this week?' or 'cheapest Elden Ring?' 🎮"
-}
+const UNREACHABLE = "I couldn't reach the server just now. Give it a minute and ask again, or check the Deals and Tournaments pages."
+// the server rejects a chat with more than 16 messages
+const MAX_HISTORY = 15
 
 export default function AskPlayWise() {
   const [open, setOpen] = useState(false)
@@ -58,14 +51,15 @@ export default function AskPlayWise() {
     try {
       const chat: AssistantChatMessage[] = history
         .filter((m) => m.role !== 'typing' && m.text)
+        .slice(-MAX_HISTORY)
         .map((m) => ({ role: m.role === 'user' ? 'user' : 'assistant', content: m.text as string }))
       chat.push({ role: 'user', content: q })
-      const res = await api.askAssistant({ messages: chat, pagePath: location.pathname }, token)
-      answer = res?.reply || ''
+      const gameSlug = matchPath('/games/:slug', location.pathname)?.params.slug
+      const res = await api.askAssistant({ messages: chat, pagePath: location.pathname, gameSlug }, token)
+      answer = res.reply
     } catch {
-      answer = ''
+      answer = UNREACHABLE
     }
-    if (!answer) answer = botFallback(q)
     setMsgs((prev) => [...prev.filter((m) => m.role !== 'typing'), { role: 'bot', text: answer }])
     setBusy(false)
   }

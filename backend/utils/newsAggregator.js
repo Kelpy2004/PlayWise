@@ -4,7 +4,7 @@
  * Pulls news from 6 store/platform sources:
  *   - Steam (REST API: ISteamNews/GetNewsForApp/v2)
  *   - Xbox Wire (RSS: news.xbox.com)
- *   - NVIDIA GeForce blog (RSS: blogs.nvidia.com)
+ *   - NVIDIA blog, gaming posts (RSS: blogs.nvidia.com)
  *   - Epic Games (HTML scrape from epicgames.com/site/en-US/news)
  *   - Ubisoft News (RSS: news.ubisoft.com)
  *   - EA News (HTML scrape from ea.com/news)
@@ -309,8 +309,7 @@ async function fetchXboxNews() {
 
 /* ─────────────────── 3. NVIDIA GEFORCE (RSS) ─────────────────── */
 
-const NVIDIA_RSS_URL = 'https://blogs.nvidia.com/feed/'
-const NVIDIA_GEFORCE_KEYWORDS = /\b(geforce|rtx|gpu|gaming|game ready|dlss|reflex|gfn|ai pc|nvidia app|driver|graphics|broadcast)\b/i
+const NVIDIA_RSS_URL = 'https://blogs.nvidia.com/blog/category/gaming/feed/'
 
 async function fetchNvidiaNews() {
   try {
@@ -328,8 +327,6 @@ async function fetchNvidiaNews() {
         const pub = it.pubDate ? new Date(it.pubDate).toISOString() : new Date().toISOString()
         const image = extractFirstImageFromHtml(html) || it.enclosure || it.mediaContent || it.mediaThumbnail
         if (!title || !url) return null
-        // Filter to gaming/GeForce-related content (blog covers AI/datacenter too)
-        if (!NVIDIA_GEFORCE_KEYWORDS.test(`${title} ${summary}`)) return null
         return {
           id: `nvidia-${hashString(url)}`,
           title,

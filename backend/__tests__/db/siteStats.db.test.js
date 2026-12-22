@@ -6,7 +6,7 @@ beforeAll(connectPrisma)
 afterAll(disconnectPrisma)
 beforeEach(resetDatabase)
 
-it('counts every game in the database, past the 3000 the catalog keeps in memory', async () => {
+it('counts every game in the database', async () => {
   await getPrisma().game.createMany({
     data: Array.from({ length: 3200 }, (_, i) => ({ slug: `game-${i}`, title: `Game ${i}` }))
   })

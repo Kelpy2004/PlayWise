@@ -20,6 +20,8 @@ function findMentionedGame(games, message) {
   for (const game of games) {
     const title = normalizeWords(game.title)
     if (title.length < MIN_TITLE_LENGTH || title.length <= bestLength) continue
+    // people asking about live tournaments don't mean the game called Live
+    if (title === 'live') continue
     if (!question.includes(` ${title} `)) continue
     best = game
     bestLength = title.length
@@ -27,7 +29,7 @@ function findMentionedGame(games, message) {
   return best
 }
 
-// the loaded catalog is only the top games, so a named game can be missing from it and still be found by slug
+// a game can also go by a slug that differs from its title
 function guessGameSlug(message) {
   const words = normalizeWords(message).split(' ')
   if (!words.some((word) => PRICE_WORDS.has(word))) return null

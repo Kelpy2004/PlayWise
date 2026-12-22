@@ -22,6 +22,7 @@ The frontend handles discovery, game pages, the wishlist, auth screens and the a
 - `src/data/gameLibrary.json` is the curated list of featured and open-source games. It ships as its own chunk, so only the pages that read it download it.
 - `api/game-page.ts` is a small Vercel function that builds the first HTML of a game page, with the title, text, link preview tags and the game's data already in it. The app then takes over without asking for the game again. Vercel keeps the result for ten minutes.
 - The build writes a separate HTML file for each fixed page, such as `/deals`, using the titles in `src/lib/pageMeta.ts`.
+- `src/lib/sizedImage.ts` asks for pictures at the size the page needs. Epic and Microsoft resize their own. Steam event art and NVIDIA blog pictures go through Vercel's resizer, with the allowed hosts and width set in `vercel.json`. If it refuses a picture, the page loads the original.
 
 ## Backend
 

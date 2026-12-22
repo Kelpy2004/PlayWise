@@ -21,7 +21,7 @@
 }
 
 /* ── PlayWise Dashboard Design System (GamePage) ─────────────────────────── */
-:root {
+:root, [data-theme="dark"] {
   --deep:        #06060f;
   --ds-surface:  #0c0c1a;
   --panel:       #111126;

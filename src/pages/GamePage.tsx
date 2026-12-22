@@ -192,7 +192,7 @@ function PriceHistoryPlot({ points }: { points: PriceHistoryPoint[] }) {
         </div>
         <div style={{ textAlign: 'right' }}>
           <span style={{ fontSize: 9, color: 'var(--muted-solid)', textTransform: 'uppercase', letterSpacing: '0.1em', display: 'block' }}>{formatDate(activePoint.timestamp)}</span>
-          <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 12, fontWeight: 600, color: 'var(--cyan)' }}>{activePoint.store || 'Tracked store'}</span>
+          <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 12, fontWeight: 600, color: 'var(--cyan-tx)' }}>{activePoint.store || 'Tracked store'}</span>
         </div>
       </div>
       <svg viewBox={`0 0 ${width} ${height}`} style={{ width: '100%', height: '100%', overflow: 'visible' }} role="img" aria-label="Game price history chart"
@@ -634,7 +634,7 @@ export default function GamePage() {
               <button type="button" onClick={handleDismissTournamentPopup} style={{ position: 'absolute', right: 12, top: 12, width: 32, height: 32, borderRadius: 8, border: '1px solid var(--card-border)', background: 'none', cursor: 'pointer', color: 'var(--ds-muted)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <Icon name="close" size={16} />
               </button>
-              <span style={{ fontSize: 9, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.2em', color: 'var(--cyan)' }}>Tournament Alerts</span>
+              <span style={{ fontSize: 9, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.2em', color: 'var(--cyan-tx)' }}>Tournament Alerts</span>
               <h4 style={{ fontSize: 22, fontWeight: 900, margin: '8px 0', color: 'var(--ds-text)' }}>Stay updated for live events</h4>
               <p style={{ fontSize: 14, color: 'var(--ds-muted)', marginBottom: 20 }}>Get notified when tournaments for <strong style={{ color: 'var(--ds-text)' }}>{currentGame.title}</strong> go live.</p>
               <div style={{ display: 'flex', gap: 10 }}>
@@ -664,7 +664,7 @@ export default function GamePage() {
               radial-gradient(ellipse 70% 50% at 25% 30%, rgba(0,212,255,0.12), transparent),
               radial-gradient(ellipse 60% 40% at 75% 60%, rgba(59,167,255,0.08), transparent),
               radial-gradient(ellipse 50% 50% at 50% 90%, rgba(255,45,120,0.05), transparent),
-              linear-gradient(180deg, #06060f 0%, #080818 40%, #0a0a20 70%, var(--deep) 100%)
+              linear-gradient(180deg, #06060f 0%, #080818 40%, #0a0a20 90%, var(--deep) 100%)
             `,
           }} />
 
@@ -701,7 +701,8 @@ export default function GamePage() {
           }} />
 
           {/* Hero content — vertically centered */}
-          <div style={{
+          <div data-theme="dark" style={{
+            color: 'var(--ds-text)',
             position: 'relative', zIndex: 10, margin: 'auto 0',
             padding: '6rem clamp(1.5rem, 5vw, 5rem) 5rem',
             maxWidth: 1400, width: '100%', marginInline: 'auto',
@@ -714,13 +715,13 @@ export default function GamePage() {
                 <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05, duration: 0.5, ease }}
                   style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 20 }}>
                   <span style={{ width: 28, height: 2, borderRadius: 1, background: 'var(--cyan)' }} />
-                  <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.18em', textTransform: 'uppercase', color: 'var(--cyan)' }}>PlayWise // Game Intel</span>
+                  <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.18em', textTransform: 'uppercase', color: 'var(--cyan-tx)' }}>PlayWise // Game Intel</span>
                 </motion.div>
 
                 {/* Chips */}
                 <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1, duration: 0.5, ease }}
                   style={{ display: 'flex', gap: 8, marginBottom: 18, flexWrap: 'wrap' }}>
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '5px 14px', borderRadius: 20, fontSize: 10, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', background: 'var(--cyan-dim)', border: '1px solid rgba(0,212,255,0.2)', color: 'var(--cyan)' }}>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '5px 14px', borderRadius: 20, fontSize: 10, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', background: 'var(--cyan-dim)', border: '1px solid rgba(0,212,255,0.2)', color: 'var(--cyan-tx)' }}>
                     <span style={{ width: 5, height: 5, borderRadius: '50%', background: 'var(--cyan)', boxShadow: '0 0 6px var(--cyan)' }} />
                     {currentGame.bugStatus?.label || currentGame.demandLevel || 'Featured'}
                   </span>
@@ -773,7 +774,7 @@ export default function GamePage() {
                   {/* Reactions */}
                   <div style={{ marginLeft: 'auto', display: 'flex', borderRadius: 14, overflow: 'hidden', border: '1px solid var(--border)', background: 'rgba(0,0,0,0.25)', backdropFilter: 'blur(16px)' }}>
                     <button onClick={() => void handleGameReaction('LIKE')} disabled={reactionBusyKey === 'game'}
-                      style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '10px 14px', border: 'none', background: 'none', cursor: 'pointer', color: gameReactionSummary.userReaction === 'LIKE' ? 'var(--cyan)' : 'var(--muted)', fontFamily: "'Outfit', sans-serif", fontSize: 12, fontWeight: 700, transition: 'color 0.2s' }}>
+                      style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '10px 14px', border: 'none', background: 'none', cursor: 'pointer', color: gameReactionSummary.userReaction === 'LIKE' ? 'var(--cyan-tx)' : 'var(--muted)', fontFamily: "'Outfit', sans-serif", fontSize: 12, fontWeight: 700, transition: 'color 0.2s' }}>
                       <Icon name="thumb_up" size={15} fill={gameReactionSummary.userReaction === 'LIKE'} /> {gameReactionSummary.likeCount || 0}
                     </button>
                     <div style={{ width: 1, background: 'var(--border)', alignSelf: 'stretch' }} />
@@ -783,8 +784,8 @@ export default function GamePage() {
                     </button>
                   </div>
                 </motion.div>
-                {reactionStatus.message && <p style={{ fontSize: 11, color: reactionStatus.tone === 'error' ? '#ff7351' : 'var(--cyan)', marginTop: 10 }}>{reactionStatus.message}</p>}
-                {wishlistStatus.message && <p style={{ fontSize: 11, color: 'var(--cyan)', marginTop: 6 }}>{wishlistStatus.message}</p>}
+                {reactionStatus.message && <p style={{ fontSize: 11, color: reactionStatus.tone === 'error' ? '#ff7351' : 'var(--cyan-tx)', marginTop: 10 }}>{reactionStatus.message}</p>}
+                {wishlistStatus.message && <p style={{ fontSize: 11, color: 'var(--cyan-tx)', marginTop: 6 }}>{wishlistStatus.message}</p>}
               </div>
 
               {/* Right — Floating poster card */}
@@ -800,8 +801,8 @@ export default function GamePage() {
                   <div style={{ height: 220, background: heroImage ? `url('${heroImage}') center/cover` : 'var(--panel)' }} />
                   <div style={{ padding: '20px 22px' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-                      <span style={{ fontSize: 9, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.16em', color: 'var(--cyan)' }}>Best Deal</span>
-                      <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 24, fontWeight: 900, color: 'var(--cyan)' }}>{bestDealPrice || '...'}</span>
+                      <span style={{ fontSize: 9, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.16em', color: 'var(--cyan-tx)' }}>Best Deal</span>
+                      <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 24, fontWeight: 900, color: 'var(--cyan-tx)' }}>{bestDealPrice || '...'}</span>
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                       {[
@@ -883,7 +884,7 @@ export default function GamePage() {
 
               {currentGame.downloadUrl ? (
                 <motion.div variants={cardV} style={{ borderRadius: 16, background: 'var(--card-bg)', border: '1px solid var(--card-border)', padding: 40, textAlign: 'center' }}>
-                  <Icon name="download" size={40} style={{ color: 'var(--cyan)', marginBottom: 12 }} />
+                  <Icon name="download" size={40} style={{ color: 'var(--cyan-tx)', marginBottom: 12 }} />
                   <p style={{ color: 'var(--ds-muted)', marginBottom: 20, maxWidth: 400, marginInline: 'auto' }}>This title is free/open-source. PlayWise links directly to official downloads.</p>
                   <motion.a href={currentGame.downloadUrl} target="_blank" rel="noreferrer" whileHover={{ y: -2 }} whileTap={{ scale: 0.97 }}
                     style={{ display: 'inline-block', padding: '12px 32px', borderRadius: 14, background: 'var(--cyan)', color: '#fff', fontWeight: 700, fontSize: 14, textDecoration: 'none' }}>
@@ -901,16 +902,16 @@ export default function GamePage() {
                   {/* Stores */}
                   <motion.div variants={cardV} style={{ borderRadius: 16, background: 'var(--card-bg)', border: '1px solid var(--card-border)', padding: 20 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 16 }}>
-                      <Icon name="storefront" size={14} style={{ color: 'var(--cyan)' }} />
-                      <span style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.15em', color: 'var(--cyan)' }}>Live Stores</span>
+                      <Icon name="storefront" size={14} style={{ color: 'var(--cyan-tx)' }} />
+                      <span style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.15em', color: 'var(--cyan-tx)' }}>Live Stores</span>
                     </div>
                     {(prices.stores || []).map(store => (
                       <motion.a key={store.store} href={store.url || '#'} target="_blank" rel="noreferrer" whileHover={{ y: -2 }}
                         style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: 12, borderRadius: 12, background: 'var(--metric-bg)', border: '1px solid var(--card-border)', marginBottom: 8, cursor: 'pointer', textDecoration: 'none' }}>
                         <span style={{ fontSize: 14, fontWeight: 600, color: 'var(--ds-text)' }}>{store.store}</span>
                         <div style={{ textAlign: 'right' }}>
-                          <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 14, fontWeight: 900, color: 'var(--cyan)' }}>{store.currentPrice || 'View'}</span>
-                          {store.cut ? <span style={{ display: 'block', fontSize: 9, color: 'var(--cyan)' }}>{store.cut}% off</span> : null}
+                          <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 14, fontWeight: 900, color: 'var(--cyan-tx)' }}>{store.currentPrice || 'View'}</span>
+                          {store.cut ? <span style={{ display: 'block', fontSize: 9, color: 'var(--cyan-tx)' }}>{store.cut}% off</span> : null}
                         </div>
                       </motion.a>
                     ))}
@@ -921,12 +922,12 @@ export default function GamePage() {
                   <motion.div variants={cardV} style={{ borderRadius: 16, background: 'var(--card-bg)', border: '1px solid var(--card-border)', padding: 20, display: 'flex', flexDirection: 'column' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                        <Icon name="show_chart" size={14} style={{ color: 'var(--cyan)' }} />
-                        <span style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.15em', color: 'var(--cyan)' }}>Price History</span>
+                        <Icon name="show_chart" size={14} style={{ color: 'var(--cyan-tx)' }} />
+                        <span style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.15em', color: 'var(--cyan-tx)' }}>Price History</span>
                       </div>
                       <div style={{ textAlign: 'right' }}>
                         <p style={{ fontSize: 8, color: 'var(--muted-solid)', textTransform: 'uppercase' }}>Low</p>
-                        <p style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 12, fontWeight: 700, color: 'var(--cyan)' }}>{prices.historicalLow?.price || 'N/A'}</p>
+                        <p style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 12, fontWeight: 700, color: 'var(--cyan-tx)' }}>{prices.historicalLow?.price || 'N/A'}</p>
                       </div>
                     </div>
                     {prices.history?.available && prices.history.points.length > 1 ? (
@@ -943,10 +944,10 @@ export default function GamePage() {
                   <motion.div variants={cardV} style={{ borderRadius: 16, background: 'var(--card-bg)', border: '1px solid var(--card-border)', padding: 20, display: 'flex', flexDirection: 'column' }}>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                        <Icon name="auto_awesome" size={14} style={{ color: 'var(--cyan)' }} />
-                        <span style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.15em', color: 'var(--cyan)' }}>AI Signal</span>
+                        <Icon name="auto_awesome" size={14} style={{ color: 'var(--cyan-tx)' }} />
+                        <span style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.15em', color: 'var(--cyan-tx)' }}>AI Signal</span>
                       </div>
-                      <span style={{ fontSize: 9, fontWeight: 700, padding: '2px 8px', borderRadius: 6, background: 'var(--cyan-dim)', color: 'var(--cyan)' }}>AI</span>
+                      <span style={{ fontSize: 9, fontWeight: 700, padding: '2px 8px', borderRadius: 6, background: 'var(--cyan-dim)', color: 'var(--cyan-tx)' }}>AI</span>
                     </div>
                     <div style={{ padding: 14, borderRadius: 12, background: `${timingBadgeAccent(signal?.decision)}12`, border: `1px solid ${timingBadgeAccent(signal?.decision)}30`, display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
                       <div>
@@ -958,15 +959,15 @@ export default function GamePage() {
                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 12 }}>
                       <div style={{ padding: 10, borderRadius: 8, background: 'var(--metric-bg)', textAlign: 'center' }}>
                         <p style={{ fontSize: 8, fontWeight: 700, textTransform: 'uppercase', color: 'var(--muted-solid)' }}>Confidence</p>
-                        <p style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 15, fontWeight: 900, color: 'var(--cyan)' }}>{Math.round((signal?.confidence || 0) * 100)}%</p>
+                        <p style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 15, fontWeight: 900, color: 'var(--cyan-tx)' }}>{Math.round((signal?.confidence || 0) * 100)}%</p>
                       </div>
                       <div style={{ padding: 10, borderRadius: 8, background: 'var(--metric-bg)', textAlign: 'center' }}>
                         <p style={{ fontSize: 8, fontWeight: 700, textTransform: 'uppercase', color: 'var(--muted-solid)' }}>Drop Prob.</p>
-                        <p style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 15, fontWeight: 900, color: 'var(--cyan)' }}>{Math.round((prices.timing?.dropProbability || 0) * 100)}%</p>
+                        <p style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 15, fontWeight: 900, color: 'var(--cyan-tx)' }}>{Math.round((prices.timing?.dropProbability || 0) * 100)}%</p>
                       </div>
                     </div>
                     <p style={{ fontSize: 10, color: 'var(--ds-muted)', marginBottom: 14, flex: 1 }}>{signal?.summary || 'PlayWise uses price history to decide if now is the right time to buy.'}</p>
-                    {recommendationStatus.message && <p style={{ fontSize: 10, color: recommendationStatus.tone === 'error' ? '#ff7351' : 'var(--cyan)', marginBottom: 8 }}>{recommendationStatus.message}</p>}
+                    {recommendationStatus.message && <p style={{ fontSize: 10, color: recommendationStatus.tone === 'error' ? '#ff7351' : 'var(--cyan-tx)', marginBottom: 8 }}>{recommendationStatus.message}</p>}
                     <motion.button whileHover={{ y: -2 }} whileTap={{ scale: 0.97 }} onClick={() => void handleGenerateRecommendation()} disabled={recommendationStatus.loading}
                       style={{ width: '100%', padding: '10px 0', borderRadius: 12, border: '1px solid var(--card-border)', background: 'var(--metric-bg)', color: 'var(--ds-text)', fontFamily: "'Outfit', sans-serif", fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', cursor: 'pointer' }}>
                       {recommendationStatus.loading ? 'Updating...' : 'Refresh AI Signal'}
@@ -982,7 +983,7 @@ export default function GamePage() {
             <motion.section id="community" variants={sectionV} initial="hidden" whileInView="show" viewport={{ once: true, margin: '-50px' }}>
               <SectionHead accent="var(--magenta)" label="Community" title="Player Discussion" sub="Share your take — help others decide." />
 
-              {commentStatus.message && <p style={{ fontSize: 12, padding: '8px 12px', borderRadius: 10, marginBottom: 12, background: commentStatus.tone === 'error' ? 'rgba(255,115,81,0.1)' : commentStatus.tone === 'success' ? 'rgba(0,212,255,0.1)' : 'rgba(0,212,255,0.1)', color: commentStatus.tone === 'error' ? '#ff7351' : commentStatus.tone === 'success' ? 'var(--cyan)' : 'var(--cyan)' }}>{commentStatus.message}</p>}
+              {commentStatus.message && <p style={{ fontSize: 12, padding: '8px 12px', borderRadius: 10, marginBottom: 12, background: commentStatus.tone === 'error' ? 'rgba(255,115,81,0.1)' : commentStatus.tone === 'success' ? 'rgba(0,212,255,0.1)' : 'rgba(0,212,255,0.1)', color: commentStatus.tone === 'error' ? '#ff7351' : commentStatus.tone === 'success' ? 'var(--cyan-tx)' : 'var(--cyan)' }}>{commentStatus.message}</p>}
 
               {/* Comment form */}
               <motion.form onSubmit={handleCommentSubmit} variants={cardV} initial="hidden" whileInView="show" viewport={{ once: true }}
@@ -1022,7 +1023,7 @@ export default function GamePage() {
                   <motion.div key={comment.id || `${comment.username}-${comment.createdAt}`} variants={cardV}
                     style={{ borderRadius: 'var(--radius)', background: 'var(--card)', border: '1px solid var(--card-border)', padding: 22 }}>
                     <div style={{ display: 'flex', gap: 14 }}>
-                      <div style={{ width: 38, height: 38, borderRadius: '50%', background: 'var(--metric-bg)', border: '1px solid var(--card-border)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, fontWeight: 800, color: 'var(--cyan)', flexShrink: 0 }}>
+                      <div style={{ width: 38, height: 38, borderRadius: '50%', background: 'var(--metric-bg)', border: '1px solid var(--card-border)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, fontWeight: 800, color: 'var(--cyan-tx)', flexShrink: 0 }}>
                         {comment.username[0].toUpperCase()}
                       </div>
                       <div style={{ flex: 1 }}>
@@ -1033,7 +1034,7 @@ export default function GamePage() {
                         <p style={{ fontSize: 13, lineHeight: 1.65, color: 'var(--ds-muted)', marginBottom: 10 }}>{comment.message}</p>
                         <div style={{ display: 'flex', gap: 14 }}>
                           <button onClick={() => void handleCommentReaction(comment.id, 'LIKE')} disabled={reactionBusyKey === comment.id}
-                            style={{ display: 'flex', alignItems: 'center', gap: 4, border: 'none', background: 'none', cursor: 'pointer', color: comment.userReaction === 'LIKE' ? 'var(--cyan)' : 'var(--muted)', fontSize: 12, fontWeight: 600, fontFamily: 'var(--font)' }}>
+                            style={{ display: 'flex', alignItems: 'center', gap: 4, border: 'none', background: 'none', cursor: 'pointer', color: comment.userReaction === 'LIKE' ? 'var(--cyan-tx)' : 'var(--muted)', fontSize: 12, fontWeight: 600, fontFamily: 'var(--font)' }}>
                             <Icon name="thumb_up" size={14} fill={comment.userReaction === 'LIKE'} /> {comment.likeCount || 0}
                           </button>
                           <button onClick={() => void handleCommentReaction(comment.id, 'DISLIKE')} disabled={reactionBusyKey === comment.id}
@@ -1057,10 +1058,10 @@ export default function GamePage() {
               style={{ borderRadius: 16, background: 'var(--card-bg)', border: '1px solid var(--card-border)', overflow: 'hidden' }}>
               <div style={{ padding: 16 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-                  <Icon name="campaign" size={16} style={{ color: 'var(--cyan)' }} />
+                  <Icon name="campaign" size={16} style={{ color: 'var(--cyan-tx)' }} />
                   <span style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.18em', color: 'var(--muted-solid)' }}>Game Updates</span>
                   {gameNews.length > 0 ? (
-                    <span style={{ marginLeft: 'auto', fontSize: 9, color: 'var(--cyan)', fontWeight: 700 }}>{gameNews.length} live</span>
+                    <span style={{ marginLeft: 'auto', fontSize: 9, color: 'var(--cyan-tx)', fontWeight: 700 }}>{gameNews.length} live</span>
                   ) : null}
                 </div>
 
@@ -1135,7 +1136,7 @@ export default function GamePage() {
                     to={`/news?source=${gameNews[0]?.sourceSlug || 'steam'}`}
                     style={{
                       display: 'inline-flex', alignItems: 'center', gap: 4,
-                      marginTop: 10, color: 'var(--cyan)', textDecoration: 'none',
+                      marginTop: 10, color: 'var(--cyan-tx)', textDecoration: 'none',
                       fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em',
                       fontFamily: "'Outfit', sans-serif",
                     }}
@@ -1171,7 +1172,7 @@ export default function GamePage() {
                 style={{ width: '100%', padding: '10px 0', borderRadius: 12, border: 'none', background: 'var(--cyan)', color: '#fff', fontFamily: "'Outfit', sans-serif", fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>
                 Enable Alerts
               </motion.button>
-              {priceAlertFeedback.message && <p style={{ fontSize: 10, marginTop: 8, color: priceAlertFeedback.tone === 'error' ? '#ff7351' : 'var(--cyan)' }}>{priceAlertFeedback.message}</p>}
+              {priceAlertFeedback.message && <p style={{ fontSize: 10, marginTop: 8, color: priceAlertFeedback.tone === 'error' ? '#ff7351' : 'var(--cyan-tx)' }}>{priceAlertFeedback.message}</p>}
               {priceAlerts.filter(e => e.isActive).slice(0, 4).map(entry => (
                 <div key={entry.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 10px', borderRadius: 8, border: '1px solid var(--card-border)', background: 'rgba(0,0,0,0.2)', marginTop: 6, fontSize: 11 }}>
                   <span style={{ color: 'var(--ds-muted)' }}>Alert active</span>
@@ -1188,7 +1189,7 @@ export default function GamePage() {
                 <motion.button whileHover={{ y: -1 }} whileTap={{ scale: 0.97 }} onClick={() => void handleSubscribeTournament('ALL')}
                   style={{ flex: 1, padding: '8px 0', borderRadius: 10, border: '1px solid var(--card-border)', background: 'var(--metric-bg)', color: 'var(--ds-text)', fontFamily: "'Outfit', sans-serif", fontSize: 11, fontWeight: 700, cursor: 'pointer' }}>Alert me: all</motion.button>
               </div>
-              {tournamentFeedback.message && <p style={{ fontSize: 10, marginBottom: 8, color: tournamentFeedback.tone === 'error' ? '#ff7351' : 'var(--cyan)' }}>{tournamentFeedback.message}</p>}
+              {tournamentFeedback.message && <p style={{ fontSize: 10, marginBottom: 8, color: tournamentFeedback.tone === 'error' ? '#ff7351' : 'var(--cyan-tx)' }}>{tournamentFeedback.message}</p>}
               {tournamentsLoading && [0, 1].map((i) => (
                 <div key={i} className="animate-pulse" style={{ padding: 12, borderRadius: 10, background: 'var(--metric-bg)', border: '1px solid var(--card-border)', marginBottom: 6 }}>
                   <div style={{ height: 10, width: '70%', borderRadius: 4, background: 'var(--card-border)', marginBottom: 8 }} />
@@ -1203,7 +1204,7 @@ export default function GamePage() {
                     <span style={{ fontSize: 10, color: 'var(--muted-solid)' }}>{formatDate(t.startsAt)}</span>
                     <span style={{ fontSize: 9, fontWeight: 700, padding: '2px 8px', borderRadius: 6,
                       background: t.status === 'LIVE_NOW' ? 'rgba(255,45,120,0.1)' : 'var(--cyan-dim)',
-                      color: t.status === 'LIVE_NOW' ? 'var(--magenta)' : 'var(--cyan)',
+                      color: t.status === 'LIVE_NOW' ? 'var(--magenta)' : 'var(--cyan-tx)',
                       textTransform: 'uppercase', letterSpacing: '0.1em' }}>{t.status.replaceAll('_', ' ')}</span>
                   </div>
                   {typeof t.metadata?.registrationUrl === 'string' && t.metadata.registrationUrl && (
@@ -1212,7 +1213,7 @@ export default function GamePage() {
                   )}
                 </div>
               ))}
-              <Link to={`/tournaments?game=${currentGame.slug}`} style={{ display: 'block', marginTop: 8, fontSize: 10, fontWeight: 700, color: 'var(--cyan)', textDecoration: 'none' }}>View all events</Link>
+              <Link to={`/tournaments?game=${currentGame.slug}`} style={{ display: 'block', marginTop: 8, fontSize: 10, fontWeight: 700, color: 'var(--cyan-tx)', textDecoration: 'none' }}>View all events</Link>
             </SideCard>
 
             {/* Quick Links */}

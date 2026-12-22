@@ -5,7 +5,7 @@
 /* ═══════════════════════════════════════════════
    CSS CUSTOM PROPERTIES (Theme Variables)
    ═══════════════════════════════════════════════ */
-:root {
+:root, [data-theme="dark"] {
   --radius: 16px;
   --radius-sm: 10px;
   --font: 'Outfit', system-ui, sans-serif;

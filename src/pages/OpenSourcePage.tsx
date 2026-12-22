@@ -66,7 +66,7 @@ function OSCard({
         <div style={{ fontFamily: 'var(--fm)', fontSize: 11.5, color: 'var(--tx2,#aaa3c6)', letterSpacing: '.02em', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{subtitle || 'Open-source pick'}</div>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginTop: 'auto', paddingTop: 8, borderTop: '2px solid var(--line)' }}>
           <span style={{ fontFamily: 'var(--fm)', fontSize: 11, color: 'var(--tx3,#736c92)' }}>{game.year || 'Live profile'}</span>
-          <span style={{ fontFamily: 'var(--fm)', fontSize: 12, fontWeight: 700, color: 'var(--lime)' }}>{typeof game.averageRating === 'number' ? `${game.averageRating.toFixed(1)}/10` : 'PlayWise'}</span>
+          <span style={{ fontFamily: 'var(--fm)', fontSize: 12, fontWeight: 700, color: 'var(--lime-tx)' }}>{typeof game.averageRating === 'number' ? `${game.averageRating.toFixed(1)}/10` : 'PlayWise'}</span>
         </div>
       </div>
     </div>
@@ -100,7 +100,7 @@ export default function OpenSourcePage() {
         {/* Header */}
         <section style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', gap: 28 }}>
           <div style={{ minWidth: 300, flex: '1 1 480px' }}>
-            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontFamily: 'var(--fm)', fontSize: 12, fontWeight: 700, letterSpacing: '.14em', color: 'var(--cyan)' }}>
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontFamily: 'var(--fm)', fontSize: 12, fontWeight: 700, letterSpacing: '.14em', color: 'var(--cyan-tx)' }}>
               <span style={{ width: 18, height: 2, background: 'var(--cyan)' }} />OPEN-SOURCE LIBRARY
             </div>
             <h1 style={{ fontFamily: 'var(--fd)', fontSize: 'clamp(38px,5.6vw,68px)', lineHeight: 0.95, fontWeight: 800, letterSpacing: '-.04em', margin: '14px 0 0' }}>
@@ -126,13 +126,13 @@ export default function OpenSourcePage() {
               />
             </div>
             <div style={{ fontFamily: 'var(--fm)', fontSize: 11, color: 'var(--tx3,#736c92)', marginTop: 10, letterSpacing: '.03em' }}>
-              <span style={{ color: 'var(--lime)', fontWeight: 700 }}>{games.length}</span> free {games.length === 1 ? 'title' : 'titles'}
+              <span style={{ color: 'var(--lime-tx)', fontWeight: 700 }}>{games.length}</span> free {games.length === 1 ? 'title' : 'titles'}
             </div>
           </div>
         </section>
 
         {status.message ? (
-          <div style={{ marginTop: 22, background: 'var(--panel,#120f1f)', border: '2px solid var(--line)', borderRadius: 12, padding: '12px 16px', fontSize: 13.5, color: status.tone === 'success' ? 'var(--lime)' : status.tone === 'danger' ? 'var(--pink)' : status.tone === 'warning' ? 'var(--amber)' : 'var(--tx2,#aaa3c6)', fontWeight: 600 }}>
+          <div style={{ marginTop: 22, background: 'var(--panel,#120f1f)', border: '2px solid var(--line)', borderRadius: 12, padding: '12px 16px', fontSize: 13.5, color: status.tone === 'success' ? 'var(--lime-tx)' : status.tone === 'danger' ? 'var(--pink)' : status.tone === 'warning' ? 'var(--amber)' : 'var(--tx2,#aaa3c6)', fontWeight: 600 }}>
             {status.message}
           </div>
         ) : null}

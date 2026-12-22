@@ -215,7 +215,7 @@ export default function GamesBrowsePage() {
     <div ref={open} style={{ maxWidth: 1340, margin: '0 auto', padding: '40px 26px 0' }}>
       <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontFamily: 'var(--fm)', fontSize: 12, fontWeight: 700, letterSpacing: '.14em', color: 'var(--vio)' }}><span style={{ width: 18, height: 2, background: 'var(--vio)' }} />ALL GAMES{total > 0 && ` · ${(term || plat !== 'All' ? filtered.length : total).toLocaleString('en-US')} TITLES`}</div>
       <h1 style={{ fontFamily: 'var(--fd)', fontSize: 'clamp(34px,5vw,64px)', lineHeight: 0.95, fontWeight: 800, letterSpacing: '-.04em', margin: '12px 0 0' }}>Don't just scroll.<br /><span style={{ display: 'inline-block', background: 'var(--lime)', color: '#0b0a12', padding: '0 .12em', marginTop: '.08em', border: '3px solid var(--bd)', boxShadow: '6px 6px 0 var(--hard)', transform: 'rotate(-1.4deg)' }}>explore.</span></h1>
-      <p style={{ fontSize: 'clamp(15px,1.6vw,18px)', color: 'var(--tx2,#aaa3c6)', maxWidth: '58ch', margin: '18px 0 0', lineHeight: 1.55 }}>The most popular, best rated and newest games, mapped by <b style={{ color: 'var(--tx)' }}>rating</b> &amp; <b style={{ color: 'var(--tx)' }}>popularity</b>. Hunt the <b style={{ color: 'var(--lime)' }}>hidden gems</b>, scan the chart, or search the whole library.</p>
+      <p style={{ fontSize: 'clamp(15px,1.6vw,18px)', color: 'var(--tx2,#aaa3c6)', maxWidth: '58ch', margin: '18px 0 0', lineHeight: 1.55 }}>The most popular, best rated and newest games, mapped by <b style={{ color: 'var(--tx)' }}>rating</b> &amp; <b style={{ color: 'var(--tx)' }}>popularity</b>. Hunt the <b style={{ color: 'var(--lime-tx)' }}>hidden gems</b>, scan the chart, or search the whole library.</p>
 
       {/* ── CONSTELLATION MAP ── */}
       <div style={{ position: 'relative', height: 460, ...card, borderRadius: 20, boxShadow: '7px 7px 0 var(--hard)', overflow: 'hidden', padding: '14px 14px 30px 34px', marginTop: 26 }}>
@@ -297,7 +297,7 @@ export default function GamesBrowsePage() {
                 <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, alignSelf: 'flex-start', fontFamily: 'var(--fm)', fontSize: 10, fontWeight: 700, letterSpacing: '.1em', color: '#0b0a12', background: 'var(--lime)', border: '2px solid var(--bd,#f6f4ff)', borderRadius: 100, padding: '4px 11px', transform: 'rotate(-1deg)' }}>★ MOST POPULAR · {(CHART_WINDOWS.find(([k]) => k === chartWin)?.[1] || 'All-time').toUpperCase()}</div>
                 <h3 style={{ fontFamily: 'var(--fd)', fontSize: 'clamp(22px,2.6vw,30px)', fontWeight: 800, letterSpacing: '-.02em', margin: '10px 0 0', lineHeight: 1 }}>{spotlight.title}</h3>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 12 }}>
-                  <Ring score={spotlight.score} color="var(--lime)" />
+                  <Ring score={spotlight.score} color="var(--lime-tx)" />
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                     {spotlight.genres.slice(0, 3).map((x) => <span key={x} style={{ fontFamily: 'var(--fm)', fontSize: 11, fontWeight: 600, color: 'var(--tx2,#aaa3c6)', background: 'var(--bg,#0b0a12)', border: '2px solid var(--line2,#3a3460)', borderRadius: 8, padding: '4px 9px' }}>{x}</span>)}
                   </div>
@@ -317,7 +317,7 @@ export default function GamesBrowsePage() {
                       <div style={{ fontWeight: 700, fontSize: 14, letterSpacing: '-.01em', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{g.title}</div>
                       <div style={{ fontFamily: 'var(--fm)', fontSize: 10.5, color: 'var(--tx3,#736c92)', marginTop: 2 }}>{g.genres[0]}{g.year ? ` · ${g.year}` : ''}</div>
                     </div>
-                    <span style={{ fontFamily: 'var(--fm)', fontSize: 13, fontWeight: 700, color: g.score >= 9 ? 'var(--lime)' : g.score >= 8 ? 'var(--cyan)' : 'var(--tx2,#aaa3c6)' }}>{g.score.toFixed(1)}</span>
+                    <span style={{ fontFamily: 'var(--fm)', fontSize: 13, fontWeight: 700, color: g.score >= 9 ? 'var(--lime-tx)' : g.score >= 8 ? 'var(--cyan)' : 'var(--tx2,#aaa3c6)' }}>{g.score.toFixed(1)}</span>
                   </div>
                 )
               })}
@@ -328,7 +328,7 @@ export default function GamesBrowsePage() {
 
       {/* ── THE STACKS (by genre) ── */}
       <div style={{ marginTop: 40 }}>
-        <div style={{ fontFamily: 'var(--fm)', fontSize: 12, fontWeight: 700, letterSpacing: '.12em', color: 'var(--cyan)' }}>THE STACKS</div>
+        <div style={{ fontFamily: 'var(--fm)', fontSize: 12, fontWeight: 700, letterSpacing: '.12em', color: 'var(--cyan-tx)' }}>THE STACKS</div>
         <h2 style={{ fontFamily: 'var(--fd)', fontSize: 'clamp(24px,3.4vw,40px)', fontWeight: 800, letterSpacing: '-.03em', margin: '6px 0 4px' }}>Browse by category</h2>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 22, marginTop: 16 }}>
           {categories.map((sec) => {

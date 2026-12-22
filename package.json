@@ -1,7 +1,7 @@
 {
   "name": "playwise",
   "private": true,
-  "version": "3.0.0",
+  "version": "3.1.0",
   "type": "module",
   "description": "Live game prices, price history, deals, tournaments and news in one place.",
   "scripts": {

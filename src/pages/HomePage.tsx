@@ -90,7 +90,7 @@ function Rail({ vel, children }: { vel: number; children: ReactNode }) {
 
 function SectionHead({ kicker, kickerColor, title, action, onAction }: { kicker: string; kickerColor: string; title: string; action?: string; onAction?: () => void }) {
   return (
-    <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 18, padding: '0 26px', marginBottom: 20 }}>
+    <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', flexWrap: 'wrap', gap: 18, padding: '0 26px', marginBottom: 20 }}>
       <div>
         <div style={{ fontFamily: 'var(--fm)', fontSize: 12, fontWeight: 700, letterSpacing: '.12em', color: kickerColor }}>{kicker}</div>
         <h2 style={{ fontFamily: 'var(--fd)', fontSize: 'clamp(28px,4.2vw,48px)', fontWeight: 800, letterSpacing: '-.03em', margin: '7px 0 0' }}>{title}</h2>
@@ -230,7 +230,7 @@ export default function HomePage() {
     <>
       {/* HERO */}
       <section id="top" style={{ maxWidth: 1280, margin: '0 auto', padding: '62px 26px 26px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 46 }}>
-        <div style={{ flex: '1 1 460px', minWidth: 330 }}>
+        <div style={{ flex: '1 1 460px', minWidth: 'min(100%,330px)' }}>
           <div className="rise" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontFamily: 'var(--fm)', fontSize: 12, fontWeight: 700, letterSpacing: '.1em', color: 'var(--tx)', background: 'var(--card,#1a1630)', border: '2px solid var(--bd,#f6f4ff)', borderRadius: 100, padding: '7px 14px', boxShadow: '3px 3px 0 var(--cyan)', transform: 'rotate(-1.5deg)' }}>
             <span style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--lime)' }} />7 STORES · ONE SCREEN
           </div>
@@ -296,7 +296,7 @@ export default function HomePage() {
 
       {/* STATS */}
       <section style={{ maxWidth: 1100, margin: '30px auto 0', padding: '0 26px' }}>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 16 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,240px),1fr))', gap: 16 }}>
           <div style={{ background: 'var(--card,#1a1630)', border: '2.5px solid var(--bd,#f6f4ff)', borderRadius: 17, padding: '22px 18px', boxShadow: '5px 5px 0 var(--pink)' }}>
             <div style={{ fontFamily: 'var(--fm)', fontSize: 'clamp(30px,4.4vw,46px)', fontWeight: 700, letterSpacing: '-.02em', lineHeight: 1 }}><StatCounter target={stats.games} /></div>
             <div style={{ fontFamily: 'var(--fm)', fontSize: 12, fontWeight: 500, letterSpacing: '.04em', color: 'var(--tx2,#aaa3c6)', marginTop: 8, textTransform: 'uppercase' }}>Games tracked</div>
@@ -406,7 +406,7 @@ export default function HomePage() {
           <div style={{ fontFamily: 'var(--fm)', fontSize: 12, fontWeight: 700, letterSpacing: '.12em', color: 'var(--pink)' }}>WHY PLAYWISE</div>
           <h2 style={{ fontFamily: 'var(--fd)', fontSize: 'clamp(26px,4vw,44px)', fontWeight: 800, letterSpacing: '-.03em', margin: '9px 0 0' }}>Built to save you time.</h2>
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 16 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,220px),1fr))', gap: 16 }}>
           {FEATURES.map((f) => (
             <div key={f.title} style={{ background: 'var(--card,#1a1630)', border: '2.5px solid var(--bd,#f6f4ff)', borderRadius: 18, padding: 22, boxShadow: '5px 5px 0 var(--hard)' }}>
               <div style={{ width: 46, height: 46, borderRadius: 12, background: f.color, border: '2px solid var(--bd,#f6f4ff)', display: 'grid', placeItems: 'center', color: f.ink, marginBottom: 15 }}>

@@ -706,7 +706,7 @@ export default function GamePage() {
             padding: '6rem clamp(1.5rem, 5vw, 5rem) 5rem',
             maxWidth: 1400, width: '100%', marginInline: 'auto',
           }}>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 340px', gap: '4rem', alignItems: 'center' }}>
+            <div className="narrow-stack" style={{ display: 'grid', gridTemplateColumns: '1fr 340px', gap: '4rem', alignItems: 'center' }}>
 
               {/* Left — Game info */}
               <div>
@@ -851,7 +851,7 @@ export default function GamePage() {
         {/* ══════════════════════════════════════════════════════════════ */}
         {/*  MAIN CONTENT GRID                                            */}
         {/* ══════════════════════════════════════════════════════════════ */}
-        <div style={{ maxWidth: 1400, margin: '0 auto', padding: '3rem clamp(1.5rem, 5vw, 5rem)', display: 'grid', gridTemplateColumns: '1fr 320px', gap: '3.5rem' }}>
+        <div className="narrow-stack" style={{ maxWidth: 1400, margin: '0 auto', padding: '3rem clamp(1.5rem, 5vw, 5rem)', display: 'grid', gridTemplateColumns: '1fr 320px', gap: '3.5rem' }}>
 
           {/* LEFT COLUMN */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '4.5rem' }}>
@@ -896,7 +896,7 @@ export default function GamePage() {
                 </div>
               ) : prices ? (
                 <motion.div variants={stagger} initial="hidden" whileInView="show" viewport={{ once: true }}
-                  style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12 }}>
+                  style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,220px),1fr))', gap: 12 }}>
 
                   {/* Stores */}
                   <motion.div variants={cardV} style={{ borderRadius: 16, background: 'var(--card-bg)', border: '1px solid var(--card-border)', padding: 20 }}>

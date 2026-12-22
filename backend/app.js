@@ -9,6 +9,7 @@ const { CONTENT_SECURITY_POLICY } = require('./lib/contentSecurityPolicy')
 const { env } = require('./lib/env')
 const { httpLogger } = require('./lib/logger')
 const { isDatabaseReady } = require('./lib/prisma')
+const { requireAdmin, requireAuth } = require('./middleware/auth')
 const { errorHandler } = require('./middleware/errorHandler')
 const { getIntegrationStatus } = require('./utils/integrationStatus')
 const { buildRobotsTxt, buildSitemapXml } = require('./utils/seo')
@@ -77,7 +78,7 @@ function createApp() {
     res.json({ ok: true, databaseReady: isDatabaseReady() })
   })
 
-  app.get('/api/health/integrations', (_req, res) => {
+  app.get('/api/health/integrations', requireAuth, requireAdmin, (_req, res) => {
     res.json({ ok: true, integrations: getIntegrationStatus() })
   })
 

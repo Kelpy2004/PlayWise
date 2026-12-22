@@ -1,8 +1,11 @@
 const { Router } = require('express')
 const { hasPostgresUrl, query } = require('../lib/postgres')
 const { asyncHandler } = require('../lib/http')
+const { requireAdmin, requireAuth } = require('../middleware/auth')
 
 const router = Router()
+
+router.use(requireAuth, requireAdmin)
 
 function requireDatabase(_req, res, next) {
   if (!hasPostgresUrl()) {

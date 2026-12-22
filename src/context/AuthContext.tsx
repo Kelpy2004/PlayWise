@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 
 import { api } from '../lib/api'
 import type { AuthResponse, SessionUser } from '../types/api'
@@ -75,13 +75,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return response.user
   }
 
-  async function acceptExternalToken(nextToken: string): Promise<SessionUser> {
+  // the login page effect depends on this, so a new function per render restarts the sign-in forever
+  const acceptExternalToken = useCallback(async (nextToken: string): Promise<SessionUser> => {
     window.localStorage.setItem(TOKEN_KEY, nextToken)
     setToken(nextToken)
     const response = await api.getSession(nextToken)
     setUser(response.user)
     return response.user
-  }
+  }, [])
 
   const value = useMemo<AuthContextValue>(
     () => ({
@@ -97,7 +98,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setUser(null)
       }
     }),
-    [isLoading, token, user]
+    [acceptExternalToken, isLoading, token, user]
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

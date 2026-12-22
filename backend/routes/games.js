@@ -4,6 +4,7 @@ const { z } = require('zod')
 const { getPriceSnapshot } = require('../utils/priceTracker')
 const { loadGames } = require('../utils/gameCatalog')
 const { resolveGameIdentity } = require('../utils/gameResolver')
+const { buildGamePreviewHtml } = require('../utils/seo')
 const { ApiError, asyncHandler } = require('../lib/http')
 const { getPrisma, isDatabaseReady } = require('../lib/prisma')
 const { optionalAuth, requireAuth } = require('../middleware/auth')
@@ -349,6 +350,16 @@ router.get(
     })
 
     res.json(snapshot)
+  })
+)
+
+router.get(
+  '/:slug/preview',
+  asyncHandler(async (req, res) => {
+    const { game } = await resolveGameIdentity(req.params.slug)
+    if (!game) throw new ApiError(404, 'Game not found.')
+
+    res.type('html').send(buildGamePreviewHtml(req, game))
   })
 )
 

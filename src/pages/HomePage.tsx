@@ -5,6 +5,7 @@ import { api } from '../lib/api'
 import { clickable } from '../lib/clickable'
 import { readCache, writeCache } from '../lib/cache'
 import { useShell } from '../context/ShellContext'
+import Seo from '../components/Seo'
 import {
   buildCoverMap,
   mapDeals,
@@ -228,6 +229,12 @@ export default function HomePage() {
 
   return (
     <>
+      <Seo
+        title="PlayWise | Decide Before You Download"
+        description="One dashboard for every game deal, live tournament, and price drop across Steam, Epic, Xbox, and Ubisoft."
+        image={`${window.location.origin}/og-image.png`}
+        url={`${window.location.origin}/`}
+      />
       {/* HERO */}
       <section id="top" style={{ maxWidth: 1280, margin: '0 auto', padding: '62px 26px 26px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 46 }}>
         <div style={{ flex: '1 1 460px', minWidth: 'min(100%,330px)' }}>

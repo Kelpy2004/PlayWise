@@ -81,10 +81,23 @@ function isDatabaseReady() {
   return databaseReady
 }
 
+// isDatabaseReady only remembers the first connection, this one notices a database that went away later
+async function pingDatabase() {
+  if (!databaseReady) return false
+
+  try {
+    await prisma.$queryRaw`SELECT 1`
+    return true
+  } catch {
+    return false
+  }
+}
+
 module.exports = {
   connectPrisma,
   disconnectPrisma,
   getPrisma,
   hasDatabaseUrl,
-  isDatabaseReady
+  isDatabaseReady,
+  pingDatabase
 }

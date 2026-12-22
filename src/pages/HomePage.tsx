@@ -166,6 +166,8 @@ function TournCard({ t }: { t: TournVM }) {
   )
 }
 
+const DEAL_CARD_HEIGHT = 332
+
 const FEATURES = [
   { color: 'var(--lime-tx)', ink: '#0b0a12', title: '4 stores, 1 screen', body: 'Deals from Steam, Epic, Xbox and Ubisoft in one place.', icon: <><rect x="3" y="4" width="7" height="7" rx="1.5" /><rect x="14" y="4" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></> },
   { color: 'var(--cyan-tx)', ink: '#0b0a12', title: 'Price-drop radar', body: 'Track any game and get pinged the moment it hits your price.', icon: <><path d="M3 17l5-5 4 3 8-9" /><path d="M21 6v5h-5" /></> },
@@ -239,7 +241,7 @@ export default function HomePage() {
               <input ref={heroSearchRef} onKeyDown={(e) => { if (e.key === 'Enter') search((e.target as HTMLInputElement).value) }} placeholder={stats.games ? `Search ${stats.games.toLocaleString('en-US')} games…` : 'Search games…'} style={{ flex: 1, background: 'none', border: 'none', outline: 'none', color: 'var(--tx,#f6f4ff)', font: 'inherit', fontSize: 16 }} />
               <button className="press" onClick={() => search(heroSearchRef.current?.value || '')} style={{ fontFamily: 'var(--fd)', fontSize: 14, fontWeight: 700, color: '#0b0a12', background: 'var(--cyan)', border: '2px solid var(--bd,#f6f4ff)', borderRadius: 10, padding: '11px 20px', cursor: 'pointer', boxShadow: '3px 3px 0 var(--hard)', transition: 'transform .1s,box-shadow .1s' }}>GO</button>
             </div>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 15, alignItems: 'center' }}>
+            <div className="rail" style={{ display: 'flex', overflowX: 'auto', whiteSpace: 'nowrap', gap: 8, marginTop: 15, height: 38, alignItems: 'center' }}>
               <span style={{ fontFamily: 'var(--fm)', fontSize: 11, color: 'var(--tx3,#918ab2)', letterSpacing: '.08em' }}>TRENDING</span>
               {trending.length === 0 && <span style={{ fontSize: 12.5, color: 'var(--tx3,#918ab2)' }}>loading</span>}
               {trending.map((c) => (
@@ -250,9 +252,9 @@ export default function HomePage() {
         </div>
 
         {/* Deal of the day */}
-        {dod && (
-          <div className="rise" style={{ flex: '0 1 340px', minWidth: 280, display: 'flex', justifyContent: 'center', transitionDelay: '.2s' }}>
-            <div style={{ position: 'relative', width: 300 }}>
+        {(dod || loadState.deals === 'loading') && (
+          <div className="rise" style={{ flex: '0 1 340px', minWidth: 280, minHeight: DEAL_CARD_HEIGHT, display: 'flex', justifyContent: 'center', transitionDelay: '.2s' }}>
+            {dod && <div style={{ position: 'relative', width: 300 }}>
               <div style={{ position: 'absolute', top: -22, left: -20, zIndex: 3, fontFamily: 'var(--fd)', fontWeight: 800, fontSize: 26, color: '#0b0a12', background: 'var(--lime)', border: '3px solid var(--bd,#f6f4ff)', borderRadius: 13, padding: '8px 13px', boxShadow: '4px 4px 0 var(--hard)', transform: 'rotate(-9deg)' }}>{dod.badge}</div>
               <div style={{ position: 'absolute', top: -16, right: -14, zIndex: 3, fontFamily: 'var(--fm)', fontWeight: 700, fontSize: 11, letterSpacing: '.08em', color: '#fff', background: 'var(--pink-bg)', border: '2px solid var(--bd,#f6f4ff)', borderRadius: 8, padding: '6px 10px', transform: 'rotate(6deg)' }}>DEAL OF THE DAY</div>
               <CardLink to={dod.url || '/games'} className="dealcard" style={{ cursor: 'pointer', background: 'var(--card,#1a1630)', border: '3px solid var(--bd,#f6f4ff)', borderRadius: 20, boxShadow: '11px 11px 0 var(--vio)', overflow: 'hidden', transform: 'rotate(2.5deg)', transition: 'transform .35s cubic-bezier(.16,1,.3,1)' }}>
@@ -281,7 +283,7 @@ export default function HomePage() {
                   </div>
                 </div>
               </CardLink>
-            </div>
+            </div>}
           </div>
         )}
       </section>

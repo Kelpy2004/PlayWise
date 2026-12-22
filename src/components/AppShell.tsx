@@ -12,6 +12,7 @@ import IntroLoader from './shell/IntroLoader'
 import AskPlayWise from './shell/AskPlayWise'
 
 const INTRO_FLAG = 'pw.intro.played'
+const TICKER_HEIGHT = 44
 const FOOTER_LINKS = [
   { to: '/developers', label: 'API' },
   { to: '/privacy', label: 'Privacy' },
@@ -151,10 +152,11 @@ function LiveTicker() {
     })()
     return () => { ignore = true }
   }, [])
-  if (!items.length) return null
+  // keeps its place while loading, or every page jumps when it arrives
+  if (!items.length) return <div style={{ height: TICKER_HEIGHT }} />
   const row = [...items, ...items]
   return (
-    <section aria-label="Happening now" style={{ position: 'relative', zIndex: 5, display: 'flex', alignItems: 'stretch', borderTop: '2px solid var(--line)', borderBottom: '2px solid var(--line)', background: 'var(--panel,#120f1f)', overflow: 'hidden' }}>
+    <section aria-label="Happening now" style={{ position: 'relative', zIndex: 5, height: TICKER_HEIGHT, display: 'flex', alignItems: 'stretch', borderTop: '2px solid var(--line)', borderBottom: '2px solid var(--line)', background: 'var(--panel,#120f1f)', overflow: 'hidden' }}>
       <div style={{ flexShrink: 0, display: 'flex', alignItems: 'center', gap: 8, background: 'var(--pink-bg)', color: '#fff', fontFamily: 'var(--fm)', fontWeight: 700, fontSize: 12, letterSpacing: '.1em', padding: '11px 16px', borderRight: '2px solid var(--line)' }}>
         <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#fff', animation: 'pw-blink 1.2s ease-in-out infinite' }} />LIVE
       </div>
@@ -264,7 +266,7 @@ export default function AppShell() {
         {playIntro && <IntroLoader onDone={handleIntroDone} />}
         <Header />
         <LiveTicker />
-        <main style={{ position: 'relative', zIndex: 1 }}>
+        <main style={{ position: 'relative', zIndex: 1, minHeight: '100vh' }}>
           <Outlet />
         </main>
         <Footer />

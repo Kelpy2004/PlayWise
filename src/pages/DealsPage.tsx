@@ -367,7 +367,7 @@ export default function DealsPage() {
           <div style={{ flex: 1, minWidth: 240, display: 'flex', alignItems: 'center', gap: 12, ...card, borderRadius: 15, padding: '8px 16px 8px 18px', boxShadow: '6px 6px 0 var(--hard)' }}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--tx3,#736c92)" strokeWidth="2.4"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.2-3.2" /></svg>
             <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search these deals by title…" style={{ flex: 1, background: 'none', border: 'none', outline: 'none', color: 'var(--tx,#f6f4ff)', font: 'inherit', fontSize: 16 }} />
-            <span style={{ fontFamily: 'var(--fm)', fontSize: 11, color: 'var(--tx3,#736c92)', letterSpacing: '.04em', whiteSpace: 'nowrap' }}>FILTERS LIVE</span>
+            <span className="wide-only" style={{ fontFamily: 'var(--fm)', fontSize: 11, color: 'var(--tx3,#736c92)', letterSpacing: '.04em', whiteSpace: 'nowrap' }}>FILTERS LIVE</span>
           </div>
           <button className="press" onClick={() => setShowFilters((s) => !s)} style={{ flexShrink: 0, display: 'inline-flex', alignItems: 'center', gap: 11, ...card, borderRadius: 15, padding: '8px 20px', cursor: 'pointer', boxShadow: '6px 6px 0 var(--hard)', color: 'var(--tx,#f6f4ff)', transition: 'transform .1s,box-shadow .1s' }}>
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round"><path d="M4 6h16M7 12h10M10 18h4" /></svg>
@@ -454,7 +454,7 @@ export default function DealsPage() {
       )}
 
       {/* Jump-to sticky bar */}
-      <div style={{ position: 'sticky', top: 70, zIndex: 150, marginTop: 20, background: 'var(--bg,#0b0a12)', borderTop: '2px solid var(--line)', borderBottom: '2px solid var(--line)', boxShadow: '0 8px 20px -14px rgba(0,0,0,.6)' }}>
+      <div className="jump-bar" style={{ position: 'sticky', top: 70, zIndex: 150, marginTop: 20, background: 'var(--bg,#0b0a12)', borderTop: '2px solid var(--line)', borderBottom: '2px solid var(--line)', boxShadow: '0 8px 20px -14px rgba(0,0,0,.6)' }}>
         <div className="rail" style={{ maxWidth: 1320, margin: '0 auto', display: 'flex', alignItems: 'center', gap: 10, padding: '12px 26px', overflowX: 'auto' }}>
           <span style={{ fontFamily: 'var(--fm)', fontSize: 11, fontWeight: 700, letterSpacing: '.1em', color: 'var(--tx3,#736c92)', textTransform: 'uppercase', flexShrink: 0 }}>Jump to</span>
           {sections.map((sec) => (

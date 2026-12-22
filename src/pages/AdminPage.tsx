@@ -107,7 +107,7 @@ export default function AdminPage() {
       </div>
 
       {/* Panels */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(340px,1fr))', gap: 18 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,340px),1fr))', gap: 18 }}>
         <Panel title="Recent price alerts" accent="var(--cyan)">
           {adminPriceAlerts.slice(0, 12).map((entry) => (
             <Row key={entry.id} primary={entry.gameSlug} secondary={`${entry.email} · ${entry.isActive ? 'active' : 'off'}`} />

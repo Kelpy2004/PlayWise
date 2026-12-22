@@ -250,10 +250,10 @@ export default function TournamentsPage() {
 
       {/* Workspace */}
       <section style={{ maxWidth: 1340, margin: '28px auto 0', padding: '0 26px' }}>
-        {!dataset.length ? <LoadNotice state={loadState} what="tournaments" /> : <div style={{ display: 'flex', gap: 18, alignItems: 'flex-start' }}>
+        {!dataset.length ? <LoadNotice state={loadState} what="tournaments" /> : <div className="tourney-workspace" style={{ display: 'flex', gap: 18, alignItems: 'flex-start' }}>
           {/* Game rail */}
           <aside style={{ position: 'sticky', top: 78, flexShrink: 0, alignSelf: 'flex-start' }}>
-            <div className="rail" style={{ display: 'flex', flexDirection: 'column', alignItems: 'stretch', gap: 8, width: 156, ...card, borderRadius: 20, boxShadow: '5px 6px 0 var(--hard)', padding: '12px 10px', maxHeight: 'calc(100vh - 102px)', overflowY: 'auto' }}>
+            <div className="rail game-rail" style={{ display: 'flex', flexDirection: 'column', alignItems: 'stretch', gap: 8, width: 156, ...card, borderRadius: 20, boxShadow: '5px 6px 0 var(--hard)', padding: '12px 10px', maxHeight: 'calc(100vh - 102px)', overflowY: 'auto' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'var(--bg,#0b0a12)', border: '2px solid var(--line2,#3a3460)', borderRadius: 11, padding: '8px 10px', marginBottom: 4 }}>
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--tx3,#736c92)" strokeWidth="2.4"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.2-3.2" /></svg>
                 <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Game" style={{ background: 'none', border: 'none', outline: 'none', color: 'var(--tx,#f6f4ff)', font: 'inherit', fontSize: 13, width: '100%', minWidth: 0 }} />
@@ -385,7 +385,7 @@ export default function TournamentsPage() {
             </div>
 
             {/* Cards grid */}
-            <div key={cardKey} style={{ display: 'grid', gap: 16, marginTop: 14, gridTemplateColumns: view === 'list' ? '1fr' : 'repeat(auto-fill,minmax(322px,1fr))' }}>
+            <div key={cardKey} style={{ display: 'grid', gap: 16, marginTop: 14, gridTemplateColumns: view === 'list' ? '1fr' : 'repeat(auto-fill,minmax(min(100%,322px),1fr))' }}>
               {cards.map((c, i) => {
                 const src = SRC[c.src]
                 const badge = statusBadge(c, now)

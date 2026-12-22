@@ -306,7 +306,8 @@ async function loadGameBySlug(slug) {
     if (row) return mapDbGameToCatalog(row)
   }
 
-  const catalog = await loadGames()
+  // the full catalog is the database plus the bundled games, so only those are left to check
+  const catalog = isDatabaseReady() ? readSharedCatalog() : await loadGames()
   return catalog.find((g) => g.slug === slug || g.originalSlug === slug) || null
 }
 

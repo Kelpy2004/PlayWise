@@ -7,7 +7,6 @@ module.exports = defineConfig({
     environment: 'node',
     testTimeout: 30000,
     hookTimeout: 30000,
-    fileParallelism: false,
     setupFiles: ['./__tests__/helpers/vitest-env.js'],
     include: ['__tests__/**/*.test.js'],
     exclude: ['__tests__/db/**', 'node_modules/**'],

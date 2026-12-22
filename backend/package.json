@@ -6,8 +6,8 @@
   "type": "commonjs",
   "scripts": {
     "db:generate": "prisma generate",
-    "db:push": "prisma db push",
     "db:migrate": "prisma migrate deploy",
+    "db:migrate:new": "prisma migrate dev",
     "catalog:sync": "node scripts/syncCatalog.js",
     "postinstall": "prisma generate",
     "start": "node server.js",

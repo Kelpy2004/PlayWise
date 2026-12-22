@@ -49,8 +49,8 @@ function normalizeSlug(slug) {
   return sanitizeSlug(slug).replace(/--\d+$/, '')
 }
 
-function normalizeWebsiteLabel(category) {
-  switch (Number(category)) {
+function normalizeWebsiteLabel(type) {
+  switch (type) {
     case 1:
       return 'Official site'
     case 13:
@@ -69,29 +69,26 @@ function normalizeWebsiteLabel(category) {
 /* ── Store detection ── */
 const WEBSITE_STORE_MAP = { 13: 'Steam', 16: 'Epic Games Store' }
 
-const PUBLISHER_STORE_MAP = {
-  ubisoft:          'Ubisoft Store',
-  'electronic arts': 'EA',
-  ea:               'EA',
-  'ea sports':      'EA',
-  'ea games':       'EA',
-}
+// whole words only, "Team Cherry" also contains "ea"
+const PUBLISHER_STORES = [
+  [/\bubisoft\b/i, 'Ubisoft Store'],
+  [/\b(electronic arts|ea)\b/i, 'EA']
+]
 
 function detectStores(game) {
   const stores = new Set()
 
-  // Website categories → Steam, Epic
+  // Website types → Steam, Epic
   for (const w of ensureArray(game.websites)) {
-    const store = WEBSITE_STORE_MAP[Number(w?.category)]
+    const store = WEBSITE_STORE_MAP[w?.type]
     if (store) stores.add(store)
   }
 
   // Publishers → Ubisoft, EA
   for (const ic of ensureArray(game.involved_companies)) {
     if (!ic?.publisher) continue
-    const name = trimText(ic?.company?.name).toLowerCase()
-    for (const [keyword, store] of Object.entries(PUBLISHER_STORE_MAP)) {
-      if (name.includes(keyword)) stores.add(store)
+    for (const [pattern, store] of PUBLISHER_STORES) {
+      if (pattern.test(ic.company?.name)) stores.add(store)
     }
   }
 
@@ -109,7 +106,7 @@ function buildStoreLinks(websites = []) {
   const seen = new Set()
 
   for (const website of websites) {
-    const label = normalizeWebsiteLabel(website?.category)
+    const label = normalizeWebsiteLabel(website?.type)
     const url = trimText(website?.url)
 
     if (!label || !url || seen.has(label)) continue
@@ -121,8 +118,7 @@ function buildStoreLinks(websites = []) {
 }
 
 function pickOfficialSite(websites = []) {
-  const preferred = websites.find((website) => Number(website?.category) === 1 && website?.url)
-  return trimText(preferred?.url || websites.find((website) => website?.url)?.url) || null
+  return trimText(websites.find((website) => website?.type === 1)?.url) || null
 }
 
 function buildTrailer(videos = []) {
@@ -339,7 +335,7 @@ function buildGameFields() {
     'genres.name',
     'platforms.name',
     'websites.url',
-    'websites.category',
+    'websites.type',
     'videos.video_id',
     'similar_games.slug',
     'involved_companies.company.name',
@@ -575,5 +571,6 @@ async function getTopRatedGameBySlug(slug) {
 module.exports = {
   getTopRatedGameBySlug,
   getTopRatedGames,
-  isIgdbEnabled
+  isIgdbEnabled,
+  transformIgdbGame
 }

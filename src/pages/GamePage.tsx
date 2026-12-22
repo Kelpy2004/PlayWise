@@ -136,8 +136,12 @@ function SideCard({ icon, label, accent, borderTop, children }: { icon: string; 
 /* ═══════════════════════════════════════════════════════════════════════════ */
 
 function PriceHistoryChart({ points }: { points: PriceHistoryPoint[] }) {
+  // hooks can't run after an early return, so the empty case stays out here
   if (!points.length) return null
+  return <PriceHistoryPlot points={points} />
+}
 
+function PriceHistoryPlot({ points }: { points: PriceHistoryPoint[] }) {
   const [activeIndex, setActiveIndex] = useState(points.length - 1)
   const width = 560
   const height = 248
@@ -388,10 +392,11 @@ export default function GamePage() {
     return () => { ignore = true }
   }, [game])
 
+  const newsSlug = game?.slug
   useEffect(() => {
-    if (!game?.slug) { setGameNews([]); return }
+    if (!newsSlug) { setGameNews([]); return }
     let ignore = false
-    async function loadGameNews() {
+    async function loadGameNews(gameSlug: string) {
       setGameNewsLoading(true)
       try {
         const response = await api.fetchGameNews(game!.slug)
@@ -399,9 +404,9 @@ export default function GamePage() {
       } catch { if (!ignore) setGameNews([]) }
       finally { if (!ignore) setGameNewsLoading(false) }
     }
-    void loadGameNews()
+    void loadGameNews(newsSlug)
     return () => { ignore = true }
-  }, [game?.slug])
+  }, [newsSlug])
 
   useEffect(() => {
     if (!token || !game) { setPriceAlerts([]); setTournamentSubscriptions([]); return }

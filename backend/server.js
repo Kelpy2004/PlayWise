@@ -18,6 +18,7 @@ const { ensureTournamentsSeeded } = require('./utils/tournamentCatalog')
 const STATS_REFRESH_INTERVAL_MS = 60_000
 const FIRST_STATS_REFRESH_DELAY_MS = 10_000
 const MAX_DATABASE_WAIT_MS = 20_000
+const STAY_AWAKE_INTERVAL_MS = 10 * 60_000
 
 // a local copy pointed at the production database must not run catalog writes,
 // refresh loops or email jobs, or it would duplicate the deployed instance's work
@@ -50,12 +51,22 @@ function startBackgroundJobs() {
   startNewsWarmup()
 }
 
+// render's free plan stops an app after 15 quiet minutes, and a call to its public address counts as a visit
+function stayAwake() {
+  if (!env.RENDER_EXTERNAL_URL) return
+
+  setInterval(() => {
+    fetch(`${env.RENDER_EXTERNAL_URL}/api/health`).catch((error) => logger.warn({ error: error.message }, 'Stay-awake call failed'))
+  }, STAY_AWAKE_INTERVAL_MS).unref()
+}
+
 function listen() {
   createApp().listen(env.PORT, () => {
     logger.info(`PlayWise server running at http://localhost:${env.PORT}`)
   })
 
   startBackgroundJobs()
+  stayAwake()
   setTimeout(() => void refreshSiteStats(), FIRST_STATS_REFRESH_DELAY_MS)
   setInterval(() => void refreshSiteStats(), STATS_REFRESH_INTERVAL_MS).unref()
 }

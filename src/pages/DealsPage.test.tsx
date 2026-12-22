@@ -133,3 +133,15 @@ test('removing the last game turns its price alert off', async () => {
 
   expect(changes).toEqual(['DELETE /deals/price-alerts'])
 })
+
+test('saving keeps price alerts for games the page does not list', async () => {
+  window.localStorage.removeItem('playwise-alerts')
+  window.localStorage.setItem('playwise-token', 'token')
+  openDealsPage({ priceAlerts: ['hades', 'not-in-catalog'] })
+  await openAlerts()
+  await findButton('Added')
+
+  await saveAlerts()
+
+  expect(changes).toEqual(['POST /deals/price-alerts'])
+})

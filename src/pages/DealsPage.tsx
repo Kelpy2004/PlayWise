@@ -188,11 +188,11 @@ export default function DealsPage() {
       try {
         const alerts = await api.fetchPriceAlerts(token)
         if (ignore) return
-        const active = alerts.filter((a) => a.isActive)
-        serverSlugsRef.current = new Set(active.map((a) => a.gameSlug))
-        const titleBySlug = new Map(catalog.map((c) => [c.slug, c.title]))
-        const titles = active.map((a) => titleBySlug.get(a.gameSlug)).filter((t): t is string => Boolean(t))
-        if (titles.length) setAlertList((prev) => [...new Set([...prev, ...titles])])
+        const activeSlugs = new Set(alerts.filter((a) => a.isActive).map((a) => a.gameSlug))
+        // the catalog isn't every game, tracking an alert we can't list would delete it on save
+        const listed = catalog.filter((c) => activeSlugs.has(c.slug))
+        serverSlugsRef.current = new Set(listed.map((c) => c.slug))
+        if (listed.length) setAlertList((prev) => [...new Set([...prev, ...listed.map((c) => c.title)])])
       } catch {
         /* keep local list */
       }

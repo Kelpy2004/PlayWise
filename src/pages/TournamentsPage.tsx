@@ -69,13 +69,11 @@ export default function TournamentsPage() {
         setLoadState('ready')
         // resolve real cover art for the games these tournaments belong to
         const slugs = [...new Set(items.map((x) => x.gameSlug))].filter((sl) => sl !== 'other').slice(0, 16)
-        const details = await Promise.allSettled(slugs.map((sl) => api.fetchGameDetails(sl)))
-        if (ignore) return
-        const map: Record<string, string> = {}
-        details.forEach((r) => {
-          if (r.status === 'fulfilled' && r.value.slug && r.value.image) map[r.value.slug] = r.value.image
+        slugs.forEach(async (sl) => {
+          const game = await api.fetchGameDetails(sl).catch(() => null) // the tile keeps its initials
+          const image = game?.image
+          if (!ignore && image) setCovers((prev) => ({ ...prev, [game.slug]: image }))
         })
-        setCovers(map)
       } catch {
         if (!ignore) setLoadState('failed')
       }

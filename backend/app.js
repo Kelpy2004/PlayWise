@@ -41,6 +41,9 @@ function createLimiter(windowMs, limit) {
 function createApp() {
   const app = express()
 
+  // render's proxy sets X-Forwarded-For, without this every visitor shares its IP and one rate-limit bucket
+  app.set('trust proxy', env.TRUST_PROXY)
+
   app.use(helmet({ contentSecurityPolicy: false }))
   app.use(cors({ origin: true, credentials: true }))
   app.use(createLimiter(MINUTE_MS, env.API_RATE_LIMIT_MAX))

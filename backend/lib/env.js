@@ -9,6 +9,8 @@ const envSchema = z.object({
   PG_IDLE_TIMEOUT_MS: z.coerce.number().default(10_000),
   PG_CONNECTION_TIMEOUT_MS: z.coerce.number().default(30_000),
   APP_ORIGIN: z.string().optional(),
+  // number of proxies in front of the app, see https://expressjs.com/en/guide/behind-proxies.html
+  TRUST_PROXY: z.coerce.number().int().min(0).default(1),
   JWT_SECRET: z.string().default('playwise-secret'),
   JWT_EXPIRES: z.string().default('7d'),
   ADMIN_EMAILS: z.string().optional(),

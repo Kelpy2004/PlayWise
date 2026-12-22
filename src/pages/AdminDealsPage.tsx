@@ -38,12 +38,12 @@ const EMPTY_FORM = {
 // ---- shared .pw styles ------------------------------------------------------
 const card: CSSProperties = { background: 'var(--card,#1a1630)', border: '2.5px solid var(--bd,#f6f4ff)' }
 const field: CSSProperties = { width: '100%', background: 'var(--bg,#0b0a12)', border: '2px solid var(--line2,#3a3460)', borderRadius: 10, padding: '9px 12px', color: 'var(--tx,#f6f4ff)', font: 'inherit', fontSize: 14, outline: 'none' }
-const labelStyle: CSSProperties = { display: 'block', fontFamily: 'var(--fm)', fontSize: 10.5, fontWeight: 700, letterSpacing: '.1em', textTransform: 'uppercase', color: 'var(--tx3,#736c92)', marginBottom: 6 }
-const th: CSSProperties = { fontFamily: 'var(--fm)', fontSize: 10.5, fontWeight: 700, letterSpacing: '.1em', textTransform: 'uppercase', color: 'var(--tx3,#736c92)', padding: '13px 16px', textAlign: 'left', whiteSpace: 'nowrap' }
+const labelStyle: CSSProperties = { display: 'block', fontFamily: 'var(--fm)', fontSize: 10.5, fontWeight: 700, letterSpacing: '.1em', textTransform: 'uppercase', color: 'var(--tx3,#918ab2)', marginBottom: 6 }
+const th: CSSProperties = { fontFamily: 'var(--fm)', fontSize: 10.5, fontWeight: 700, letterSpacing: '.1em', textTransform: 'uppercase', color: 'var(--tx3,#918ab2)', padding: '13px 16px', textAlign: 'left', whiteSpace: 'nowrap' }
 const td: CSSProperties = { padding: '12px 16px', fontSize: 13.5, color: 'var(--tx,#f6f4ff)', borderTop: '2px solid var(--line)' }
 const btnPrimary: CSSProperties = { fontFamily: 'var(--fd)', fontSize: 13.5, fontWeight: 700, color: '#0b0a12', background: 'var(--cyan)', border: '2px solid var(--bd,#f6f4ff)', borderRadius: 11, padding: '9px 17px', cursor: 'pointer', boxShadow: '3px 3px 0 var(--hard)', transition: 'transform .1s,box-shadow .1s' }
 const btnSecondary: CSSProperties = { fontFamily: 'var(--ff)', fontSize: 13.5, fontWeight: 700, color: 'var(--tx,#f6f4ff)', background: 'var(--card,#1a1630)', border: '2px solid var(--bd,#f6f4ff)', borderRadius: 11, padding: '9px 15px', cursor: 'pointer', boxShadow: '2px 2px 0 var(--hard)', transition: 'transform .1s,box-shadow .1s' }
-const btnDanger: CSSProperties = { fontFamily: 'var(--ff)', fontSize: 13.5, fontWeight: 700, color: 'var(--pink)', background: 'transparent', border: '2px solid var(--pink)', borderRadius: 11, padding: '9px 15px', cursor: 'pointer', transition: 'transform .1s,box-shadow .1s' }
+const btnDanger: CSSProperties = { fontFamily: 'var(--ff)', fontSize: 13.5, fontWeight: 700, color: 'var(--pink-tx)', background: 'transparent', border: '2px solid var(--pink)', borderRadius: 11, padding: '9px 15px', cursor: 'pointer', transition: 'transform .1s,box-shadow .1s' }
 
 function formatPrice(amount?: number | null) {
   if (amount == null) return '—'
@@ -368,19 +368,19 @@ export default function AdminDealsPage() {
                         {deal.imageUrl ? (
                           <img src={deal.imageUrl} alt="" style={{ width: 54, height: 32, borderRadius: 7, objectFit: 'cover', border: '2px solid var(--line2,#3a3460)', flexShrink: 0 }} />
                         ) : (
-                          <div style={{ width: 54, height: 32, borderRadius: 7, display: 'grid', placeItems: 'center', background: 'var(--bg,#0b0a12)', border: '2px solid var(--line2,#3a3460)', fontFamily: 'var(--fd)', fontWeight: 800, fontSize: 14, color: 'var(--tx3,#736c92)', flexShrink: 0 }}>{deal.title.charAt(0)}</div>
+                          <div style={{ width: 54, height: 32, borderRadius: 7, display: 'grid', placeItems: 'center', background: 'var(--bg,#0b0a12)', border: '2px solid var(--line2,#3a3460)', fontFamily: 'var(--fd)', fontWeight: 800, fontSize: 14, color: 'var(--tx3,#918ab2)', flexShrink: 0 }}>{deal.title.charAt(0)}</div>
                         )}
                         <span style={{ fontWeight: 700, maxWidth: 210, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={deal.title}>{deal.title}</span>
                       </div>
                     </td>
                     <td style={td}>
-                      <span style={{ display: 'inline-block', fontFamily: 'var(--fm)', fontSize: 11, fontWeight: 700, color: '#0b0a12', background: STORE_COLORS[deal.store] || 'var(--tx3,#736c92)', border: '2px solid var(--bd,#f6f4ff)', borderRadius: 7, padding: '2px 8px' }}>{deal.store}</span>
+                      <span style={{ display: 'inline-block', fontFamily: 'var(--fm)', fontSize: 11, fontWeight: 700, color: '#0b0a12', background: STORE_COLORS[deal.store] || 'var(--tx3,#918ab2)', border: '2px solid var(--bd,#f6f4ff)', borderRadius: 7, padding: '2px 8px' }}>{deal.store}</span>
                     </td>
                     <td style={{ ...td, color: 'var(--tx2,#aaa3c6)' }}>{deal.type === 'FREE_GAME' ? 'Free' : deal.type === 'DISCOUNT' ? 'Discount' : 'Mission'}</td>
                     <td style={{ ...td, textAlign: 'right' }}>
                       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
                         {deal.originalPrice != null && deal.originalPrice !== deal.dealPrice && (
-                          <span style={{ fontFamily: 'var(--fm)', fontSize: 11, color: 'var(--tx3,#736c92)', textDecoration: 'line-through' }}>{formatPrice(deal.originalPrice)}</span>
+                          <span style={{ fontFamily: 'var(--fm)', fontSize: 11, color: 'var(--tx3,#918ab2)', textDecoration: 'line-through' }}>{formatPrice(deal.originalPrice)}</span>
                         )}
                         <span style={{ fontFamily: 'var(--fm)', fontWeight: 700, color: deal.dealPrice === 0 ? 'var(--cyan-tx)' : 'var(--tx,#f6f4ff)' }}>{formatPrice(deal.dealPrice)}</span>
                       </div>
@@ -388,13 +388,13 @@ export default function AdminDealsPage() {
                     <td style={{ ...td, textAlign: 'right' }}>
                       {deal.discountPct != null && deal.discountPct > 0 ? (
                         <span style={{ fontFamily: 'var(--fm)', fontWeight: 700, color: 'var(--lime-tx)' }}>−{deal.discountPct}%</span>
-                      ) : <span style={{ color: 'var(--tx3,#736c92)' }}>—</span>}
+                      ) : <span style={{ color: 'var(--tx3,#918ab2)' }}>—</span>}
                     </td>
                     <td style={td}>
-                      <span style={{ fontFamily: 'var(--fm)', fontSize: 12, color: deal.source === 'admin' ? 'var(--cyan-tx)' : 'var(--tx3,#736c92)' }}>{deal.source}</span>
+                      <span style={{ fontFamily: 'var(--fm)', fontSize: 12, color: deal.source === 'admin' ? 'var(--cyan-tx)' : 'var(--tx3,#918ab2)' }}>{deal.source}</span>
                     </td>
                     <td style={td}>
-                      <button onClick={() => handleToggleActive(deal)} className="press" style={{ fontFamily: 'var(--fm)', fontSize: 11, fontWeight: 700, borderRadius: 100, padding: '4px 11px', cursor: 'pointer', border: `2px solid ${deal.isActive ? 'var(--lime)' : 'var(--pink)'}`, background: 'transparent', color: deal.isActive ? 'var(--lime-tx)' : 'var(--pink)' }}>{deal.isActive ? 'Active' : 'Inactive'}</button>
+                      <button onClick={() => handleToggleActive(deal)} className="press" style={{ fontFamily: 'var(--fm)', fontSize: 11, fontWeight: 700, borderRadius: 100, padding: '4px 11px', cursor: 'pointer', border: `2px solid ${deal.isActive ? 'var(--lime)' : 'var(--pink)'}`, background: 'transparent', color: deal.isActive ? 'var(--lime-tx)' : 'var(--pink-tx)' }}>{deal.isActive ? 'Active' : 'Inactive'}</button>
                     </td>
                     <td style={td}>
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 12 }}>

@@ -8,22 +8,24 @@
 /* Theme tokens — driven by <html data-theme="..."> set by ThemeContext */
 html[data-theme="dark"] .pw {
   --bg:#0b0a12; --panel:#120f1f; --card:#1a1630; --card2:#221c3c; --ink:#000;
-  --line:#2c2747; --line2:#3a3460; --tx:#f6f4ff; --tx2:#aaa3c6; --tx3:#736c92;
+  --line:#2c2747; --line2:#3a3460; --tx:#f6f4ff; --tx2:#aaa3c6; --tx3:#918ab2;
   --hard:rgba(0,0,0,.55); --bd:#f6f4ff;
 }
 html[data-theme="dark"] .pw, .pw [data-theme="dark"] {
-  --lime-tx:#caff3f; --cyan-tx:#1fd7ff; --amber-tx:#ffb627;
+  --lime-tx:#caff3f; --cyan-tx:#1fd7ff; --amber-tx:#ffb627; --pink-tx:#ff5388; --vio-tx:#b673ff;
 }
 html[data-theme="light"] .pw {
   --bg:#f3eee2; --panel:#fbf8f0; --card:#ffffff; --card2:#fbf8f0; --ink:#0b0a12;
-  --line:#0b0a12; --line2:#0b0a12; --tx:#140f1f; --tx2:#544f68; --tx3:#85809a;
+  --line:#0b0a12; --line2:#0b0a12; --tx:#140f1f; --tx2:#544f68; --tx3:#645f79;
   --hard:#0b0a12; --bd:#0b0a12;
-  --lime-tx:#4a7300; --cyan-tx:#00708f; --amber-tx:#8f5a00;
+  --lime-tx:#4a7300; --cyan-tx:#006580; --amber-tx:#8f5a00; --pink-tx:#c8104b; --vio-tx:#7a2bd6;
 }
 
 /* Brand palette + fonts + motion vars (scoped so they don't leak to old pages) */
 .pw {
   --pink:#ff2e6e; --vio:#a24dff; --cyan:#1fd7ff; --lime:#caff3f; --amber:#ffb627;
+  /* a shade darker, so white text on them stays readable */
+  --pink-bg:#e0185a; --vio-bg:#9a3fff;
   --grad:linear-gradient(100deg,#ff2e6e,#a24dff,#1fd7ff);
   --ff:'Space Grotesk',system-ui,sans-serif;
   --fd:'Unbounded',sans-serif;

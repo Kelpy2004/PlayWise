@@ -220,7 +220,7 @@ export default function GamesBrowsePage() {
         image={`${window.location.origin}/og-image.png`}
         url={`${window.location.origin}/games`}
       />
-      <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontFamily: 'var(--fm)', fontSize: 12, fontWeight: 700, letterSpacing: '.14em', color: 'var(--vio)' }}><span style={{ width: 18, height: 2, background: 'var(--vio)' }} />ALL GAMES{total > 0 && ` · ${(term || plat !== 'All' ? filtered.length : total).toLocaleString('en-US')} TITLES`}</div>
+      <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontFamily: 'var(--fm)', fontSize: 12, fontWeight: 700, letterSpacing: '.14em', color: 'var(--vio-tx)' }}><span style={{ width: 18, height: 2, background: 'var(--vio)' }} />ALL GAMES{total > 0 && ` · ${(term || plat !== 'All' ? filtered.length : total).toLocaleString('en-US')} TITLES`}</div>
       <h1 style={{ fontFamily: 'var(--fd)', fontSize: 'clamp(34px,5vw,64px)', lineHeight: 0.95, fontWeight: 800, letterSpacing: '-.04em', margin: '12px 0 0' }}>Don't just scroll.<br /><span style={{ display: 'inline-block', background: 'var(--lime)', color: '#0b0a12', padding: '0 .12em', marginTop: '.08em', border: '3px solid var(--bd)', boxShadow: '6px 6px 0 var(--hard)', transform: 'rotate(-1.4deg)' }}>explore.</span></h1>
       <p style={{ fontSize: 'clamp(15px,1.6vw,18px)', color: 'var(--tx2,#aaa3c6)', maxWidth: '58ch', margin: '18px 0 0', lineHeight: 1.55 }}>The most popular, best rated and newest games, mapped by <b style={{ color: 'var(--tx)' }}>rating</b> &amp; <b style={{ color: 'var(--tx)' }}>popularity</b>. Hunt the <b style={{ color: 'var(--lime-tx)' }}>hidden gems</b>, scan the chart, or search the whole library.</p>
 
@@ -230,11 +230,11 @@ export default function GamesBrowsePage() {
         <div style={{ position: 'absolute', left: '52%', top: 12, bottom: 30, width: 0, borderLeft: '2px dashed var(--line2,#3a3460)' }} />
         <div style={{ position: 'absolute', left: 34, right: 14, top: '46%', height: 0, borderTop: '2px dashed var(--line2,#3a3460)' }} />
         <div aria-hidden style={{ position: 'absolute', left: 34, top: 12, width: '46%', height: '40%', background: 'rgba(202,255,63,.06)', borderRadius: 12 }} />
-        {([['★ HIDDEN GEMS', 'var(--lime)', '#0b0a12', { left: 42, top: 16 }, '-2deg'], ['BLOCKBUSTERS', 'var(--cyan)', '#0b0a12', { right: 16, top: 16 }, '2deg'], ['NICHE / DEEP CUTS', 'var(--vio)', '#fff', { left: 42, bottom: 34 }, '2deg'], ['OVERHYPED', 'var(--amber)', '#0b0a12', { right: 16, bottom: 34 }, '-2deg']] as const).map(([t, bg, fg, pos, rot]) => (
+        {([['★ HIDDEN GEMS', 'var(--lime)', '#0b0a12', { left: 42, top: 16 }, '-2deg'], ['BLOCKBUSTERS', 'var(--cyan)', '#0b0a12', { right: 16, top: 16 }, '2deg'], ['NICHE / DEEP CUTS', 'var(--vio-bg)', '#fff', { left: 42, bottom: 34 }, '2deg'], ['OVERHYPED', 'var(--amber)', '#0b0a12', { right: 16, bottom: 34 }, '-2deg']] as const).map(([t, bg, fg, pos, rot]) => (
           <div key={t} style={{ position: 'absolute', ...(pos as CSSProperties), fontFamily: 'var(--fd)', fontWeight: 800, fontSize: 11, letterSpacing: '.06em', padding: '4px 9px', border: '2px solid var(--bd,#f6f4ff)', borderRadius: 8, background: bg, color: fg, transform: `rotate(${rot})`, zIndex: 2 }}>{t}</div>
         ))}
-        <div style={{ position: 'absolute', left: 10, top: '50%', transform: 'rotate(-90deg) translateX(50%)', transformOrigin: 'left center', fontFamily: 'var(--fm)', fontSize: 10, fontWeight: 700, letterSpacing: '.12em', color: 'var(--tx3,#736c92)', whiteSpace: 'nowrap' }}>← RATING →</div>
-        <div style={{ position: 'absolute', left: '50%', bottom: 8, transform: 'translateX(-50%)', fontFamily: 'var(--fm)', fontSize: 10, fontWeight: 700, letterSpacing: '.12em', color: 'var(--tx3,#736c92)', whiteSpace: 'nowrap' }}>← NICHE · POPULARITY · MAINSTREAM →</div>
+        <div style={{ position: 'absolute', left: 10, top: '50%', transform: 'rotate(-90deg) translateX(50%)', transformOrigin: 'left center', fontFamily: 'var(--fm)', fontSize: 10, fontWeight: 700, letterSpacing: '.12em', color: 'var(--tx3,#918ab2)', whiteSpace: 'nowrap' }}>← RATING →</div>
+        <div style={{ position: 'absolute', left: '50%', bottom: 8, transform: 'translateX(-50%)', fontFamily: 'var(--fm)', fontSize: 10, fontWeight: 700, letterSpacing: '.12em', color: 'var(--tx3,#918ab2)', whiteSpace: 'nowrap' }}>← NICHE · POPULARITY · MAINSTREAM →</div>
 
         <div style={{ position: 'absolute', left: 34, right: 14, top: 12, bottom: 30 }}>
           {mapNodes.map((g) => {
@@ -260,7 +260,7 @@ export default function GamesBrowsePage() {
       {/* ── STICKY TOOLBAR ── */}
       <div style={{ position: 'sticky', top: 70, zIndex: 150, display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center', margin: '18px -8px 0', padding: '10px 8px', background: 'var(--bg,#0b0a12)' }}>
         <div style={{ flex: '1 1 240px', display: 'flex', alignItems: 'center', gap: 12, ...card, borderRadius: 14, padding: '9px 16px', boxShadow: '5px 5px 0 var(--hard)' }}>
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--tx3,#736c92)" strokeWidth="2.4"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.2-3.2" /></svg>
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--tx3,#918ab2)" strokeWidth="2.4"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.2-3.2" /></svg>
           <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search games…" style={{ flex: 1, background: 'none', border: 'none', outline: 'none', color: 'var(--tx,#f6f4ff)', font: 'inherit', fontSize: 15 }} />
         </div>
         <div style={{ display: 'inline-flex', gap: 5, ...card, borderRadius: 13, padding: 5, boxShadow: '4px 4px 0 var(--hard)' }}>
@@ -271,7 +271,7 @@ export default function GamesBrowsePage() {
         </div>
       </div>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 12, alignItems: 'center' }}>
-        <span style={{ fontFamily: 'var(--fm)', fontSize: 10, fontWeight: 700, letterSpacing: '.1em', color: 'var(--tx3,#736c92)', textTransform: 'uppercase' }}>Platform</span>
+        <span style={{ fontFamily: 'var(--fm)', fontSize: 10, fontWeight: 700, letterSpacing: '.1em', color: 'var(--tx3,#918ab2)', textTransform: 'uppercase' }}>Platform</span>
         {PLAT_CHIPS.map((p) => {
           const on = plat === p
           return <button key={p} className="chip" onClick={() => setPlat(p)} style={{ font: 'inherit', fontSize: 12.5, fontWeight: on ? 700 : 600, cursor: 'pointer', borderRadius: 100, padding: '6px 13px', border: `2px solid ${on ? 'var(--bd,#f6f4ff)' : 'var(--line2,#3a3460)'}`, background: on ? 'var(--lime)' : 'transparent', color: on ? '#0b0a12' : 'var(--tx2,#aaa3c6)' }}>{p}</button>
@@ -283,13 +283,13 @@ export default function GamesBrowsePage() {
         <div style={{ marginTop: 30 }}>
           <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', gap: 14, marginBottom: 18 }}>
             <div>
-              <div style={{ fontFamily: 'var(--fm)', fontSize: 12, fontWeight: 700, letterSpacing: '.12em', color: 'var(--pink)' }}>THE CHART</div>
+              <div style={{ fontFamily: 'var(--fm)', fontSize: 12, fontWeight: 700, letterSpacing: '.12em', color: 'var(--pink-tx)' }}>THE CHART</div>
               <h2 style={{ fontFamily: 'var(--fd)', fontSize: 'clamp(24px,3.4vw,40px)', fontWeight: 800, letterSpacing: '-.03em', margin: '6px 0 0' }}>Most popular</h2>
             </div>
             <div style={{ display: 'inline-flex', gap: 5, ...card, borderRadius: 13, padding: 5, boxShadow: '4px 4px 0 var(--hard)' }}>
               {CHART_WINDOWS.map(([k, lbl]) => {
                 const on = chartWin === k
-                return <button key={k} onClick={() => setChartWin(k)} style={{ fontFamily: 'var(--fd)', fontSize: 13, fontWeight: 700, border: `2px solid ${on ? 'var(--bd,#f6f4ff)' : 'transparent'}`, cursor: 'pointer', borderRadius: 9, padding: '8px 13px', background: on ? 'var(--pink)' : 'transparent', color: on ? '#fff' : 'var(--tx2,#aaa3c6)' }}>{lbl}</button>
+                return <button key={k} onClick={() => setChartWin(k)} style={{ fontFamily: 'var(--fd)', fontSize: 13, fontWeight: 700, border: `2px solid ${on ? 'var(--bd,#f6f4ff)' : 'transparent'}`, cursor: 'pointer', borderRadius: 9, padding: '8px 13px', background: on ? 'var(--pink-bg)' : 'transparent', color: on ? '#fff' : 'var(--tx2,#aaa3c6)' }}>{lbl}</button>
               })}
             </div>
           </div>
@@ -318,13 +318,13 @@ export default function GamesBrowsePage() {
                 const isH = hover === g.slug
                 return (
                   <div key={g.slug} onMouseEnter={() => setHover(g.slug)} onMouseLeave={() => setHover((h) => (h === g.slug ? null : h))} onClick={() => go(g.slug)} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '8px 12px', borderRadius: 12, cursor: 'pointer', background: isH ? 'var(--card2,#221c3c)' : 'var(--card,#1a1630)', border: `2px solid ${isH ? 'var(--bd,#f6f4ff)' : 'var(--line2,#3a3460)'}`, transition: 'background .15s,border-color .15s' }}>
-                    <span style={{ fontFamily: 'var(--fd)', fontSize: 19, fontWeight: 800, color: 'var(--tx3,#736c92)', minWidth: 26, textAlign: 'center' }}>{i + 2}</span>
+                    <span style={{ fontFamily: 'var(--fd)', fontSize: 19, fontWeight: 800, color: 'var(--tx3,#918ab2)', minWidth: 26, textAlign: 'center' }}>{i + 2}</span>
                     <span style={{ width: 40, height: 40, flexShrink: 0, borderRadius: 9, border: '2px solid var(--bd,#f6f4ff)', ...coverStyle(g) }} />
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ fontWeight: 700, fontSize: 14, letterSpacing: '-.01em', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{g.title}</div>
-                      <div style={{ fontFamily: 'var(--fm)', fontSize: 10.5, color: 'var(--tx3,#736c92)', marginTop: 2 }}>{g.genres[0]}{g.year ? ` · ${g.year}` : ''}</div>
+                      <div style={{ fontFamily: 'var(--fm)', fontSize: 10.5, color: 'var(--tx3,#918ab2)', marginTop: 2 }}>{g.genres[0]}{g.year ? ` · ${g.year}` : ''}</div>
                     </div>
-                    <span style={{ fontFamily: 'var(--fm)', fontSize: 13, fontWeight: 700, color: g.score >= 9 ? 'var(--lime-tx)' : g.score >= 8 ? 'var(--cyan)' : 'var(--tx2,#aaa3c6)' }}>{g.score.toFixed(1)}</span>
+                    <span style={{ fontFamily: 'var(--fm)', fontSize: 13, fontWeight: 700, color: g.score >= 9 ? 'var(--lime-tx)' : g.score >= 8 ? 'var(--cyan-tx)' : 'var(--tx2,#aaa3c6)' }}>{g.score.toFixed(1)}</span>
                   </div>
                 )
               })}
@@ -397,7 +397,7 @@ export default function GamesBrowsePage() {
 
       {/* Footer note */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 11, margin: '34px 0 0', background: 'var(--panel,#120f1f)', border: '2px solid var(--line)', borderRadius: 14, padding: '14px 18px', color: 'var(--tx2,#aaa3c6)', fontSize: 13, lineHeight: 1.5 }}>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--tx3,#736c92)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}><circle cx="12" cy="12" r="9" /><path d="M12 8h.01M11 12h1v4h1" /></svg>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--tx3,#918ab2)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}><circle cx="12" cy="12" r="9" /><path d="M12 8h.01M11 12h1v4h1" /></svg>
         Game data powered by IGDB &amp; NVIDIA GeForce NOW. Cover art belongs to their respective publishers.
       </div>
     </div>

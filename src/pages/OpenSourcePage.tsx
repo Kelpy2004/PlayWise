@@ -58,14 +58,14 @@ function OSCard({
             disabled={busy}
             aria-pressed={wishlisted}
             aria-label={wishlisted ? `Remove ${game.title} from wishlist` : `Add ${game.title} to wishlist`}
-            style={{ flexShrink: 0, width: 32, height: 32, display: 'grid', placeItems: 'center', borderRadius: 9, cursor: busy ? 'default' : 'pointer', background: wishlisted ? 'var(--pink)' : 'var(--bg,#0b0a12)', border: '2px solid var(--bd,#f6f4ff)', color: wishlisted ? '#fff' : 'var(--tx2,#aaa3c6)', boxShadow: '2px 2px 0 var(--hard)', opacity: busy ? 0.6 : 1 }}
+            style={{ flexShrink: 0, width: 32, height: 32, display: 'grid', placeItems: 'center', borderRadius: 9, cursor: busy ? 'default' : 'pointer', background: wishlisted ? 'var(--pink-bg)' : 'var(--bg,#0b0a12)', border: '2px solid var(--bd,#f6f4ff)', color: wishlisted ? '#fff' : 'var(--tx2,#aaa3c6)', boxShadow: '2px 2px 0 var(--hard)', opacity: busy ? 0.6 : 1 }}
           >
             <svg viewBox="0 0 24 24" width="15" height="15" fill={wishlisted ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2.1"><path d="M12 20.8 4.7 13.6a4.7 4.7 0 0 1 6.7-6.7L12 7.5l.6-.6a4.7 4.7 0 0 1 6.7 6.7Z" /></svg>
           </button>
         </div>
         <div style={{ fontFamily: 'var(--fm)', fontSize: 11.5, color: 'var(--tx2,#aaa3c6)', letterSpacing: '.02em', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{subtitle || 'Open-source pick'}</div>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginTop: 'auto', paddingTop: 8, borderTop: '2px solid var(--line)' }}>
-          <span style={{ fontFamily: 'var(--fm)', fontSize: 11, color: 'var(--tx3,#736c92)' }}>{game.year || 'Live profile'}</span>
+          <span style={{ fontFamily: 'var(--fm)', fontSize: 11, color: 'var(--tx3,#918ab2)' }}>{game.year || 'Live profile'}</span>
           <span style={{ fontFamily: 'var(--fm)', fontSize: 12, fontWeight: 700, color: 'var(--lime-tx)' }}>{typeof game.averageRating === 'number' ? `${game.averageRating.toFixed(1)}/10` : 'PlayWise'}</span>
         </div>
       </div>
@@ -113,9 +113,9 @@ export default function OpenSourcePage() {
           </div>
 
           <div style={{ width: '100%', maxWidth: 380, ...card, borderRadius: 16, padding: '16px 18px', boxShadow: '6px 6px 0 var(--hard)' }}>
-            <label htmlFor="open-source-search" style={{ display: 'block', fontFamily: 'var(--fm)', fontSize: 11, fontWeight: 700, letterSpacing: '.1em', textTransform: 'uppercase', color: 'var(--tx3,#736c92)', marginBottom: 9 }}>Search free titles</label>
+            <label htmlFor="open-source-search" style={{ display: 'block', fontFamily: 'var(--fm)', fontSize: 11, fontWeight: 700, letterSpacing: '.1em', textTransform: 'uppercase', color: 'var(--tx3,#918ab2)', marginBottom: 9 }}>Search free titles</label>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, background: 'var(--bg,#0b0a12)', border: '2px solid var(--line2,#3a3460)', borderRadius: 12, padding: '10px 13px' }}>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--tx3,#736c92)" strokeWidth="2.4"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.2-3.2" /></svg>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--tx3,#918ab2)" strokeWidth="2.4"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.2-3.2" /></svg>
               <input
                 id="open-source-search"
                 type="search"
@@ -125,7 +125,7 @@ export default function OpenSourcePage() {
                 style={{ flex: 1, minWidth: 0, background: 'none', border: 'none', outline: 'none', color: 'var(--tx,#f6f4ff)', font: 'inherit', fontSize: 15 }}
               />
             </div>
-            <div style={{ fontFamily: 'var(--fm)', fontSize: 11, color: 'var(--tx3,#736c92)', marginTop: 10, letterSpacing: '.03em' }}>
+            <div style={{ fontFamily: 'var(--fm)', fontSize: 11, color: 'var(--tx3,#918ab2)', marginTop: 10, letterSpacing: '.03em' }}>
               <span style={{ color: 'var(--lime-tx)', fontWeight: 700 }}>{games.length}</span> free {games.length === 1 ? 'title' : 'titles'}
             </div>
           </div>

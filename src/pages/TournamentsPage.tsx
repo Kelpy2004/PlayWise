@@ -1,23 +1,27 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 
 import { api } from '../lib/api'
 import { useAuth } from '../context/AuthContext'
 import { useShell } from '../context/ShellContext'
+import LoadNotice, { type LoadState } from '../components/LoadNotice'
 import {
-  CORE_GAMES,
   FILTER_DEFS,
-  GAMES,
   SOURCE_KEYS,
   SRC,
+  abbrOf,
   accentFor,
-  enrich,
-  fmtLeft,
-  generated,
-  mapReal,
+  countdown,
+  isClosingSoon,
+  statusBadge,
+  titleFromSlug,
+  toItems,
+  type SourceKey,
   type TItem,
 } from '../lib/tournamentData'
 
+const RAIL_SIZE = 9
+const PAGE_LIMIT = 200
 const TRACK_KEY = 'playwise-tourny-tracked'
 const EMAIL_KEY = 'playwise-tourny-email'
 
@@ -31,16 +35,17 @@ export default function TournamentsPage() {
   const { toast } = useShell()
   const navigate = useNavigate()
   const { token, user } = useAuth()
-  const baseRef = useRef(Date.now())
-  const [dataset, setDataset] = useState<TItem[]>(() => generated())
-  const [activeGame, setActiveGame] = useState('valorant')
+  const [loadState, setLoadState] = useState<LoadState>('loading')
+  const [dataset, setDataset] = useState<TItem[]>([])
+  const [params] = useSearchParams()
+  const [activeGame, setActiveGame] = useState(params.get('game') || '')
   const [query, setQuery] = useState('')
-  const [sources, setSources] = useState<string[]>([...SOURCE_KEYS])
+  const [sources, setSources] = useState<SourceKey[]>(SOURCE_KEYS)
   const [view, setView] = useState<'grid' | 'list'>('grid')
   const [openMenu, setOpenMenu] = useState<string | null>(null)
   const [showMore, setShowMore] = useState(false)
   const [alertOpen, setAlertOpen] = useState(false)
-  const [f, setF] = useState<{ date: string; fee: string; region: string }>({ date: 'all', fee: 'all', region: 'all' })
+  const [f, setF] = useState({ date: 'all', region: 'all' })
   const [tracked, setTracked] = useState<string[]>([])
   const [alertsOn, setAlertsOn] = useState<Record<string, boolean>>({})
   const [now, setNow] = useState(Date.now())
@@ -56,12 +61,12 @@ export default function TournamentsPage() {
     let ignore = false
     void (async () => {
       try {
-        const t = await api.fetchTournaments({ limit: 60 })
-        if (ignore || !t.length) return
-        const mapped = mapReal(t, baseRef.current)
-        if (mapped.length >= 3) setDataset(mapped)
+        const items = toItems(await api.fetchTournaments({ limit: PAGE_LIMIT }))
+        if (ignore) return
+        setDataset(items)
+        setLoadState('ready')
         // resolve real cover art for the games these tournaments belong to
-        const slugs = [...new Set(mapped.map((x) => x.gameSlug))].slice(0, 16)
+        const slugs = [...new Set(items.map((x) => x.gameSlug))].filter((sl) => sl !== 'other').slice(0, 16)
         const details = await Promise.allSettled(slugs.map((sl) => api.fetchGameDetails(sl)))
         if (ignore) return
         const map: Record<string, string> = {}
@@ -70,7 +75,7 @@ export default function TournamentsPage() {
         })
         setCovers(map)
       } catch {
-        /* keep representative */
+        if (!ignore) setLoadState('failed')
       }
     })()
     try {
@@ -124,15 +129,6 @@ export default function TournamentsPage() {
     return () => document.removeEventListener('pointerdown', onDown)
   }, [openMenu])
 
-  // ensure active game stays valid for the dataset
-  const dsGames = useMemo(() => new Set(dataset.map((t) => t.gameSlug)), [dataset])
-  useEffect(() => {
-    if (!dsGames.has(activeGame)) {
-      const first = dataset[0]?.gameSlug
-      if (first) setActiveGame(first)
-    }
-  }, [dsGames, activeGame, dataset])
-
   const counts = useMemo(() => {
     const c: Record<string, number> = {}
     dataset.forEach((t) => { c[t.gameSlug] = (c[t.gameSlug] || 0) + 1 })
@@ -140,55 +136,47 @@ export default function TournamentsPage() {
   }, [dataset])
 
   const rosterGames = useMemo(() => {
-    // games that exist in the dataset, in roster order, then any extras
-    const inData = GAMES.filter((g) => counts[g.slug])
-    const known = new Set(inData.map((g) => g.slug))
-    const extras = [...dsGames].filter((s) => !known.has(s)).map((s) => {
-      const name = dataset.find((t) => t.gameSlug === s)?.game || s
-      const abbr = name.split(/\s+/).map((w) => w[0]).join('').replace(/[^A-Za-z0-9]/g, '').slice(0, 3).toUpperCase() || s.slice(0, 3).toUpperCase()
-      return { slug: s, name, abbr, accent: accentFor(s) }
-    })
     // most tournaments first so the rail leads with the busiest games
-    return [...inData, ...extras].sort((a, b) => (counts[b.slug] || 0) - (counts[a.slug] || 0))
-  }, [counts, dsGames, dataset])
+    return Object.keys(counts)
+      .map((slug) => {
+        const name = dataset.find((t) => t.gameSlug === slug)?.game || titleFromSlug(slug)
+        return { slug, name, abbr: abbrOf(name), accent: accentFor(slug) }
+      })
+      .sort((a, b) => counts[b.slug] - counts[a.slug])
+  }, [counts, dataset])
+
+  // open on the busiest game when none is picked, or the picked one has no events
+  useEffect(() => {
+    if (rosterGames.length && !counts[activeGame]) setActiveGame(rosterGames[0].slug)
+  }, [rosterGames, counts, activeGame])
 
   const q = query.trim().toLowerCase()
   const railGames = rosterGames
-    .filter((_g, i) => showMore || i < CORE_GAMES)
+    .filter((_g, i) => showMore || q || i < RAIL_SIZE)
     .filter((g) => !q || g.name.toLowerCase().includes(q) || g.abbr.toLowerCase().includes(q))
     .map((g) => ({ ...g, count: counts[g.slug] || 0 }))
 
-  const ag = rosterGames.find((g) => g.slug === activeGame) || rosterGames[0] || GAMES[0]
+  const ag = rosterGames.find((g) => g.slug === activeGame) || rosterGames[0]
   const agItems = useMemo(() => dataset.filter((t) => t.gameSlug === activeGame), [dataset, activeGame])
 
-  const filtered = useMemo(() => {
-    let arr = agItems.filter((t) => sources.includes(t.src))
-    if (f.date !== 'all') {
-      const lim = { '48h': 48, week: 168, month: 720 }[f.date] || 99999
-      arr = arr.filter((t) => t.status === 'live' || (t.dlH > 0 && t.dlH <= lim))
-    }
-    // fee < 0 = unknown (real tournaments don't expose fees) — keep those visible
-    if (f.fee === 'free') arr = arr.filter((t) => t.fee <= 0)
-    else if (f.fee === 'paid') arr = arr.filter((t) => t.fee > 0 || t.fee < 0)
-    if (f.region !== 'all') arr = arr.filter((t) => t.region === f.region)
-    return [...arr].sort((a, b) => {
-      if ((a.status === 'live') !== (b.status === 'live')) return a.status === 'live' ? -1 : 1
-      return a.dlH - b.dlH
-    })
-  }, [agItems, sources, f])
+  const maxHours = { '48h': 48, week: 168, month: 720 }[f.date] ?? Infinity
+  const cards = agItems
+    .filter((t) => sources.includes(t.src))
+    .filter((t) => t.live || t.deadlineAt - now <= maxHours * 3600000)
+    .filter((t) => f.region === 'all' || t.region === f.region)
+    .sort((a, b) => Number(b.live) - Number(a.live) || (a.live ? b.deadlineAt - a.deadlineAt : a.deadlineAt - b.deadlineAt))
 
-  const cards = useMemo(() => filtered.map((t) => enrich(t, baseRef.current)), [filtered])
+  const presentSources = SOURCE_KEYS.filter((key) => dataset.some((t) => t.src === key))
   const activePlatforms = new Set(agItems.map((t) => t.src)).size
-  const closingSoon = agItems.filter((t) => t.status !== 'live' && t.dlH > 0 && t.dlH < 48).length
-  const liveCount = dataset.filter((t) => t.status === 'live').length
+  const closingSoon = agItems.filter((t) => isClosingSoon(t, now)).length
+  const liveCount = dataset.filter((t) => t.live).length
   const upcomingCount = dataset.length - liveCount
-  const cardKey = `${activeGame}|${view}|${sources.join(',')}|${f.date}|${f.fee}|${f.region}`
+  const cardKey = `${activeGame}|${view}|${sources.join(',')}|${f.date}|${f.region}`
 
   const persistTracked = (list: string[], on: Record<string, boolean>) => {
     try { localStorage.setItem(TRACK_KEY, JSON.stringify({ list, on })) } catch { /* ignore */ }
   }
-  const gameName = (slug: string) =>
-    dataset.find((t) => t.gameSlug === slug)?.game || GAMES.find((x) => x.slug === slug)?.name || slug
+  const gameName = (slug: string) => dataset.find((t) => t.gameSlug === slug)?.game || titleFromSlug(slug)
 
   const addTrack = (slug: string) => {
     if (tracked.includes(slug)) return
@@ -237,23 +225,16 @@ export default function TournamentsPage() {
     })
     toast(`Tourny alerts will go to ${email}`)
   }
-  const resetFilters = () => { setSources([...SOURCE_KEYS]); setF({ date: 'all', fee: 'all', region: 'all' }); setOpenMenu(null); toast('Filters reset') }
-
-  const deadlineText = (deadlineAt: number, status: string) => {
-    if (status === 'live') return 'Live now'
-    const ms = deadlineAt - now
-    if (ms <= 0) return 'Reg closed'
-    return fmtLeft(ms)
-  }
+  const resetFilters = () => { setSources(SOURCE_KEYS); setF({ date: 'all', region: 'all' }); setOpenMenu(null); toast('Filters reset') }
 
   return (
     <div id="top">
       {/* Headline */}
       <section style={{ maxWidth: 1340, margin: '0 auto', padding: '40px 26px 0', display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', gap: 28 }}>
         <div style={{ minWidth: 300, flex: '1 1 540px' }}>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontFamily: 'var(--fm)', fontSize: 12, fontWeight: 700, letterSpacing: '.14em', color: 'var(--cyan)' }}><span style={{ width: 18, height: 2, background: 'var(--cyan)' }} />TOURNAMENT FINDER · 4 PLATFORMS</div>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontFamily: 'var(--fm)', fontSize: 12, fontWeight: 700, letterSpacing: '.14em', color: 'var(--cyan)' }}><span style={{ width: 18, height: 2, background: 'var(--cyan)' }} />TOURNAMENT FINDER · 3 PLATFORMS</div>
           <h1 style={{ fontFamily: 'var(--fd)', fontSize: 'clamp(34px,5vw,62px)', lineHeight: 0.96, fontWeight: 800, letterSpacing: '-.04em', margin: '14px 0 0' }}>Every open bracket,<br /><span style={{ display: 'inline-block', background: 'var(--lime)', color: '#0b0a12', padding: '0 .12em', marginTop: '.08em', border: '3px solid var(--bd)', boxShadow: '6px 6px 0 var(--hard)', transform: 'rotate(-1.4deg)' }}>before it closes.</span></h1>
-          <p style={{ fontSize: 'clamp(15px,1.7vw,18px)', color: 'var(--tx2,#aaa3c6)', maxWidth: '54ch', margin: '24px 0 0', lineHeight: 1.55 }}>PlayWise pulls open registrations from <b style={{ color: 'var(--tx)' }}>start.gg, FACEIT, Battlefy &amp; Discord</b> into one list — and counts down every deadline so you never miss the entry window. Click <b style={{ color: 'var(--tx)' }}>Register</b> to finish on the source platform.</p>
+          <p style={{ fontSize: 'clamp(15px,1.7vw,18px)', color: 'var(--tx2,#aaa3c6)', maxWidth: '54ch', margin: '24px 0 0', lineHeight: 1.55 }}>PlayWise pulls events from <b style={{ color: 'var(--tx)' }}>start.gg, FACEIT and PandaScore</b> into one list and counts down to every deadline and start time. Click through to register or follow the event on its own site.</p>
         </div>
         <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap' }}>
           <div style={{ ...card, borderRadius: 17, padding: '17px 20px', boxShadow: '5px 5px 0 var(--pink)', minWidth: 120 }}>
@@ -262,14 +243,14 @@ export default function TournamentsPage() {
           </div>
           <div style={{ ...card, borderRadius: 17, padding: '17px 20px', boxShadow: '5px 5px 0 var(--cyan)', minWidth: 120 }}>
             <div style={{ fontFamily: 'var(--fm)', fontSize: 'clamp(26px,4vw,38px)', fontWeight: 700, letterSpacing: '-.02em', lineHeight: 1, color: 'var(--tx)' }}>{upcomingCount}</div>
-            <div style={{ fontFamily: 'var(--fm)', fontSize: 11, fontWeight: 500, letterSpacing: '.05em', color: 'var(--tx2,#aaa3c6)', marginTop: 7, textTransform: 'uppercase' }}>Open to enter</div>
+            <div style={{ fontFamily: 'var(--fm)', fontSize: 11, fontWeight: 500, letterSpacing: '.05em', color: 'var(--tx2,#aaa3c6)', marginTop: 7, textTransform: 'uppercase' }}>Upcoming</div>
           </div>
         </div>
       </section>
 
       {/* Workspace */}
       <section style={{ maxWidth: 1340, margin: '28px auto 0', padding: '0 26px' }}>
-        <div style={{ display: 'flex', gap: 18, alignItems: 'flex-start' }}>
+        {!dataset.length ? <LoadNotice state={loadState} what="tournaments" /> : <div style={{ display: 'flex', gap: 18, alignItems: 'flex-start' }}>
           {/* Game rail */}
           <aside style={{ position: 'sticky', top: 78, flexShrink: 0, alignSelf: 'flex-start' }}>
             <div className="rail" style={{ display: 'flex', flexDirection: 'column', alignItems: 'stretch', gap: 8, width: 156, ...card, borderRadius: 20, boxShadow: '5px 6px 0 var(--hard)', padding: '12px 10px', maxHeight: 'calc(100vh - 102px)', overflowY: 'auto' }}>
@@ -296,7 +277,7 @@ export default function TournamentsPage() {
                 )
               })}
               {railGames.length === 0 && <div style={{ fontFamily: 'var(--fm)', fontSize: 10.5, color: 'var(--tx3,#736c92)', textAlign: 'center', padding: '14px 4px', lineHeight: 1.5 }}>No game matches “{query}”.</div>}
-              {rosterGames.length > CORE_GAMES && (
+              {rosterGames.length > RAIL_SIZE && (
                 <button className="press" onClick={() => setShowMore((s) => !s)} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 5, background: 'none', border: 'none', cursor: 'pointer', padding: '8px 2px 4px', marginTop: 2, borderTop: '2px dashed var(--line2,#3a3460)' }}>
                   <span style={{ width: 80, height: 60, borderRadius: 16, background: 'var(--bg,#0b0a12)', border: '2px dashed var(--line2,#3a3460)', display: 'grid', placeItems: 'center', color: 'var(--tx2,#aaa3c6)' }}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"><circle cx="5" cy="12" r="1.4" /><circle cx="12" cy="12" r="1.4" /><circle cx="19" cy="12" r="1.4" /></svg></span>
                   <span style={{ fontFamily: 'var(--fm)', fontSize: 9.5, fontWeight: 600, color: 'var(--tx3,#736c92)' }}>{showMore ? 'Less' : 'More'}</span>
@@ -345,7 +326,7 @@ export default function TournamentsPage() {
                 <span style={{ flexShrink: 0, width: 30, height: 30, borderRadius: 9, background: 'var(--pink)', display: 'grid', placeItems: 'center', color: '#fff' }}><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg></span>
                 <div style={{ flex: 1, minWidth: 0, lineHeight: 1.35 }}>
                   <div style={{ fontFamily: 'var(--fd)', fontSize: 15, fontWeight: 800, letterSpacing: '-.01em', color: 'var(--tx,#f6f4ff)' }}><span style={{ color: 'var(--pink)' }}>{closingSoon}</span> closing within 48 hours</div>
-                  <div style={{ fontFamily: 'var(--fm)', fontSize: 11.5, color: 'var(--tx2,#aaa3c6)', marginTop: 2 }}>Don't miss the registration deadline — set an alert and we'll ping you.</div>
+                  <div style={{ fontFamily: 'var(--fm)', fontSize: 11.5, color: 'var(--tx2,#aaa3c6)', marginTop: 2 }}>Set an alert and we'll email you when an event for this game is about to start.</div>
                 </div>
                 <button className="press" onClick={() => setAlertOpen(true)} style={{ flexShrink: 0, fontFamily: 'var(--ff)', fontSize: 12.5, fontWeight: 700, color: '#fff', background: 'var(--pink)', border: '2px solid var(--bd,#f6f4ff)', borderRadius: 10, padding: '8px 13px', cursor: 'pointer', boxShadow: '2px 2px 0 var(--hard)' }}>Set alerts →</button>
               </div>
@@ -354,7 +335,7 @@ export default function TournamentsPage() {
             {/* Controls */}
             <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10, marginTop: 14, ...card, borderRadius: 16, boxShadow: '4px 5px 0 var(--hard)', padding: '12px 15px' }}>
               <span style={{ fontFamily: 'var(--fm)', fontSize: 10, fontWeight: 700, letterSpacing: '.1em', color: 'var(--tx3,#736c92)', textTransform: 'uppercase' }}>Source</span>
-              {SOURCE_KEYS.map((id) => {
+              {presentSources.map((id) => {
                 const on = sources.includes(id)
                 return (
                   <button key={id} className="srcchip press" onClick={() => setSources((cur) => cur.includes(id) ? cur.filter((s) => s !== id) : [...cur, id])} style={{ display: 'inline-flex', alignItems: 'center', gap: 7, font: 'inherit', fontSize: 13, fontWeight: 700, cursor: 'pointer', borderRadius: 100, padding: '7px 13px', border: `2px solid ${on ? 'var(--bd,#f6f4ff)' : 'var(--line2,#3a3460)'}`, background: on ? 'var(--card2,#221c3c)' : 'transparent', color: on ? 'var(--tx,#f6f4ff)' : 'var(--tx2,#aaa3c6)' }}>
@@ -399,17 +380,21 @@ export default function TournamentsPage() {
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, margin: '18px 2px 0' }}>
-              <div style={{ fontFamily: 'var(--fm)', fontSize: 12, fontWeight: 700, color: 'var(--tx2,#aaa3c6)' }}><span style={{ color: 'var(--lime)' }}>{cards.length}</span> result{cards.length === 1 ? '' : 's'} · sorted by closing soonest</div>
+              <div style={{ fontFamily: 'var(--fm)', fontSize: 12, fontWeight: 700, color: 'var(--tx2,#aaa3c6)' }}><span style={{ color: 'var(--lime)' }}>{cards.length}</span> result{cards.length === 1 ? '' : 's'} · live first, then soonest</div>
               <button onClick={resetFilters} style={{ fontFamily: 'var(--ff)', fontSize: 12, fontWeight: 700, color: 'var(--tx2,#aaa3c6)', background: 'none', border: 'none', cursor: 'pointer', textDecoration: 'underline', textUnderlineOffset: 3 }}>Reset filters</button>
             </div>
 
             {/* Cards grid */}
             <div key={cardKey} style={{ display: 'grid', gap: 16, marginTop: 14, gridTemplateColumns: view === 'list' ? '1fr' : 'repeat(auto-fill,minmax(322px,1fr))' }}>
-              {cards.map((c, i) => (
+              {cards.map((c, i) => {
+                const src = SRC[c.src]
+                const badge = statusBadge(c, now)
+                const timer = countdown(c, now)
+                return (
                 <div key={c.id} className="tcardin" style={withVar({ ...card, borderRadius: 18, boxShadow: '4px 5px 0 var(--hard)', padding: 16, animationDelay: `${Math.min(i, 12) * 42}ms` }, '--sc', c.accent)}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontFamily: 'var(--fm)', fontWeight: 700, fontSize: 11, letterSpacing: '.03em', color: c.sourceText, background: c.sourceColor, border: '2px solid var(--bd,#f6f4ff)', borderRadius: 8, padding: '4px 9px' }}>{c.sourceName}</span>
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontFamily: 'var(--fm)', fontWeight: 700, fontSize: 9.5, letterSpacing: '.06em', color: c.stFg, background: c.stBg, border: `2px solid ${c.stBorder}`, borderRadius: 7, padding: '3px 8px' }}>{c.stDot && <span style={{ width: 5, height: 5, borderRadius: '50%', background: 'currentColor', animation: 'pw-blink 1.1s ease-in-out infinite' }} />}{c.stLabel}</span>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontFamily: 'var(--fm)', fontWeight: 700, fontSize: 11, letterSpacing: '.03em', color: src.text, background: src.color, border: '2px solid var(--bd,#f6f4ff)', borderRadius: 8, padding: '4px 9px' }}>{src.name}</span>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontFamily: 'var(--fm)', fontWeight: 700, fontSize: 9.5, letterSpacing: '.06em', color: badge.hot ? '#fff' : 'var(--tx2,#aaa3c6)', background: badge.hot ? '#ff2e6e' : 'var(--card2,#221c3c)', border: `2px solid ${badge.hot ? 'var(--bd,#f6f4ff)' : 'var(--line2,#3a3460)'}`, borderRadius: 7, padding: '3px 8px' }}>{badge.hot && <span style={{ width: 5, height: 5, borderRadius: '50%', background: 'currentColor', animation: 'pw-blink 1.1s ease-in-out infinite' }} />}{badge.label}</span>
                     <div style={{ flex: 1, minWidth: 4 }} />
                     <button className="press" onClick={() => addTrack(c.gameSlug)} title="Add game to Tourny Alert List" style={{ width: 34, height: 34, flexShrink: 0, display: 'grid', placeItems: 'center', background: tracked.includes(c.gameSlug) ? 'var(--lime)' : 'var(--card2,#221c3c)', border: `2px solid ${tracked.includes(c.gameSlug) ? 'var(--bd,#f6f4ff)' : 'var(--line2,#3a3460)'}`, borderRadius: 10, cursor: 'pointer', color: tracked.includes(c.gameSlug) ? '#0b0a12' : 'var(--tx2,#aaa3c6)' }}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" /><path d="M13.5 21a1.8 1.8 0 0 1-3 0" /></svg></button>
                   </div>
@@ -431,48 +416,33 @@ export default function TournamentsPage() {
                   <div style={{ marginTop: 11 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 7, fontFamily: 'var(--fm)', fontSize: 12, color: 'var(--tx2,#aaa3c6)' }}><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" style={{ flexShrink: 0, color: 'var(--tx3,#736c92)' }}><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>{c.startLabel}</div>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 7, marginTop: 10 }}>
-                      {c.teamSize && <span style={chipMeta}>{c.teamSize}</span>}
-                      {c.prizeLabel && <span style={chipMeta}>{c.prizeLabel}</span>}
-                      <span style={chipMeta}>{c.region}</span>
+                      {c.region !== 'Other' && <span style={chipMeta}>{c.region}</span>}
                       {c.venue && <span style={chipMeta}>📍 {c.venue}</span>}
-                      {c.formats.map((ft) => <span key={ft} style={{ ...chipMeta, color: 'var(--vio)' }}>{ft}</span>)}
                     </div>
                   </div>
 
-                  <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 12, marginTop: 14, paddingTop: 14, borderTop: '2px solid var(--line)' }}>
-                    <div>
-                      <div style={{ fontFamily: 'var(--fm)', fontSize: 9.5, letterSpacing: '.1em', color: 'var(--tx3,#736c92)', textTransform: 'uppercase' }}>Registration closes in</div>
-                      <div style={{ fontFamily: 'var(--fm)', fontSize: 23, fontWeight: 700, lineHeight: 1.1, color: c.status === 'live' ? 'var(--pink)' : (c.deadlineAt - now < 48 * 3600000 ? 'var(--pink)' : 'var(--lime)'), fontVariantNumeric: 'tabular-nums' }}>{deadlineText(c.deadlineAt, c.status)}</div>
-                    </div>
-                    {c.real ? (
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, fontFamily: 'var(--fm)', fontSize: 11.5 }}>
-                        <span style={{ fontWeight: 700, color: 'var(--tx,#f6f4ff)' }}>Spots &amp; bracket on {c.sourceName}</span>
-                        <span style={{ color: 'var(--tx3,#736c92)' }}>{c.feeLabel}</span>
-                      </div>
-                    ) : (
-                      <div>
-                        <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 8, fontFamily: 'var(--fm)', fontSize: 11.5 }}><span style={{ fontWeight: 700, color: 'var(--tx,#f6f4ff)' }}>{c.spotsLeft} spots left</span><span style={{ color: 'var(--tx3,#736c92)' }}>{c.feeLabel}</span></div>
-                        <div style={{ marginTop: 6, height: 7, borderRadius: 5, background: 'var(--line2,#3a3460)', border: '1.5px solid var(--bd,#f6f4ff)', overflow: 'hidden' }}><div style={{ height: '100%', width: c.fillPct, background: c.barColor }} /></div>
-                      </div>
-                    )}
+                  <div style={{ marginTop: 14, paddingTop: 14, borderTop: '2px solid var(--line)' }}>
+                    <div style={{ fontFamily: 'var(--fm)', fontSize: 9.5, letterSpacing: '.1em', color: 'var(--tx3,#736c92)', textTransform: 'uppercase' }}>{timer.label}</div>
+                    <div style={{ fontFamily: 'var(--fm)', fontSize: 23, fontWeight: 700, lineHeight: 1.1, color: badge.hot ? 'var(--pink)' : 'var(--lime)', fontVariantNumeric: 'tabular-nums' }}>{timer.value}</div>
                   </div>
 
-                  <div style={{ display: 'flex', alignItems: 'center', marginTop: 14 }}>
-                    <button className="reg press" onClick={() => { window.open(c.url, '_blank', 'noopener,noreferrer'); toast(`Opening ${c.sourceName} → finish your registration`) }} style={{ flex: 1, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8, fontFamily: 'var(--fd)', fontSize: 13.5, fontWeight: 800, letterSpacing: '-.01em', color: '#0b0a12', background: 'var(--lime)', border: '2.5px solid var(--bd,#f6f4ff)', borderRadius: 12, padding: '11px 16px', cursor: 'pointer', boxShadow: '3px 3px 0 var(--hard)' }}>Register on {c.sourceName}<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.7" strokeLinecap="round" strokeLinejoin="round"><path d="M7 17 17 7M9 7h8v8" /></svg></button>
-                  </div>
+                  {c.url && (
+                    <a className="reg press" href={c.url} target="_blank" rel="noopener noreferrer" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 14, textDecoration: 'none', fontFamily: 'var(--fd)', fontSize: 13.5, fontWeight: 800, letterSpacing: '-.01em', color: '#0b0a12', background: 'var(--lime)', border: '2.5px solid var(--bd,#f6f4ff)', borderRadius: 12, padding: '11px 16px', boxShadow: '3px 3px 0 var(--hard)' }}>{c.canRegister ? `Register on ${src.name}` : 'View event'}<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.7" strokeLinecap="round" strokeLinejoin="round"><path d="M7 17 17 7M9 7h8v8" /></svg></a>
+                  )}
                 </div>
-              ))}
+                )
+              })}
 
               {cards.length === 0 && (
                 <div style={{ gridColumn: '1/-1', textAlign: 'center', padding: '60px 22px', ...card, border: '2.5px dashed var(--line2,#3a3460)', borderRadius: 18 }}>
-                  <div style={{ fontFamily: 'var(--fd)', fontSize: 21, fontWeight: 800, letterSpacing: '-.02em' }}>No open registrations match these filters</div>
-                  <div style={{ fontSize: 14, color: 'var(--tx2,#aaa3c6)', marginTop: 9, lineHeight: 1.5 }}>Try re-enabling a source, widening the date range, or clearing entry-fee &amp; region.</div>
+                  <div style={{ fontFamily: 'var(--fd)', fontSize: 21, fontWeight: 800, letterSpacing: '-.02em' }}>No tournaments match these filters</div>
+                  <div style={{ fontSize: 14, color: 'var(--tx2,#aaa3c6)', marginTop: 9, lineHeight: 1.5 }}>Try re-enabling a source, widening the date range, or clearing the region.</div>
                   <button className="press" onClick={resetFilters} style={{ marginTop: 20, fontFamily: 'var(--fd)', fontSize: 13, fontWeight: 700, color: '#0b0a12', background: 'var(--lime)', border: '2px solid var(--bd,#f6f4ff)', borderRadius: 11, padding: '10px 17px', cursor: 'pointer', boxShadow: '3px 3px 0 var(--hard)' }}>Reset filters</button>
                 </div>
               )}
             </div>
           </div>
-        </div>
+        </div>}
       </section>
 
       {/* Alert drawer */}
@@ -482,7 +452,7 @@ export default function TournamentsPage() {
           <span style={{ width: 42, height: 42, borderRadius: 12, background: 'var(--lime)', border: '2.5px solid var(--bd,#f6f4ff)', boxShadow: '2px 2px 0 var(--hard)', display: 'grid', placeItems: 'center', color: '#0b0a12' }}><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" /><path d="M13.5 21a1.8 1.8 0 0 1-3 0" /></svg></span>
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ fontFamily: 'var(--fd)', fontSize: 17, fontWeight: 800, letterSpacing: '-.02em' }}>Tourny Alert List</div>
-            <div style={{ fontFamily: 'var(--fm)', fontSize: 11.5, color: 'var(--tx2,#aaa3c6)', marginTop: 2 }}>New registrations for your games — straight to you.</div>
+            <div style={{ fontFamily: 'var(--fm)', fontSize: 11.5, color: 'var(--tx2,#aaa3c6)', marginTop: 2 }}>Emails when events for your games start.</div>
           </div>
           <button className="press" onClick={() => setAlertOpen(false)} style={{ width: 34, height: 34, flexShrink: 0, display: 'grid', placeItems: 'center', background: 'var(--bg,#0b0a12)', border: '2px solid var(--line2,#3a3460)', borderRadius: 10, cursor: 'pointer', color: 'var(--tx,#f6f4ff)' }}><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg></button>
         </div>
@@ -525,7 +495,7 @@ export default function TournamentsPage() {
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                 {tracked.map((slug) => {
-                  const g = { slug, name: gameName(slug), abbr: gameName(slug).split(/\s+/).map((w) => w[0]).join('').replace(/[^A-Za-z0-9]/g, '').slice(0, 3).toUpperCase() || slug.slice(0, 3).toUpperCase(), accent: GAMES.find((x) => x.slug === slug)?.accent || accentFor(slug) }
+                  const g = { name: gameName(slug), abbr: abbrOf(gameName(slug)), accent: accentFor(slug) }
                   const its = dataset.filter((t) => t.gameSlug === slug)
                   const on = alertsOn[slug] !== false
                   return (
@@ -535,7 +505,7 @@ export default function TournamentsPage() {
                       </span>
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <div style={{ fontWeight: 700, fontSize: 14, letterSpacing: '-.01em', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{g.name}</div>
-                        <div style={{ fontFamily: 'var(--fm)', fontSize: 11, color: 'var(--tx2,#aaa3c6)', marginTop: 2 }}>{its.length} open · {its.filter((t) => t.dlH > 0 && t.dlH < 48).length} closing soon</div>
+                        <div style={{ fontFamily: 'var(--fm)', fontSize: 11, color: 'var(--tx2,#aaa3c6)', marginTop: 2 }}>{its.length} event{its.length === 1 ? '' : 's'} · {its.filter((t) => isClosingSoon(t, now)).length} closing soon</div>
                       </div>
                       <button onClick={() => toggleAlertOn(slug)} title="Toggle alerts" style={{ position: 'relative', width: 46, height: 26, flexShrink: 0, border: '2px solid var(--bd,#f6f4ff)', borderRadius: 100, cursor: 'pointer', padding: 0, background: on ? 'var(--lime)' : 'var(--line2,#3a3460)' }}><span style={{ position: 'absolute', top: 1.5, left: 1.5, width: 19, height: 19, borderRadius: '50%', background: 'var(--bd,#f6f4ff)', transform: `translateX(${on ? '20px' : '0px'})`, transition: 'transform .25s var(--ease)' }} /></button>
                       <button className="press" onClick={() => removeTracked(slug)} title="Remove" style={{ width: 30, height: 30, flexShrink: 0, display: 'grid', placeItems: 'center', background: 'var(--bg,#0b0a12)', border: '2px solid var(--line2,#3a3460)', borderRadius: 9, cursor: 'pointer', color: 'var(--tx3,#736c92)' }}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg></button>
@@ -543,13 +513,13 @@ export default function TournamentsPage() {
                   )
                 })}
               </div>
-              <div style={{ display: 'flex', alignItems: 'flex-start', gap: 9, marginTop: 16, background: 'var(--bg,#0b0a12)', border: '2px solid var(--line)', borderRadius: 12, padding: '12px 13px', fontSize: 12, color: 'var(--tx2,#aaa3c6)', lineHeight: 1.5 }}><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--lime)" strokeWidth="2.3" style={{ flexShrink: 0, marginTop: 1 }}><circle cx="12" cy="12" r="9" /><path d="M12 8h.01M11 12h1v4h1" /></svg>We watch start.gg, FACEIT, Battlefy &amp; Discord and ping you the moment a new bracket opens for a tracked game.</div>
+              <div style={{ display: 'flex', alignItems: 'flex-start', gap: 9, marginTop: 16, background: 'var(--bg,#0b0a12)', border: '2px solid var(--line)', borderRadius: 12, padding: '12px 13px', fontSize: 12, color: 'var(--tx2,#aaa3c6)', lineHeight: 1.5 }}><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--lime)" strokeWidth="2.3" style={{ flexShrink: 0, marginTop: 1 }}><circle cx="12" cy="12" r="9" /><path d="M12 8h.01M11 12h1v4h1" /></svg>We watch start.gg, FACEIT and PandaScore, and email you when an event for a tracked game is about to start or goes live.</div>
             </>
           ) : (
             <div style={{ textAlign: 'center', padding: '50px 18px' }}>
               <span style={{ display: 'inline-grid', placeItems: 'center', width: 64, height: 64, borderRadius: 18, background: 'var(--card2,#221c3c)', border: '2.5px solid var(--line2,#3a3460)', color: 'var(--tx3,#736c92)', marginBottom: 16 }}><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" /><path d="M13.5 21a1.8 1.8 0 0 1-3 0" /></svg></span>
               <div style={{ fontFamily: 'var(--fd)', fontSize: 17, fontWeight: 800, letterSpacing: '-.01em' }}>No games tracked yet</div>
-              <div style={{ fontSize: 13, color: 'var(--tx2,#aaa3c6)', marginTop: 8, lineHeight: 1.5, maxWidth: '30ch', marginLeft: 'auto', marginRight: 'auto' }}>Tap the <b style={{ color: 'var(--tx)' }}>bell</b> on any game or tournament card to add it here and get alerted on new registrations.</div>
+              <div style={{ fontSize: 13, color: 'var(--tx2,#aaa3c6)', marginTop: 8, lineHeight: 1.5, maxWidth: '30ch', marginLeft: 'auto', marginRight: 'auto' }}>Tap the <b style={{ color: 'var(--tx)' }}>bell</b> on any game or tournament card to add it here and get an email when its events start.</div>
             </div>
           )}
         </div>

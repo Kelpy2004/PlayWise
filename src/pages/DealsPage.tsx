@@ -153,9 +153,9 @@ export default function DealsPage() {
     }
   }, [])
 
-  // the list covers every game, so it only loads for people who open the alert window
+  // guests only need the full list in the alert window, signed-in players need it to count their saved alerts
   useEffect(() => {
-    if (!alertOpen || catalog.length) return
+    if ((!alertOpen && !token) || catalog.length) return
     let ignore = false
     setCatalogLoading(true)
     void (async () => {
@@ -165,7 +165,7 @@ export default function DealsPage() {
       setCatalogLoading(false)
     })()
     return () => { ignore = true }
-  }, [alertOpen]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [alertOpen, token]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     let ignore = false

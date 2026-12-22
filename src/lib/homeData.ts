@@ -212,7 +212,7 @@ export function buildTicker(deals: DealRecord[], tourns: TournamentRecord[], new
   const free: TickerItem[] = deals
     .filter((d) => d.type === 'FREE_GAME' || d.dealPrice === 0)
     .slice(0, 5)
-    .map((d) => ({ label: 'FREE', color: 'var(--cyan)', text: `${d.title} · ${shortStore(d.store)}` }))
+    .map((d) => ({ label: 'FREE', color: 'var(--cyan-tx)', text: `${d.title} · ${shortStore(d.store)}` }))
 
   const discount: TickerItem[] = deals
     .filter((d) => d.type !== 'FREE_GAME' && (d.discountPct ?? 0) > 0)
@@ -220,13 +220,13 @@ export function buildTicker(deals: DealRecord[], tourns: TournamentRecord[], new
     .slice(0, 8)
     .map((d) => ({
       label: `−${d.discountPct}%`,
-      color: (d.discountPct ?? 0) >= 50 ? 'var(--lime)' : 'var(--amber)',
+      color: (d.discountPct ?? 0) >= 50 ? 'var(--lime-tx)' : 'var(--amber-tx)',
       text: `${d.title} · ${shortStore(d.store)}`,
     }))
 
   const fresh: TickerItem[] = news
     .slice(0, 3)
-    .map((n) => ({ label: 'NEW', color: 'var(--amber)', text: n.title.length > 46 ? `${n.title.slice(0, 46)}…` : n.title }))
+    .map((n) => ({ label: 'NEW', color: 'var(--amber-tx)', text: n.title.length > 46 ? `${n.title.slice(0, 46)}…` : n.title }))
 
   // round-robin interleave the buckets so categories alternate
   const buckets = [live, free, discount, fresh]

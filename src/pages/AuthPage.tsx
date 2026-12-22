@@ -42,7 +42,7 @@ const fieldWrap = (invalid?: boolean): CSSProperties => ({ display: 'flex', alig
 const inputStyle: CSSProperties = { flex: 1, minWidth: 0, background: 'none', border: 'none', outline: 'none', color: 'var(--tx,#f6f4ff)', font: 'inherit', fontSize: 15 }
 const primaryBtn: CSSProperties = { width: '100%', fontFamily: 'var(--fd)', fontSize: 14.5, fontWeight: 800, letterSpacing: '-.01em', color: '#0b0a12', background: 'var(--lime)', border: '2.5px solid var(--bd,#f6f4ff)', borderRadius: 12, padding: '13px 16px', cursor: 'pointer', boxShadow: '3px 3px 0 var(--hard)', transition: 'transform .1s,box-shadow .1s' }
 const noteDanger: CSSProperties = { fontFamily: 'var(--fm)', fontSize: 11.5, color: 'var(--pink)', marginTop: 6 }
-const noteOk: CSSProperties = { fontFamily: 'var(--fm)', fontSize: 11.5, color: 'var(--lime)', marginTop: 6 }
+const noteOk: CSSProperties = { fontFamily: 'var(--fm)', fontSize: 11.5, color: 'var(--lime-tx)', marginTop: 6 }
 
 function GoogleMark() {
   return (
@@ -81,7 +81,7 @@ function StrengthBar({ password }: { password: string }) {
       <div style={{ fontFamily: 'var(--fm)', fontSize: 11, fontWeight: 700, color: strength.color, marginTop: 6 }}>{strength.label}</div>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 12px', marginTop: 6 }}>
         {rules.map((r) => (
-          <span key={r.key} style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontFamily: 'var(--fm)', fontSize: 10.5, color: r.met ? 'var(--lime)' : 'var(--tx3,#736c92)' }}>
+          <span key={r.key} style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontFamily: 'var(--fm)', fontSize: 10.5, color: r.met ? 'var(--lime-tx)' : 'var(--tx3,#736c92)' }}>
             <span style={{ width: 6, height: 6, borderRadius: '50%', background: r.met ? 'var(--lime)' : 'var(--line2,#3a3460)' }} />{r.label}
           </span>
         ))}
@@ -283,7 +283,7 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
           ? 'Create account'
           : 'Log in'
 
-  const feedbackColor = feedback.tone === 'success' ? 'var(--lime)' : feedback.tone === 'warning' ? 'var(--amber)' : 'var(--pink)'
+  const feedbackColor = feedback.tone === 'success' ? 'var(--lime-tx)' : feedback.tone === 'warning' ? 'var(--amber-tx)' : 'var(--pink)'
   const title = showForgotPassword ? 'Reset your password' : isRegister ? 'Join PlayWise today' : 'Welcome back'
 
   // inside the page layout the footer is stacked above this overlay, so it has to leave it
@@ -296,7 +296,7 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
             <svg width="22" height="22" viewBox="0 0 48 48"><defs><linearGradient id="authLg" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse"><stop stopColor="#ff2e6e" /><stop offset=".5" stopColor="#a24dff" /><stop offset="1" stopColor="#1fd7ff" /></linearGradient></defs><path d="M19 15 L34 24 L19 33 Z" fill="url(#authLg)" /></svg>
           </span>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontFamily: 'var(--fm)', fontSize: 11, fontWeight: 700, letterSpacing: '.14em', color: 'var(--cyan)' }}>PLAYWISE</div>
+            <div style={{ fontFamily: 'var(--fm)', fontSize: 11, fontWeight: 700, letterSpacing: '.14em', color: 'var(--cyan-tx)' }}>PLAYWISE</div>
             <div style={{ fontFamily: 'var(--fd)', fontSize: 21, fontWeight: 800, letterSpacing: '-.02em', marginTop: 3 }}>{title}</div>
           </div>
           <button type="button" onClick={close} className="press" aria-label="Close" style={{ width: 38, height: 38, flexShrink: 0, display: 'grid', placeItems: 'center', background: 'var(--bg,#0b0a12)', border: '2px solid var(--bd,#f6f4ff)', borderRadius: 11, cursor: 'pointer', color: 'var(--tx,#f6f4ff)', boxShadow: '2px 2px 0 var(--hard)' }}>
@@ -316,7 +316,7 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
           {showForgotPassword ? (
             <>
               <p style={{ fontSize: 13.5, color: 'var(--tx2,#aaa3c6)', lineHeight: 1.5, margin: '0 0 14px' }}>Enter the email linked to your account and we'll send a link to reset your password.</p>
-              {forgotFeedback.message && <div style={{ fontSize: 13, fontWeight: 600, color: forgotFeedback.tone === 'success' ? 'var(--lime)' : 'var(--pink)', background: 'var(--bg,#0b0a12)', border: `2px solid ${forgotFeedback.tone === 'success' ? 'var(--lime)' : 'var(--pink)'}`, borderRadius: 11, padding: '10px 13px', marginBottom: 14 }}>{forgotFeedback.message}</div>}
+              {forgotFeedback.message && <div style={{ fontSize: 13, fontWeight: 600, color: forgotFeedback.tone === 'success' ? 'var(--lime-tx)' : 'var(--pink)', background: 'var(--bg,#0b0a12)', border: `2px solid ${forgotFeedback.tone === 'success' ? 'var(--lime-tx)' : 'var(--pink)'}`, borderRadius: 11, padding: '10px 13px', marginBottom: 14 }}>{forgotFeedback.message}</div>}
               <form onSubmit={handleForgotPassword}>
                 <label style={label}>Email address</label>
                 <div className="pwfield" style={fieldWrap()}>
@@ -382,7 +382,7 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
 
                 {!isRegister && (
                   <div style={{ textAlign: 'right', marginTop: -4 }}>
-                    <button type="button" onClick={() => { setShowForgotPassword(true); setFeedback({ tone: 'danger', message: '' }) }} style={{ fontFamily: 'var(--ff)', fontSize: 12.5, fontWeight: 700, color: 'var(--cyan)', background: 'none', border: 'none', cursor: 'pointer', textDecoration: 'underline', textUnderlineOffset: 3 }}>Forgot password?</button>
+                    <button type="button" onClick={() => { setShowForgotPassword(true); setFeedback({ tone: 'danger', message: '' }) }} style={{ fontFamily: 'var(--ff)', fontSize: 12.5, fontWeight: 700, color: 'var(--cyan-tx)', background: 'none', border: 'none', cursor: 'pointer', textDecoration: 'underline', textUnderlineOffset: 3 }}>Forgot password?</button>
                   </div>
                 )}
 
@@ -414,7 +414,7 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
 
               <div style={{ textAlign: 'center', marginTop: 16, fontSize: 13, color: 'var(--tx2,#aaa3c6)' }}>
                 {isRegister ? 'Have an account already?' : 'Need an account?'}{' '}
-                <Link to={isRegister ? '/login' : '/register'} state={locationState || undefined} style={{ fontWeight: 700, color: 'var(--cyan)', textDecoration: 'underline', textUnderlineOffset: 3 }}>{isRegister ? 'Log in' : 'Sign up'}</Link>
+                <Link to={isRegister ? '/login' : '/register'} state={locationState || undefined} style={{ fontWeight: 700, color: 'var(--cyan-tx)', textDecoration: 'underline', textUnderlineOffset: 3 }}>{isRegister ? 'Log in' : 'Sign up'}</Link>
               </div>
             </>
           )}

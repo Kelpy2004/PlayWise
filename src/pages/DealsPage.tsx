@@ -86,7 +86,7 @@ function toItem(d: DealRecord, i: number): DealItem {
     badge: isFree ? 'FREE' : `−${discountPct}%`,
     badgeColor: isFree ? '#1fd7ff' : '#caff3f',
     priceText: isFree ? 'Free' : fmtMoney(price, d.currency),
-    priceColor: isFree ? '#1fd7ff' : '#caff3f',
+    priceColor: isFree ? 'var(--cyan-tx)' : 'var(--lime-tx)',
     origText: original ? fmtMoney(original, d.currency) : '',
     leavingSoon,
     leftLabel,
@@ -353,7 +353,7 @@ export default function DealsPage() {
           </div>
           <div style={{ ...card, borderRadius: 17, padding: '18px 20px', boxShadow: '5px 5px 0 var(--lime)', minWidth: 120 }}>
             <div style={{ display: 'flex', alignItems: 'baseline', gap: 7 }}>
-              <span style={{ fontFamily: 'var(--fm)', fontSize: 'clamp(28px,4vw,40px)', fontWeight: 700, letterSpacing: '-.02em', lineHeight: 1, color: 'var(--cyan)' }}>{totalFree}</span>
+              <span style={{ fontFamily: 'var(--fm)', fontSize: 'clamp(28px,4vw,40px)', fontWeight: 700, letterSpacing: '-.02em', lineHeight: 1, color: 'var(--cyan-tx)' }}>{totalFree}</span>
               <span style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--pink)', animation: 'pw-blink 1.3s ease-in-out infinite' }} />
             </div>
             <div style={{ fontFamily: 'var(--fm)', fontSize: 11, fontWeight: 500, letterSpacing: '.05em', color: 'var(--tx2,#aaa3c6)', marginTop: 7, textTransform: 'uppercase' }}>Free now</div>
@@ -405,7 +405,7 @@ export default function DealsPage() {
             <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '16px 0 14px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 11 }}>
                 <span style={{ fontFamily: 'var(--fd)', fontSize: 16, fontWeight: 800, letterSpacing: '-.01em' }}>Filters</span>
-                <span style={{ fontFamily: 'var(--fm)', fontSize: 12, fontWeight: 700, color: 'var(--tx2)', background: 'var(--bg)', border: '2px solid var(--line2)', borderRadius: 8, padding: '4px 10px' }}><span style={{ color: 'var(--lime)' }}>{filtered.length}</span> results</span>
+                <span style={{ fontFamily: 'var(--fm)', fontSize: 12, fontWeight: 700, color: 'var(--tx2)', background: 'var(--bg)', border: '2px solid var(--line2)', borderRadius: 8, padding: '4px 10px' }}><span style={{ color: 'var(--lime-tx)' }}>{filtered.length}</span> results</span>
               </div>
               <div style={{ display: 'inline-flex', background: 'var(--bg)', border: '2px solid var(--line2)', borderRadius: 12, padding: 4 }}>
                 {(['all', 'free', 'discount'] as DealType[]).map((t) => (
@@ -430,7 +430,7 @@ export default function DealsPage() {
               </div>
               <div style={{ display: 'flex', alignItems: 'baseline', gap: 7, minWidth: 118, justifyContent: 'flex-end' }}>
                 <span style={{ fontFamily: 'var(--fm)', fontSize: 11, color: 'var(--tx3,#736c92)', textTransform: 'uppercase', letterSpacing: '.05em' }}>Up to</span>
-                <span style={{ fontFamily: 'var(--fm)', fontSize: 17, fontWeight: 700, color: 'var(--lime)', minWidth: 50, textAlign: 'right' }}>{maxPrice >= 150 ? 'Any' : `$${maxPrice}`}</span>
+                <span style={{ fontFamily: 'var(--fm)', fontSize: 17, fontWeight: 700, color: 'var(--lime-tx)', minWidth: 50, textAlign: 'right' }}>{maxPrice >= 150 ? 'Any' : `$${maxPrice}`}</span>
               </div>
             </div>
 
@@ -464,7 +464,7 @@ export default function DealsPage() {
             </button>
           ))}
           <div style={{ flex: 1, minWidth: 8 }} />
-          <span style={{ whiteSpace: 'nowrap', flexShrink: 0, fontFamily: 'var(--fm)', fontSize: 12, fontWeight: 700, color: 'var(--tx2,#aaa3c6)' }}><span style={{ color: 'var(--lime)' }}>{filtered.length}</span> results</span>
+          <span style={{ whiteSpace: 'nowrap', flexShrink: 0, fontFamily: 'var(--fm)', fontSize: 12, fontWeight: 700, color: 'var(--tx2,#aaa3c6)' }}><span style={{ color: 'var(--lime-tx)' }}>{filtered.length}</span> results</span>
         </div>
       </div>
 
@@ -609,7 +609,7 @@ export default function DealsPage() {
             <div style={{ display: 'flex', alignItems: 'center', gap: 11, padding: '14px 21px', borderTop: '2px solid var(--line)', background: 'var(--card,#1a1630)' }}>
               <div style={{ flex: 1, minWidth: 0, fontFamily: 'var(--fm)', fontSize: 11, color: 'var(--tx3,#736c92)', letterSpacing: '.03em' }}>Free · unsubscribe anytime</div>
               <button className="press" onClick={() => setAlertOpen(false)} style={{ font: 'inherit', fontSize: 13, fontWeight: 700, color: 'var(--tx,#f6f4ff)', background: 'var(--bg,#0b0a12)', border: '2px solid var(--line2,#3a3460)', borderRadius: 11, padding: '10px 15px', cursor: 'pointer' }}>Maybe later</button>
-              <button className="press" onClick={() => void saveAlerts()} disabled={alertSaving} style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontFamily: 'var(--fd)', fontSize: 13, fontWeight: 700, color: '#0b0a12', background: 'var(--lime)', border: '2.5px solid var(--bd,#f6f4ff)', borderRadius: 11, padding: '10px 17px', cursor: 'pointer', boxShadow: '3px 3px 0 var(--hard)', opacity: alertSaving ? 0.7 : 1 }}>{alertSaving ? 'Saving…' : 'Save alerts'}{!alertSaving && alertList.length > 0 && <span style={{ fontFamily: 'var(--fm)', fontSize: 11, fontWeight: 700, background: '#0b0a12', color: 'var(--lime)', borderRadius: 6, padding: '1px 7px' }}>{alertList.length}</span>}</button>
+              <button className="press" onClick={() => void saveAlerts()} disabled={alertSaving} style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontFamily: 'var(--fd)', fontSize: 13, fontWeight: 700, color: '#0b0a12', background: 'var(--lime)', border: '2.5px solid var(--bd,#f6f4ff)', borderRadius: 11, padding: '10px 17px', cursor: 'pointer', boxShadow: '3px 3px 0 var(--hard)', opacity: alertSaving ? 0.7 : 1 }}>{alertSaving ? 'Saving…' : 'Save alerts'}{!alertSaving && alertList.length > 0 && <span style={{ fontFamily: 'var(--fm)', fontSize: 11, fontWeight: 700, background: '#0b0a12', color: 'var(--lime-tx)', borderRadius: 6, padding: '1px 7px' }}>{alertList.length}</span>}</button>
             </div>
           </div>
         </div>

@@ -232,7 +232,7 @@ export default function TournamentsPage() {
       {/* Headline */}
       <section style={{ maxWidth: 1340, margin: '0 auto', padding: '40px 26px 0', display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', gap: 28 }}>
         <div style={{ minWidth: 300, flex: '1 1 540px' }}>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontFamily: 'var(--fm)', fontSize: 12, fontWeight: 700, letterSpacing: '.14em', color: 'var(--cyan)' }}><span style={{ width: 18, height: 2, background: 'var(--cyan)' }} />TOURNAMENT FINDER · 3 PLATFORMS</div>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontFamily: 'var(--fm)', fontSize: 12, fontWeight: 700, letterSpacing: '.14em', color: 'var(--cyan-tx)' }}><span style={{ width: 18, height: 2, background: 'var(--cyan)' }} />TOURNAMENT FINDER · 3 PLATFORMS</div>
           <h1 style={{ fontFamily: 'var(--fd)', fontSize: 'clamp(34px,5vw,62px)', lineHeight: 0.96, fontWeight: 800, letterSpacing: '-.04em', margin: '14px 0 0' }}>Every open bracket,<br /><span style={{ display: 'inline-block', background: 'var(--lime)', color: '#0b0a12', padding: '0 .12em', marginTop: '.08em', border: '3px solid var(--bd)', boxShadow: '6px 6px 0 var(--hard)', transform: 'rotate(-1.4deg)' }}>before it closes.</span></h1>
           <p style={{ fontSize: 'clamp(15px,1.7vw,18px)', color: 'var(--tx2,#aaa3c6)', maxWidth: '54ch', margin: '24px 0 0', lineHeight: 1.55 }}>PlayWise pulls events from <b style={{ color: 'var(--tx)' }}>start.gg, FACEIT and PandaScore</b> into one list and counts down to every deadline and start time. Click through to register or follow the event on its own site.</p>
         </div>
@@ -297,11 +297,11 @@ export default function TournamentsPage() {
                 <div style={{ minWidth: 0 }}>
                   <h2 style={{ fontFamily: 'var(--fd)', fontSize: 'clamp(22px,3vw,30px)', fontWeight: 800, letterSpacing: '-.02em', margin: 0, lineHeight: 1.02 }}>{ag.name}</h2>
                   <div style={{ fontFamily: 'var(--fm)', fontSize: 12.5, fontWeight: 500, color: 'var(--tx2,#aaa3c6)', marginTop: 5 }}>
-                    <b style={{ color: 'var(--lime)' }}>{agItems.length}</b> active across <b style={{ color: 'var(--tx)' }}>{activePlatforms}</b> platform{activePlatforms === 1 ? '' : 's'}
+                    <b style={{ color: 'var(--lime-tx)' }}>{agItems.length}</b> active across <b style={{ color: 'var(--tx)' }}>{activePlatforms}</b> platform{activePlatforms === 1 ? '' : 's'}
                     {knownGames.has(ag.slug) && (
                       <>
                         {' · '}
-                        <button onClick={() => navigate(`/games/${ag.slug}`)} style={{ font: 'inherit', fontWeight: 700, color: 'var(--cyan)', background: 'none', border: 'none', cursor: 'pointer', padding: 0, textDecoration: 'underline', textUnderlineOffset: 3 }}>View game →</button>
+                        <button onClick={() => navigate(`/games/${ag.slug}`)} style={{ font: 'inherit', fontWeight: 700, color: 'var(--cyan-tx)', background: 'none', border: 'none', cursor: 'pointer', padding: 0, textDecoration: 'underline', textUnderlineOffset: 3 }}>View game →</button>
                       </>
                     )}
                   </div>
@@ -315,7 +315,7 @@ export default function TournamentsPage() {
                 <button className="press" onClick={() => setAlertOpen(true)} style={{ display: 'inline-flex', alignItems: 'center', gap: 9, background: 'var(--lime)', border: '2.5px solid var(--bd,#f6f4ff)', borderRadius: 12, padding: '9px 14px', cursor: 'pointer', color: '#0b0a12', boxShadow: '3px 3px 0 var(--hard)' }}>
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" /><path d="M13.5 21a1.8 1.8 0 0 1-3 0" /></svg>
                   <span style={{ fontFamily: 'var(--fd)', fontSize: 13.5, fontWeight: 800, letterSpacing: '-.01em' }}>Tourny Alert List</span>
-                  <span style={{ fontFamily: 'var(--fm)', fontSize: 11, fontWeight: 700, background: '#0b0a12', color: 'var(--lime)', borderRadius: 7, padding: '1px 7px', lineHeight: 1.6 }}>{tracked.length}</span>
+                  <span style={{ fontFamily: 'var(--fm)', fontSize: 11, fontWeight: 700, background: '#0b0a12', color: 'var(--lime-tx)', borderRadius: 7, padding: '1px 7px', lineHeight: 1.6 }}>{tracked.length}</span>
                 </button>
               </div>
             </div>
@@ -380,7 +380,7 @@ export default function TournamentsPage() {
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, margin: '18px 2px 0' }}>
-              <div style={{ fontFamily: 'var(--fm)', fontSize: 12, fontWeight: 700, color: 'var(--tx2,#aaa3c6)' }}><span style={{ color: 'var(--lime)' }}>{cards.length}</span> result{cards.length === 1 ? '' : 's'} · live first, then soonest</div>
+              <div style={{ fontFamily: 'var(--fm)', fontSize: 12, fontWeight: 700, color: 'var(--tx2,#aaa3c6)' }}><span style={{ color: 'var(--lime-tx)' }}>{cards.length}</span> result{cards.length === 1 ? '' : 's'} · live first, then soonest</div>
               <button onClick={resetFilters} style={{ fontFamily: 'var(--ff)', fontSize: 12, fontWeight: 700, color: 'var(--tx2,#aaa3c6)', background: 'none', border: 'none', cursor: 'pointer', textDecoration: 'underline', textUnderlineOffset: 3 }}>Reset filters</button>
             </div>
 
@@ -468,7 +468,7 @@ export default function TournamentsPage() {
               <div style={{ fontFamily: 'var(--fm)', fontSize: 10, fontWeight: 700, letterSpacing: '.1em', color: 'var(--tx3,#736c92)', textTransform: 'uppercase', marginBottom: 8 }}>Email for alerts</div>
               {guestEmail && !emailDraft ? (
                 <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
-                  <span style={{ flex: 1, minWidth: 0, fontFamily: 'var(--fm)', fontSize: 12.5, fontWeight: 700, color: 'var(--lime)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{guestEmail}</span>
+                  <span style={{ flex: 1, minWidth: 0, fontFamily: 'var(--fm)', fontSize: 12.5, fontWeight: 700, color: 'var(--lime-tx)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{guestEmail}</span>
                   <button className="press" onClick={() => setEmailDraft(guestEmail)} style={{ flexShrink: 0, fontFamily: 'var(--ff)', fontSize: 11.5, fontWeight: 700, color: 'var(--tx2,#aaa3c6)', background: 'none', border: '2px solid var(--line2,#3a3460)', borderRadius: 9, padding: '5px 10px', cursor: 'pointer' }}>Change</button>
                 </div>
               ) : (

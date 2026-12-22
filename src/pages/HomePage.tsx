@@ -125,7 +125,7 @@ function DealCard({ d, onClick }: { d: DealVM; onClick: () => void }) {
             <span style={{ width: 7, height: 7, borderRadius: '50%', background: d.storeColor }} />{d.store}
           </div>
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginTop: 9 }}>
-            <span style={{ fontFamily: 'var(--fm)', fontWeight: 700, fontSize: 18, color: 'var(--lime)' }}>{d.priceText}</span>
+            <span style={{ fontFamily: 'var(--fm)', fontWeight: 700, fontSize: 18, color: 'var(--lime-tx)' }}>{d.priceText}</span>
             {d.origText && <span style={{ fontFamily: 'var(--fm)', fontSize: 12, color: 'var(--tx3,#736c92)', textDecoration: 'line-through' }}>{d.origText}</span>}
           </div>
         </div>
@@ -169,9 +169,9 @@ function TournCard({ t, onClick }: { t: TournVM; onClick: () => void }) {
 }
 
 const FEATURES = [
-  { color: 'var(--lime)', ink: '#0b0a12', title: '7 stores, 1 screen', body: 'Steam, Epic, Xbox, GOG, EA, Ubisoft & GeForce NOW — unified.', icon: <><rect x="3" y="4" width="7" height="7" rx="1.5" /><rect x="14" y="4" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></> },
-  { color: 'var(--cyan)', ink: '#0b0a12', title: 'Price-drop radar', body: 'Track any game and get pinged the moment it hits your price.', icon: <><path d="M3 17l5-5 4 3 8-9" /><path d="M21 6v5h-5" /></> },
-  { color: 'var(--amber)', ink: '#0b0a12', title: 'Never miss free', body: 'Every free game across stores, surfaced the day it drops.', icon: <path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9 6.8 19.2l1-5.8L3.5 9.2l5.9-.9z" /> },
+  { color: 'var(--lime-tx)', ink: '#0b0a12', title: '7 stores, 1 screen', body: 'Steam, Epic, Xbox, GOG, EA, Ubisoft & GeForce NOW — unified.', icon: <><rect x="3" y="4" width="7" height="7" rx="1.5" /><rect x="14" y="4" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></> },
+  { color: 'var(--cyan-tx)', ink: '#0b0a12', title: 'Price-drop radar', body: 'Track any game and get pinged the moment it hits your price.', icon: <><path d="M3 17l5-5 4 3 8-9" /><path d="M21 6v5h-5" /></> },
+  { color: 'var(--amber-tx)', ink: '#0b0a12', title: 'Never miss free', body: 'Every free game across stores, surfaced the day it drops.', icon: <path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9 6.8 19.2l1-5.8L3.5 9.2l5.9-.9z" /> },
   { color: 'var(--pink)', ink: '#fff', title: 'Live esports', body: 'Tournaments flagged LIVE the second the match goes on air.', icon: <><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" /><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" /><path d="M6 3h12v6a6 6 0 0 1-12 0z" /><path d="M9 21h6M12 15v6" /></> },
 ]
 
@@ -282,7 +282,7 @@ export default function HomePage() {
                   <div style={{ fontSize: 13, color: 'var(--tx3,#736c92)', marginTop: 3 }}>One of today's biggest savings</div>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 14 }}>
                     <div style={{ display: 'flex', alignItems: 'baseline', gap: 9 }}>
-                      <span style={{ fontFamily: 'var(--fm)', fontWeight: 700, fontSize: 23, color: 'var(--lime)' }}>{dod.priceText}</span>
+                      <span style={{ fontFamily: 'var(--fm)', fontWeight: 700, fontSize: 23, color: 'var(--lime-tx)' }}>{dod.priceText}</span>
                       {dod.origText && <span style={{ fontFamily: 'var(--fm)', fontSize: 13, color: 'var(--tx3,#736c92)', textDecoration: 'line-through' }}>{dod.origText}</span>}
                     </div>
                     <button className="press" onClick={(e) => { e.stopPropagation(); openDeal(dod) }} style={{ fontFamily: 'var(--fd)', fontSize: 12.5, fontWeight: 700, color: '#0b0a12', background: 'var(--cyan)', border: '2px solid var(--bd,#f6f4ff)', borderRadius: 9, padding: '8px 13px', cursor: 'pointer', boxShadow: '3px 3px 0 var(--hard)', transition: 'transform .1s,box-shadow .1s' }}>GET IT</button>
@@ -326,7 +326,7 @@ export default function HomePage() {
 
       {/* TOURNAMENTS RAIL */}
       <section id="tournaments" style={{ maxWidth: 1320, margin: '0 auto', padding: '78px 0 0' }}>
-        <SectionHead kicker="LIVE & UPCOMING" kickerColor="var(--cyan)" title="Tournaments" action="View all tournaments →" onAction={() => navigate('/tournaments')} />
+        <SectionHead kicker="LIVE & UPCOMING" kickerColor="var(--cyan-tx)" title="Tournaments" action="View all tournaments →" onAction={() => navigate('/tournaments')} />
         {tourns.length === 0 && <div style={{ padding: '0 26px' }}><LoadNotice state={loadState.tourns} what="tournaments" /></div>}
         <Rail vel={0.45}>
           {tournLoop.map((t, i) => <TournCard key={`${t.title}-${i}`} t={t} onClick={() => navigate('/tournaments')} />)}
@@ -336,7 +336,7 @@ export default function HomePage() {
       {/* NEWS */}
       <section id="news" style={{ maxWidth: 1320, margin: '0 auto', padding: '78px 0 0' }}>
         <div style={{ padding: '0 26px', marginBottom: 22 }}>
-          <div style={{ fontFamily: 'var(--fm)', fontSize: 12, fontWeight: 700, letterSpacing: '.12em', color: 'var(--amber)' }}>FRESH DROPS</div>
+          <div style={{ fontFamily: 'var(--fm)', fontSize: 12, fontWeight: 700, letterSpacing: '.12em', color: 'var(--amber-tx)' }}>FRESH DROPS</div>
           <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
             <h2 style={{ fontFamily: 'var(--fd)', fontSize: 'clamp(28px,4.2vw,48px)', fontWeight: 800, letterSpacing: '-.03em', margin: '7px 0 0' }}>Latest News</h2>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontFamily: 'var(--fm)', fontSize: 12, color: 'var(--tx2,#aaa3c6)', paddingBottom: 6 }}>

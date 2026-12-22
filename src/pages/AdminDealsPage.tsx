@@ -217,7 +217,7 @@ export default function AdminDealsPage() {
     }
   }
 
-  const feedbackColor = feedback.tone === 'success' ? 'var(--lime)' : 'var(--pink)'
+  const feedbackColor = feedback.tone === 'success' ? 'var(--lime-tx)' : 'var(--pink)'
 
   return (
     <div style={{ maxWidth: 1320, margin: '0 auto', padding: '40px 26px 20px' }}>
@@ -226,7 +226,7 @@ export default function AdminDealsPage() {
       {/* Header */}
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', gap: 18, marginBottom: 22 }}>
         <div>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontFamily: 'var(--fm)', fontSize: 12, fontWeight: 700, letterSpacing: '.14em', color: 'var(--cyan)' }}>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontFamily: 'var(--fm)', fontSize: 12, fontWeight: 700, letterSpacing: '.14em', color: 'var(--cyan-tx)' }}>
             <span style={{ width: 18, height: 2, background: 'var(--cyan)' }} />ADMIN PANEL
           </div>
           <h1 style={{ fontFamily: 'var(--fd)', fontSize: 'clamp(28px,4vw,44px)', fontWeight: 800, letterSpacing: '-.03em', margin: '12px 0 0', lineHeight: 1 }}>Deal Management</h1>
@@ -267,7 +267,7 @@ export default function AdminDealsPage() {
           <option value="epic">Epic API</option>
           <option value="xbox">Xbox API</option>
         </select>
-        <span style={{ marginLeft: 'auto', fontFamily: 'var(--fm)', fontSize: 12.5, fontWeight: 600, color: 'var(--tx2,#aaa3c6)' }}><span style={{ color: 'var(--lime)', fontWeight: 700 }}>{pagination.total}</span> deals</span>
+        <span style={{ marginLeft: 'auto', fontFamily: 'var(--fm)', fontSize: 12.5, fontWeight: 600, color: 'var(--tx2,#aaa3c6)' }}><span style={{ color: 'var(--lime-tx)', fontWeight: 700 }}>{pagination.total}</span> deals</span>
       </div>
 
       {/* Create/Edit Form */}
@@ -343,7 +343,7 @@ export default function AdminDealsPage() {
         ) : deals.length === 0 ? (
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10, padding: '64px 20px', color: 'var(--tx2,#aaa3c6)', fontSize: 14 }}>
             <p style={{ margin: 0 }}>No deals found.</p>
-            <button onClick={openCreateForm} style={{ fontFamily: 'var(--ff)', fontSize: 13.5, fontWeight: 700, color: 'var(--cyan)', background: 'none', border: 'none', cursor: 'pointer', textDecoration: 'underline', textUnderlineOffset: 3 }}>Add your first deal</button>
+            <button onClick={openCreateForm} style={{ fontFamily: 'var(--ff)', fontSize: 13.5, fontWeight: 700, color: 'var(--cyan-tx)', background: 'none', border: 'none', cursor: 'pointer', textDecoration: 'underline', textUnderlineOffset: 3 }}>Add your first deal</button>
           </div>
         ) : (
           <div style={{ overflowX: 'auto' }}>
@@ -382,19 +382,19 @@ export default function AdminDealsPage() {
                         {deal.originalPrice != null && deal.originalPrice !== deal.dealPrice && (
                           <span style={{ fontFamily: 'var(--fm)', fontSize: 11, color: 'var(--tx3,#736c92)', textDecoration: 'line-through' }}>{formatPrice(deal.originalPrice)}</span>
                         )}
-                        <span style={{ fontFamily: 'var(--fm)', fontWeight: 700, color: deal.dealPrice === 0 ? 'var(--cyan)' : 'var(--tx,#f6f4ff)' }}>{formatPrice(deal.dealPrice)}</span>
+                        <span style={{ fontFamily: 'var(--fm)', fontWeight: 700, color: deal.dealPrice === 0 ? 'var(--cyan-tx)' : 'var(--tx,#f6f4ff)' }}>{formatPrice(deal.dealPrice)}</span>
                       </div>
                     </td>
                     <td style={{ ...td, textAlign: 'right' }}>
                       {deal.discountPct != null && deal.discountPct > 0 ? (
-                        <span style={{ fontFamily: 'var(--fm)', fontWeight: 700, color: 'var(--lime)' }}>−{deal.discountPct}%</span>
+                        <span style={{ fontFamily: 'var(--fm)', fontWeight: 700, color: 'var(--lime-tx)' }}>−{deal.discountPct}%</span>
                       ) : <span style={{ color: 'var(--tx3,#736c92)' }}>—</span>}
                     </td>
                     <td style={td}>
-                      <span style={{ fontFamily: 'var(--fm)', fontSize: 12, color: deal.source === 'admin' ? 'var(--cyan)' : 'var(--tx3,#736c92)' }}>{deal.source}</span>
+                      <span style={{ fontFamily: 'var(--fm)', fontSize: 12, color: deal.source === 'admin' ? 'var(--cyan-tx)' : 'var(--tx3,#736c92)' }}>{deal.source}</span>
                     </td>
                     <td style={td}>
-                      <button onClick={() => handleToggleActive(deal)} className="press" style={{ fontFamily: 'var(--fm)', fontSize: 11, fontWeight: 700, borderRadius: 100, padding: '4px 11px', cursor: 'pointer', border: `2px solid ${deal.isActive ? 'var(--lime)' : 'var(--pink)'}`, background: 'transparent', color: deal.isActive ? 'var(--lime)' : 'var(--pink)' }}>{deal.isActive ? 'Active' : 'Inactive'}</button>
+                      <button onClick={() => handleToggleActive(deal)} className="press" style={{ fontFamily: 'var(--fm)', fontSize: 11, fontWeight: 700, borderRadius: 100, padding: '4px 11px', cursor: 'pointer', border: `2px solid ${deal.isActive ? 'var(--lime)' : 'var(--pink)'}`, background: 'transparent', color: deal.isActive ? 'var(--lime-tx)' : 'var(--pink)' }}>{deal.isActive ? 'Active' : 'Inactive'}</button>
                     </td>
                     <td style={td}>
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 12 }}>

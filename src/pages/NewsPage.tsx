@@ -222,7 +222,7 @@ export default function NewsPage() {
         {/* Header */}
         <section style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', gap: 24 }}>
           <div style={{ minWidth: 300, flex: '1 1 520px' }}>
-            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontFamily: 'var(--fm)', fontSize: 12, fontWeight: 700, letterSpacing: '.14em', color: 'var(--amber)' }}>
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontFamily: 'var(--fm)', fontSize: 12, fontWeight: 700, letterSpacing: '.14em', color: 'var(--amber-tx)' }}>
               <span style={{ width: 18, height: 2, background: 'var(--amber)' }} />INDUSTRY FEED
             </div>
             <h1 style={{ fontFamily: 'var(--fd)', fontSize: 'clamp(38px,5.6vw,68px)', lineHeight: 0.95, fontWeight: 800, letterSpacing: '-.04em', margin: '14px 0 0' }}>
@@ -234,7 +234,7 @@ export default function NewsPage() {
             </p>
           </div>
           <div style={{ fontFamily: 'var(--fm)', fontSize: 12, fontWeight: 600, color: 'var(--tx2,#aaa3c6)', textAlign: 'right' }}>
-            {loading ? 'Loading…' : <><span style={{ color: 'var(--lime)', fontWeight: 700 }}>{filtered.length}</span> articles · {sources.length} sources</>}
+            {loading ? 'Loading…' : <><span style={{ color: 'var(--lime-tx)', fontWeight: 700 }}>{filtered.length}</span> articles · {sources.length} sources</>}
           </div>
         </section>
 

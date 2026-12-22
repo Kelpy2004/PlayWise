@@ -426,7 +426,7 @@ export default function TimeMachine() {
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 26 }}>
                 <div style={{ flex: '0 0 200px', minWidth: 180 }}>
                   <div style={{ fontFamily: 'var(--fm)', fontSize: 11, color: 'var(--tx3,#736c92)', letterSpacing: '.08em', textTransform: 'uppercase' }}>Price on <span data-tm="date" style={{ color: 'var(--tx,#f6f4ff)', fontWeight: 700 }}>—</span></div>
-                  <div data-tm="price" style={{ fontFamily: 'var(--fd)', fontSize: 44, fontWeight: 800, letterSpacing: '-.03em', lineHeight: 1, marginTop: 8, color: 'var(--lime)' }}>—</div>
+                  <div data-tm="price" style={{ fontFamily: 'var(--fd)', fontSize: 44, fontWeight: 800, letterSpacing: '-.03em', lineHeight: 1, marginTop: 8, color: 'var(--lime-tx)' }}>—</div>
                   <div data-tm="delta" style={{ display: 'inline-block', fontFamily: 'var(--fm)', fontSize: 13, fontWeight: 700, marginTop: 12, color: '#0b0a12', background: 'var(--lime)', border: '2px solid var(--bd,#f6f4ff)', borderRadius: 8, padding: '4px 10px' }}>—</div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 16, fontFamily: 'var(--fm)', fontSize: 12.5, color: 'var(--tx2,#aaa3c6)' }}>
                     <span style={{ width: 11, height: 11, borderRadius: 3, background: 'var(--cyan)', border: '1.5px solid var(--bd,#f6f4ff)' }} />Lowest ever <b data-tm="low" style={{ color: 'var(--tx,#f6f4ff)' }}>—</b>

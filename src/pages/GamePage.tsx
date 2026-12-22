@@ -1,7 +1,6 @@
 import {
   useEffect, useMemo, useRef, useState,
   type CSSProperties, type FormEvent,
-  type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
 } from 'react'
 import { Link, useParams } from 'react-router-dom'
@@ -57,24 +56,20 @@ function formatCurrencyValue(amount?: number | null, currency?: string | null): 
   }
 }
 
-function timingBadgeAccent(decision?: PriceTimingInsight['decision']): string {
+type SignalDecision = PriceTimingInsight['decision'] | RecommendationPreview['decision']
+
+function timingBadgeAccent(decision?: SignalDecision): string {
   switch (decision) {
     case 'BUY_NOW': return 'var(--cyan)'
-    case 'WAIT_FOR_DROP': return '#ffb800'
+    case 'WAIT_FOR_DROP':
+    case 'WAIT_FOR_SALE': return '#ffb800'
     case 'FAIR_PRICE': return '#00d4ff'
     default: return 'rgba(255,255,255,0.5)'
   }
 }
 
-function timingDecisionLabel(decision?: PriceTimingInsight['decision']): string {
+function timingDecisionLabel(decision?: SignalDecision): string {
   return String(decision || 'WATCH_CLOSELY').replaceAll('_', ' ')
-}
-
-function formatTimelineLabel(value?: string | null): string {
-  if (!value) return 'Unknown'
-  const parsed = new Date(value)
-  if (Number.isNaN(parsed.getTime())) return value
-  return parsed.toLocaleDateString('en-IN', { month: 'short', year: '2-digit' })
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════ */
@@ -136,8 +131,12 @@ function SideCard({ icon, label, accent, borderTop, children }: { icon: string; 
 /* ═══════════════════════════════════════════════════════════════════════════ */
 
 function PriceHistoryChart({ points }: { points: PriceHistoryPoint[] }) {
+  // hooks can't run after an early return, so the empty case stays out here
   if (!points.length) return null
+  return <PriceHistoryPlot points={points} />
+}
 
+function PriceHistoryPlot({ points }: { points: PriceHistoryPoint[] }) {
   const [activeIndex, setActiveIndex] = useState(points.length - 1)
   const width = 560
   const height = 248
@@ -238,7 +237,7 @@ export default function GamePage() {
   const localGame = getGameBySlug(slug)
   const [game, setGame] = useState<GameRecord | null>(localGame)
   const [gameLoading, setGameLoading] = useState(!localGame && Boolean(slug))
-  const relatedGames = useMemo(() => (localGame ? getRelatedGames(localGame) : []), [localGame])
+  const [relatedGames, setRelatedGames] = useState<GameRecord[]>([])
 
   /* ── state ── */
   const [comments, setComments] = useState<CommentRecord[]>([])
@@ -315,6 +314,18 @@ export default function GamePage() {
     return () => { ignore = true }
   }, [localGame, slug])
 
+  const similarSlugs = game?.similarGames
+  useEffect(() => {
+    if (localGame) { setRelatedGames(getRelatedGames(localGame)); return undefined }
+    let ignore = false
+    setRelatedGames([])
+    // some slugs are not in the catalog, so ask for a few more than the four shown
+    void Promise.allSettled((similarSlugs || []).slice(0, 6).map((similar) => api.fetchGameDetails(similar))).then((results) => {
+      if (!ignore) setRelatedGames(results.flatMap((result) => (result.status === 'fulfilled' ? [result.value] : [])))
+    })
+    return () => { ignore = true }
+  }, [localGame, similarSlugs])
+
   useEffect(() => { if (game?.slug) void trackEvent({ category: 'games', action: 'game_viewed', label: game.slug }, token) }, [game?.slug, token])
 
   useEffect(() => {
@@ -388,20 +399,21 @@ export default function GamePage() {
     return () => { ignore = true }
   }, [game])
 
+  const newsSlug = game?.slug
   useEffect(() => {
-    if (!game?.slug) { setGameNews([]); return }
+    if (!newsSlug) { setGameNews([]); return }
     let ignore = false
-    async function loadGameNews() {
+    async function loadGameNews(gameSlug: string) {
       setGameNewsLoading(true)
       try {
-        const response = await api.fetchGameNews(game!.slug)
+        const response = await api.fetchGameNews(gameSlug)
         if (!ignore) setGameNews(Array.isArray(response) ? response : [])
       } catch { if (!ignore) setGameNews([]) }
       finally { if (!ignore) setGameNewsLoading(false) }
     }
-    void loadGameNews()
+    void loadGameNews(newsSlug)
     return () => { ignore = true }
-  }, [game?.slug])
+  }, [newsSlug])
 
   useEffect(() => {
     if (!token || !game) { setPriceAlerts([]); setTournamentSubscriptions([]); return }
@@ -568,7 +580,7 @@ export default function GamePage() {
     '@context': 'https://schema.org', '@type': 'VideoGame', name: currentGame.title, description: seoDescription,
     image: seoImage || undefined, genre: (currentGame.genre || currentGame.genres || []).filter(Boolean),
     operatingSystem: (currentGame.supportedPlatforms || currentGame.platform || []).filter(Boolean),
-    aggregateRating: typeof currentGame.averageRating === 'number' ? { '@type': 'AggregateRating', ratingValue: currentGame.averageRating, ratingCount: currentGame.externalRatingCount || 1 } : undefined
+    aggregateRating: currentGame.averageRating && currentGame.externalRatingCount ? { '@type': 'AggregateRating', ratingValue: currentGame.averageRating, bestRating: 10, ratingCount: currentGame.externalRatingCount } : undefined
   } : undefined
 
   const heroImage = currentGame.banner || currentGame.image || ''
@@ -577,16 +589,17 @@ export default function GamePage() {
 
   const currentValueScore = currentGame.valueRating?.score ?? currentGame.averageRating ?? null
   const currentValueAdvice = currentGame.valueRating?.advice || (currentGame.catalogSource === 'igdb' ? 'Live critical signal from IGDB.' : 'Not mapped yet.')
-  const currentStabilityLabel = currentGame.bugStatus?.label || (currentGame.catalogSource === 'igdb' ? 'External catalog' : 'Not rated')
-  const currentStabilityNote = currentGame.bugStatus?.note || (currentGame.catalogSource === 'igdb' ? 'Profile from the live IGDB catalog.' : 'Stability note pending.')
+  // IGDB games carry a popularity bucket in bugStatus, which says nothing about bugs
+  const stability = currentGame.catalogSource === 'igdb' ? null : currentGame.bugStatus
+  const { playerTypes, timeCommitment } = currentGame
   const currentHeroTag = currentGame.heroTag || currentGame.description || 'Live game profile loaded into PlayWise.'
 
   const signals = [
     { icon: 'star', label: 'Value', value: currentValueScore ? `${Number(currentValueScore).toFixed(1)}/10` : 'N/A', note: currentValueAdvice, accent: 'var(--cyan)' },
-    { icon: 'verified', label: 'Stability', value: currentStabilityLabel, note: currentStabilityNote, accent: '#00d4ff' },
-    { icon: 'group', label: 'Best For', value: currentGame.playerTypes?.bestFor?.join(', ') || 'Single Player', note: currentGame.playerTypes?.notIdealFor?.join(', ') || 'Built for focused sessions', accent: '#00e676' },
+    ...(stability ? [{ icon: 'verified', label: 'Stability', value: stability.label, note: stability.note, accent: '#00d4ff' }] : []),
+    ...(playerTypes?.bestFor?.length ? [{ icon: 'group', label: 'Best For', value: playerTypes.bestFor.join(', '), note: playerTypes.notIdealFor?.length ? `Not ideal for ${playerTypes.notIdealFor.join(', ')}` : '', accent: '#00e676' }] : []),
     { icon: 'category', label: 'Genre', value: currentGame.genre.slice(0, 2).join(', ') || 'Game', note: currentHeroTag, accent: '#ffb800' },
-    { icon: 'schedule', label: 'Playtime', value: currentGame.timeCommitment?.mainStory || 'Ongoing', note: currentGame.timeCommitment?.mainPlusSide || currentGame.timeCommitment?.completionist || 'Depends on playstyle', accent: '#ff2d78' },
+    ...(timeCommitment?.mainStory ? [{ icon: 'schedule', label: 'Playtime', value: timeCommitment.mainStory, note: timeCommitment.mainPlusSide || timeCommitment.completionist || '', accent: '#ff2d78' }] : []),
   ]
 
   const quickLinks = [
@@ -595,12 +608,13 @@ export default function GamePage() {
     ...(currentGame.officialSite ? [{ label: 'Official site', url: currentGame.officialSite }] : [])
   ].filter((e, i, arr) => arr.findIndex(x => x.url === e.url) === i)
 
-  const visibleTournaments = tournaments.sort((a, b) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime()).slice(0, 4)
+  const visibleTournaments = tournaments.slice(0, 4)
 
-  const sideInsightTitle = currentGame.optimizationGuide?.[0]?.tier ? `${currentGame.optimizationGuide[0].tier} setup tweaks` : 'Performance Tweaks'
-  const sideInsightNote = currentGame.optimizationGuide?.[0]?.note || currentStabilityNote
+  const setupTip = currentGame.optimizationGuide?.[0]
 
   const bestDealPrice = prices?.bestDeal?.currentPrice || (currentGame.downloadUrl ? 'Free' : null)
+  // a refreshed recommendation replaces the price-history signal until the price changes
+  const signal = recommendation ?? prices?.timing
 
   /* ═══════════════════════════════════════════════════════════════════════ */
   /*  RENDER                                                                */
@@ -710,9 +724,9 @@ export default function GamePage() {
                     <span style={{ width: 5, height: 5, borderRadius: '50%', background: 'var(--cyan)', boxShadow: '0 0 6px var(--cyan)' }} />
                     {currentGame.bugStatus?.label || currentGame.demandLevel || 'Featured'}
                   </span>
-                  {currentGame.year && <span style={{ padding: '5px 14px', borderRadius: 20, fontSize: 10, fontWeight: 600, letterSpacing: '0.12em', textTransform: 'uppercase', background: 'rgba(255,255,255,0.04)', border: '1px solid var(--border)', color: 'var(--text-dim)' }}>{currentGame.year}</span>}
+                  {currentGame.year && <span style={{ padding: '5px 14px', borderRadius: 20, fontSize: 10, fontWeight: 600, letterSpacing: '0.12em', textTransform: 'uppercase', background: 'rgba(255,255,255,0.04)', border: '1px solid var(--border)', color: 'var(--ds-muted)' }}>{currentGame.year}</span>}
                   {platformLabels.map(p => (
-                    <span key={p} style={{ padding: '5px 14px', borderRadius: 20, fontSize: 10, fontWeight: 600, letterSpacing: '0.12em', textTransform: 'uppercase', background: 'rgba(255,255,255,0.04)', border: '1px solid var(--border)', color: 'var(--text-dim)' }}>{p}</span>
+                    <span key={p} style={{ padding: '5px 14px', borderRadius: 20, fontSize: 10, fontWeight: 600, letterSpacing: '0.12em', textTransform: 'uppercase', background: 'rgba(255,255,255,0.04)', border: '1px solid var(--border)', color: 'var(--ds-muted)' }}>{p}</span>
                   ))}
                 </motion.div>
 
@@ -726,13 +740,13 @@ export default function GamePage() {
                 <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3, duration: 0.5, ease }}
                   style={{ display: 'flex', gap: 8, marginBottom: 24, flexWrap: 'wrap' }}>
                   {currentGame.genre.map(g => (
-                    <span key={g} style={{ padding: '4px 12px', borderRadius: 8, fontSize: 10, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.1em', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.06)', color: 'var(--text-dim)' }}>{g}</span>
+                    <span key={g} style={{ padding: '4px 12px', borderRadius: 8, fontSize: 10, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.1em', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.06)', color: 'var(--ds-muted)' }}>{g}</span>
                   ))}
                 </motion.div>
 
                 {/* Description */}
                 <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4, duration: 0.5, ease }}
-                  style={{ fontSize: 15, lineHeight: 1.75, color: 'var(--text-dim)', maxWidth: 520, marginBottom: 32 }}>
+                  style={{ fontSize: 15, lineHeight: 1.75, color: 'var(--ds-muted)', maxWidth: 520, marginBottom: 32 }}>
                   {currentGame.description}
                 </motion.p>
 
@@ -793,7 +807,7 @@ export default function GamePage() {
                       {[
                         { label: 'Rating', value: currentValueScore ? `${Number(currentValueScore).toFixed(1)} / 10` : 'N/A' },
                         { label: 'Platform', value: platformLabels[0] || 'PC' },
-                        { label: 'Players', value: currentGame.playerTypes?.bestFor?.[0] || 'Single Player' },
+                        ...(playerTypes?.bestFor?.length ? [{ label: 'Best for', value: playerTypes.bestFor[0] }] : []),
                       ].map(row => (
                         <div key={row.label} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                           <span style={{ fontSize: 10, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.14em', color: 'var(--muted)' }}>{row.label}</span>
@@ -844,7 +858,7 @@ export default function GamePage() {
 
             {/* ── SIGNALS ── */}
             <motion.section id="overview" variants={sectionV} initial="hidden" whileInView="show" viewport={{ once: true, margin: '-50px' }}>
-              <SectionHead accent="var(--cyan)" label="Game Signals" title="Decision Intelligence" sub="Five key signals to decide before you buy." />
+              <SectionHead accent="var(--cyan)" label="Game Signals" title="Decision Intelligence" sub="Key signals to check before you buy." />
               <motion.div variants={stagger} initial="hidden" whileInView="show" viewport={{ once: true }}
                 style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: 12 }}>
                 {signals.map((s, i) => (
@@ -857,7 +871,7 @@ export default function GamePage() {
                       <span style={{ fontSize: 9, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.15em', color: s.accent }}>{s.label}</span>
                     </div>
                     <p style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 18, fontWeight: 900, marginBottom: 6, color: 'var(--text)' }}>{s.value}</p>
-                    <p style={{ fontSize: 11, lineHeight: 1.55, color: 'var(--text-dim)' }}>{s.note}</p>
+                    <p style={{ fontSize: 11, lineHeight: 1.55, color: 'var(--ds-muted)' }}>{s.note}</p>
                   </motion.div>
                 ))}
               </motion.div>
@@ -934,24 +948,24 @@ export default function GamePage() {
                       </div>
                       <span style={{ fontSize: 9, fontWeight: 700, padding: '2px 8px', borderRadius: 6, background: 'var(--cyan-dim)', color: 'var(--cyan)' }}>AI</span>
                     </div>
-                    <div style={{ padding: 14, borderRadius: 12, background: `${timingBadgeAccent(prices.timing?.decision)}12`, border: `1px solid ${timingBadgeAccent(prices.timing?.decision)}30`, display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
+                    <div style={{ padding: 14, borderRadius: 12, background: `${timingBadgeAccent(signal?.decision)}12`, border: `1px solid ${timingBadgeAccent(signal?.decision)}30`, display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
                       <div>
-                        <p style={{ fontSize: 8, fontWeight: 700, textTransform: 'uppercase', opacity: 0.6, color: timingBadgeAccent(prices.timing?.decision) }}>Signal</p>
-                        <p style={{ fontSize: 16, fontWeight: 900, color: timingBadgeAccent(prices.timing?.decision) }}>{timingDecisionLabel(prices.timing?.decision)}</p>
+                        <p style={{ fontSize: 8, fontWeight: 700, textTransform: 'uppercase', opacity: 0.6, color: timingBadgeAccent(signal?.decision) }}>Signal</p>
+                        <p style={{ fontSize: 16, fontWeight: 900, color: timingBadgeAccent(signal?.decision) }}>{timingDecisionLabel(signal?.decision)}</p>
                       </div>
-                      <Icon name="shopping_cart_checkout" size={22} fill style={{ color: timingBadgeAccent(prices.timing?.decision) }} />
+                      <Icon name="shopping_cart_checkout" size={22} fill style={{ color: timingBadgeAccent(signal?.decision) }} />
                     </div>
                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 12 }}>
                       <div style={{ padding: 10, borderRadius: 8, background: 'var(--metric-bg)', textAlign: 'center' }}>
                         <p style={{ fontSize: 8, fontWeight: 700, textTransform: 'uppercase', color: 'var(--muted-solid)' }}>Confidence</p>
-                        <p style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 15, fontWeight: 900, color: 'var(--cyan)' }}>{Math.round((prices.timing?.confidence || 0) * 100)}%</p>
+                        <p style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 15, fontWeight: 900, color: 'var(--cyan)' }}>{Math.round((signal?.confidence || 0) * 100)}%</p>
                       </div>
                       <div style={{ padding: 10, borderRadius: 8, background: 'var(--metric-bg)', textAlign: 'center' }}>
                         <p style={{ fontSize: 8, fontWeight: 700, textTransform: 'uppercase', color: 'var(--muted-solid)' }}>Drop Prob.</p>
                         <p style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 15, fontWeight: 900, color: 'var(--cyan)' }}>{Math.round((prices.timing?.dropProbability || 0) * 100)}%</p>
                       </div>
                     </div>
-                    <p style={{ fontSize: 10, color: 'var(--ds-muted)', marginBottom: 14, flex: 1 }}>{prices.timing?.summary || 'PlayWise uses price history to decide if now is the right time to buy.'}</p>
+                    <p style={{ fontSize: 10, color: 'var(--ds-muted)', marginBottom: 14, flex: 1 }}>{signal?.summary || 'PlayWise uses price history to decide if now is the right time to buy.'}</p>
                     {recommendationStatus.message && <p style={{ fontSize: 10, color: recommendationStatus.tone === 'error' ? '#ff7351' : 'var(--cyan)', marginBottom: 8 }}>{recommendationStatus.message}</p>}
                     <motion.button whileHover={{ y: -2 }} whileTap={{ scale: 0.97 }} onClick={() => void handleGenerateRecommendation()} disabled={recommendationStatus.loading}
                       style={{ width: '100%', padding: '10px 0', borderRadius: 12, border: '1px solid var(--card-border)', background: 'var(--metric-bg)', color: 'var(--ds-text)', fontFamily: "'Outfit', sans-serif", fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', cursor: 'pointer' }}>
@@ -1016,7 +1030,7 @@ export default function GamePage() {
                           <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)' }}>{comment.username}</span>
                           <span style={{ fontSize: 10, color: 'var(--muted)' }}>{formatDate(comment.createdAt)}</span>
                         </div>
-                        <p style={{ fontSize: 13, lineHeight: 1.65, color: 'var(--text-dim)', marginBottom: 10 }}>{comment.message}</p>
+                        <p style={{ fontSize: 13, lineHeight: 1.65, color: 'var(--ds-muted)', marginBottom: 10 }}>{comment.message}</p>
                         <div style={{ display: 'flex', gap: 14 }}>
                           <button onClick={() => void handleCommentReaction(comment.id, 'LIKE')} disabled={reactionBusyKey === comment.id}
                             style={{ display: 'flex', alignItems: 'center', gap: 4, border: 'none', background: 'none', cursor: 'pointer', color: comment.userReaction === 'LIKE' ? 'var(--cyan)' : 'var(--muted)', fontSize: 12, fontWeight: 600, fontFamily: 'var(--font)' }}>
@@ -1056,8 +1070,8 @@ export default function GamePage() {
 
                 {!gameNewsLoading && gameNews.length === 0 ? (
                   <>
-                    <p style={{ fontSize: 13, fontWeight: 700, color: 'var(--ds-text)', marginBottom: 4 }}>{sideInsightTitle}</p>
-                    <p style={{ fontSize: 11, color: 'var(--ds-muted)', marginBottom: 6, lineHeight: 1.5 }}>{sideInsightNote}</p>
+                    {setupTip && <p style={{ fontSize: 13, fontWeight: 700, color: 'var(--ds-text)', marginBottom: 4 }}>{setupTip.tier} setup tweaks</p>}
+                    {setupTip && <p style={{ fontSize: 11, color: 'var(--ds-muted)', marginBottom: 6, lineHeight: 1.5 }}>{setupTip.note}</p>}
                     <p style={{ fontSize: 10, color: 'var(--muted-solid)', fontStyle: 'italic' }}>
                       No official updates available for this title right now.
                     </p>
@@ -1170,9 +1184,9 @@ export default function GamePage() {
             <SideCard icon="emoji_events" label="Tournaments" accent="var(--cyan)" borderTop>
               <div style={{ display: 'flex', gap: 6, marginBottom: 12 }}>
                 <motion.button whileHover={{ y: -1 }} whileTap={{ scale: 0.97 }} onClick={() => void handleSubscribeTournament('GAME')}
-                  style={{ flex: 1, padding: '8px 0', borderRadius: 10, border: 'none', background: 'var(--cyan)', color: '#fff', fontFamily: "'Outfit', sans-serif", fontSize: 11, fontWeight: 700, cursor: 'pointer' }}>This Game</motion.button>
+                  style={{ flex: 1, padding: '8px 0', borderRadius: 10, border: 'none', background: 'var(--cyan)', color: '#fff', fontFamily: "'Outfit', sans-serif", fontSize: 11, fontWeight: 700, cursor: 'pointer' }}>Alert me: this game</motion.button>
                 <motion.button whileHover={{ y: -1 }} whileTap={{ scale: 0.97 }} onClick={() => void handleSubscribeTournament('ALL')}
-                  style={{ flex: 1, padding: '8px 0', borderRadius: 10, border: '1px solid var(--card-border)', background: 'var(--metric-bg)', color: 'var(--ds-text)', fontFamily: "'Outfit', sans-serif", fontSize: 11, fontWeight: 700, cursor: 'pointer' }}>All Events</motion.button>
+                  style={{ flex: 1, padding: '8px 0', borderRadius: 10, border: '1px solid var(--card-border)', background: 'var(--metric-bg)', color: 'var(--ds-text)', fontFamily: "'Outfit', sans-serif", fontSize: 11, fontWeight: 700, cursor: 'pointer' }}>Alert me: all</motion.button>
               </div>
               {tournamentFeedback.message && <p style={{ fontSize: 10, marginBottom: 8, color: tournamentFeedback.tone === 'error' ? '#ff7351' : 'var(--cyan)' }}>{tournamentFeedback.message}</p>}
               {tournamentsLoading && [0, 1].map((i) => (
@@ -1213,39 +1227,6 @@ export default function GamePage() {
           </div>
         </div>
 
-        {/* ══════════════════════════════════════════════════════════════ */}
-        {/*  FOOTER                                                       */}
-        {/* ══════════════════════════════════════════════════════════════ */}
-        <footer style={{ maxWidth: 1400, margin: '0 auto', padding: '4rem clamp(1.5rem, 5vw, 5rem)', borderTop: '1px solid var(--border)' }}>
-          <div style={{ textAlign: 'center', marginBottom: 40, paddingBottom: 32, borderBottom: '1px solid var(--border)' }}>
-            <h3 style={{ fontSize: 16, fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 16, color: 'var(--ds-text)' }}>Follow {currentGame.title} on Social</h3>
-            <div style={{ display: 'flex', gap: 8, justifyContent: 'center' }}>
-              {[{ i: 'share', c: 'var(--cyan)' }, { i: 'forum', c: 'var(--cyan)' }, { i: 'smart_display', c: 'var(--magenta)' }].map(s => (
-                <motion.a key={s.i} href="#" whileHover={{ y: -3 }}
-                  style={{ width: 40, height: 40, borderRadius: 12, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--metric-bg)', border: '1px solid var(--card-border)', color: 'var(--muted-solid)', textDecoration: 'none' }}>
-                  <Icon name={s.i} size={18} />
-                </motion.a>
-              ))}
-            </div>
-          </div>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 32, marginBottom: 40 }}>
-            {[
-              { h: 'PlayWise', c: 'var(--cyan)', links: [{ label: 'Store', to: '/' }, { label: 'Connect', to: '/' }, { label: 'About', to: '/' }, { label: 'Support', to: '/' }] },
-              { h: 'Platforms', c: 'var(--cyan)', links: (platformLabels.length ? platformLabels : ['PC', 'PlayStation', 'Xbox']).map(p => ({ label: p, to: '#' })) },
-              { h: 'Partners', c: 'var(--amber)', links: [{ label: 'Nvidia', to: '#' }, { label: 'Intel', to: '#' }, { label: 'MSI', to: '#' }, { label: 'Blacknut', to: '#' }] },
-            ].map(col => (
-              <div key={col.h}>
-                <h4 style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.15em', color: col.c, marginBottom: 12, paddingBottom: 8, borderBottom: `1px solid ${col.c}30` }}>{col.h}</h4>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                  {col.links.map(l => <Link key={l.label} to={l.to} style={{ fontSize: 13, color: 'var(--muted-solid)', textDecoration: 'none' }}>{l.label}</Link>)}
-                </div>
-              </div>
-            ))}
-          </div>
-          <p style={{ textAlign: 'center', fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--muted-solid)' }}>
-            {currentGame.title.toUpperCase()} TM & (c) {new Date().getFullYear()} PlayWise Entertainment. All rights reserved.
-          </p>
-        </footer>
       </div>
     </>
   )

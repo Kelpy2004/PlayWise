@@ -554,8 +554,10 @@ async function pullLiveSnapshot(slug, options = {}) {
     timestamp: overview.lowest.timestamp || null
   } : null
 
-  const normalizedHistory = historyPayload ? normalizeHistory(historyPayload, gameId) : []
-  const currency = bestDeal?.currency || historicalLow?.currency || normalizedHistory[0]?.currency || null
+  const allHistory = historyPayload ? normalizeHistory(historyPayload, gameId) : []
+  const currency = bestDeal?.currency || historicalLow?.currency || allHistory[0]?.currency || null
+  // some shops only report history in their own currency, and 39 USD after 5,500 INR looks like a huge drop
+  const normalizedHistory = allHistory.filter((point) => point.currency === currency)
   const history = normalizedHistory.length
     ? buildHistoryPayload(normalizedHistory, currency, 'IsThereAnyDeal API')
     : (persisted?.history || { available: false, points: [], source: 'No live history points yet', spanDays: 0 })

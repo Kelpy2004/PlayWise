@@ -1213,39 +1213,6 @@ export default function GamePage() {
           </div>
         </div>
 
-        {/* ══════════════════════════════════════════════════════════════ */}
-        {/*  FOOTER                                                       */}
-        {/* ══════════════════════════════════════════════════════════════ */}
-        <footer style={{ maxWidth: 1400, margin: '0 auto', padding: '4rem clamp(1.5rem, 5vw, 5rem)', borderTop: '1px solid var(--border)' }}>
-          <div style={{ textAlign: 'center', marginBottom: 40, paddingBottom: 32, borderBottom: '1px solid var(--border)' }}>
-            <h3 style={{ fontSize: 16, fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 16, color: 'var(--ds-text)' }}>Follow {currentGame.title} on Social</h3>
-            <div style={{ display: 'flex', gap: 8, justifyContent: 'center' }}>
-              {[{ i: 'share', c: 'var(--cyan)' }, { i: 'forum', c: 'var(--cyan)' }, { i: 'smart_display', c: 'var(--magenta)' }].map(s => (
-                <motion.a key={s.i} href="#" whileHover={{ y: -3 }}
-                  style={{ width: 40, height: 40, borderRadius: 12, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--metric-bg)', border: '1px solid var(--card-border)', color: 'var(--muted-solid)', textDecoration: 'none' }}>
-                  <Icon name={s.i} size={18} />
-                </motion.a>
-              ))}
-            </div>
-          </div>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 32, marginBottom: 40 }}>
-            {[
-              { h: 'PlayWise', c: 'var(--cyan)', links: [{ label: 'Store', to: '/' }, { label: 'Connect', to: '/' }, { label: 'About', to: '/' }, { label: 'Support', to: '/' }] },
-              { h: 'Platforms', c: 'var(--cyan)', links: (platformLabels.length ? platformLabels : ['PC', 'PlayStation', 'Xbox']).map(p => ({ label: p, to: '#' })) },
-              { h: 'Partners', c: 'var(--amber)', links: [{ label: 'Nvidia', to: '#' }, { label: 'Intel', to: '#' }, { label: 'MSI', to: '#' }, { label: 'Blacknut', to: '#' }] },
-            ].map(col => (
-              <div key={col.h}>
-                <h4 style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.15em', color: col.c, marginBottom: 12, paddingBottom: 8, borderBottom: `1px solid ${col.c}30` }}>{col.h}</h4>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                  {col.links.map(l => <Link key={l.label} to={l.to} style={{ fontSize: 13, color: 'var(--muted-solid)', textDecoration: 'none' }}>{l.label}</Link>)}
-                </div>
-              </div>
-            ))}
-          </div>
-          <p style={{ textAlign: 'center', fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--muted-solid)' }}>
-            {currentGame.title.toUpperCase()} TM & (c) {new Date().getFullYear()} PlayWise Entertainment. All rights reserved.
-          </p>
-        </footer>
       </div>
     </>
   )

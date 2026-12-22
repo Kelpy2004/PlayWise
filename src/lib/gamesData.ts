@@ -115,12 +115,6 @@ export function chartRank(games: Game[], w: ChartWindow): Game[] {
   return sortGames(inWindow, 'popular')
 }
 
-// Joins two result lists, the first one wins when both have the same game.
-export function mergeGames(a: LibGame[], b: LibGame[]): LibGame[] {
-  const seen = new Set(a.map((g) => g.slug))
-  return [...a, ...b.filter((g) => !seen.has(g.slug))]
-}
-
 export interface CategorySection { category: string; accent: string; stamp: string; games: Game[] }
 
 // Gamer-vocabulary buckets. Curated keyword sets supply the signals the catalog

@@ -431,12 +431,12 @@ export default function GamePage() {
   }, [token, game])
 
   useEffect(() => {
-    if (!game || !token) { setTournamentPopupOpen(false); return }
+    if (!game || !token || tournamentsLoading || !tournaments.length) { setTournamentPopupOpen(false); return }
     const localKey = `playwise:tournament-popup-dismissed:${game.slug}`
     const alreadyDismissed = typeof window !== 'undefined' && window.localStorage.getItem(localKey) === '1'
     const alreadySubscribed = tournamentSubscriptions.some(e => e.isActive && (e.scope === 'ALL' || e.gameSlug === game.slug))
     setTournamentPopupOpen(!alreadyDismissed && !alreadySubscribed)
-  }, [game, token, tournamentSubscriptions])
+  }, [game, token, tournaments, tournamentsLoading, tournamentSubscriptions])
 
   const { busySlug: wishlistBusySlug, favoriteSlugSet, status: wishlistStatus, toggleWishlist } = useWishlist(game ? [game] : [])
 

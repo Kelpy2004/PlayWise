@@ -5,7 +5,7 @@ const { needsSave } = require('./needsSave')
 const { loadProviderTournaments } = require('./tournamentProvider')
 const { loadFaceitTournaments } = require('./faceitProvider')
 const { loadPandaScoreTournaments } = require('./pandaScoreProvider')
-const { OPEN_ENDED_MS, inferTournamentStatus } = require('./tournamentStatus')
+const { OPEN_ENDED_MS, inferTournamentStatus, runsTooLong } = require('./tournamentStatus')
 
 const PROVIDER_CACHE_MS = 2 * 60 * 1000
 const providerCache = new Map()
@@ -77,7 +77,7 @@ async function fetchProviderTournaments(gameQuery) {
     loadFaceitTournaments({ gameQuery }),
     loadPandaScoreTournaments({ gameQuery })
   ])
-  const tournaments = mergeTournaments(...batches).filter((entry) => entry.startsAt && entry.status !== 'ENDED')
+  const tournaments = mergeTournaments(...batches).filter((entry) => entry.startsAt && entry.status !== 'ENDED' && !runsTooLong(entry))
 
   if (isDatabaseReady()) await syncProviderTournaments(getPrisma(), tournaments)
   return tournaments
@@ -146,7 +146,10 @@ async function loadTournaments(options = {}) {
         take: limit
       })
     ])
-    return [...live, ...upcoming].slice(0, limit).map((row) => formatTournamentRow(row, now))
+    return [...live, ...upcoming]
+      .filter((row) => !runsTooLong(row))
+      .slice(0, limit)
+      .map((row) => formatTournamentRow(row, now))
   } catch (error) {
     logger.warn({ error }, 'Tournament DB query failed, falling back to providers + seed data')
     return loadWithoutDatabase(providerTournaments, normalizedQuery, limit)

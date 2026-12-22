@@ -242,7 +242,7 @@ export default function GamePage() {
   const localGame = getGameBySlug(slug)
   const [game, setGame] = useState<GameRecord | null>(localGame)
   const [gameLoading, setGameLoading] = useState(!localGame && Boolean(slug))
-  const relatedGames = useMemo(() => (localGame ? getRelatedGames(localGame) : []), [localGame])
+  const [relatedGames, setRelatedGames] = useState<GameRecord[]>([])
 
   /* ── state ── */
   const [comments, setComments] = useState<CommentRecord[]>([])
@@ -318,6 +318,18 @@ export default function GamePage() {
     void loadGameDetails()
     return () => { ignore = true }
   }, [localGame, slug])
+
+  const similarSlugs = game?.similarGames
+  useEffect(() => {
+    if (localGame) { setRelatedGames(getRelatedGames(localGame)); return undefined }
+    let ignore = false
+    setRelatedGames([])
+    // some slugs are not in the catalog, so ask for a few more than the four shown
+    void Promise.allSettled((similarSlugs || []).slice(0, 6).map((similar) => api.fetchGameDetails(similar))).then((results) => {
+      if (!ignore) setRelatedGames(results.flatMap((result) => (result.status === 'fulfilled' ? [result.value] : [])))
+    })
+    return () => { ignore = true }
+  }, [localGame, similarSlugs])
 
   useEffect(() => { if (game?.slug) void trackEvent({ category: 'games', action: 'game_viewed', label: game.slug }, token) }, [game?.slug, token])
 

@@ -99,3 +99,20 @@ html[data-theme="light"] .pw {
 .pw .adminrow:hover { background:var(--card2,#221c3c); }
 .pw .adminlink:hover { color:var(--cyan)!important; }
 .pw .admindanger:hover { color:var(--pink)!important; }
+
+/* small screens, !important because the layout is set inline */
+@media (max-width: 1080px) {
+  .pw .shell-header { position:relative!important; flex-wrap:wrap; gap:10px!important; padding:12px 16px 14px!important; }
+  .pw .shell-search { order:1; flex:1 1 200px; }
+  .pw .shell-theme { order:1; }
+  .pw .shell-nav { order:2; flex:1 1 100%; justify-content:space-between; margin-left:0!important; }
+  .pw .jump-bar { top:0!important; }
+  .pw .narrow-stack { grid-template-columns:minmax(0,1fr)!important; gap:2.5rem!important; }
+}
+@media (max-width: 720px) {
+  .pw .wide-only { display:none!important; }
+  .pw .tourney-workspace { flex-direction:column; align-items:stretch!important; }
+  .pw .tourney-workspace > aside { position:static!important; align-self:stretch!important; }
+  .pw .game-rail { flex-direction:row!important; align-items:center!important; width:auto!important; overflow-x:auto; }
+  .pw .game-rail > * { flex-shrink:0; }
+}

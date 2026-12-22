@@ -13,37 +13,26 @@ function formatDecisionLabel(decision) {
 async function buildRecommendation(game, { priceSnapshot = null } = {}) {
   const averageRating = computeAverageRating(game) || 0
   const valueScore = Number(game.valueRating?.score || averageRating || 0)
-  const compatibility = null
   const timing = priceSnapshot?.timing || null
 
   const reasons = []
   let confidence = 0.68
   let decision = 'WAIT_FOR_SALE'
   let summary = 'This looks promising, but there is not enough signal yet for an aggressive recommendation.'
-  let alternativeSlug = (game.similarGames || [])[0] || null
+  const alternativeSlug = (game.similarGames || [])[0] || null
 
-  if (compatibility?.canRun === 'Not supported') {
-    decision = 'SKIP'
-    confidence = 0.94
-    reasons.push('Your current platform is not supported for this game.')
-  } else if (compatibility?.recommendedPreset === 'Low' && compatibility?.canRun !== 'Yes') {
-    decision = 'TRY_ALTERNATIVE'
-    confidence = 0.84
-    reasons.push('Your hardware is below or close to the minimum target.')
-  } else if (valueScore >= 8.5 && averageRating >= 8) {
+  if (valueScore >= 8.5 && averageRating >= 8) {
     decision = 'BUY_NOW'
     confidence = 0.84
     reasons.push('The game scores well on overall quality and value.')
   }
 
   if (timing?.decision === 'BUY_NOW') {
-    decision = compatibility?.canRun === 'Not supported' ? 'SKIP' : 'BUY_NOW'
+    decision = 'BUY_NOW'
     confidence = Math.max(confidence, timing.confidence || 0.86)
     reasons.push(`Price timing model leans ${formatDecisionLabel(timing.decision)} right now.`)
   } else if (timing?.decision === 'WAIT_FOR_DROP') {
-    if (decision !== 'SKIP' && decision !== 'TRY_ALTERNATIVE') {
-      decision = 'WAIT_FOR_SALE'
-    }
+    decision = 'WAIT_FOR_SALE'
     confidence = Math.max(confidence, timing.confidence || 0.78)
     reasons.push(
       timing.forecastWindowDays
@@ -56,17 +45,11 @@ async function buildRecommendation(game, { priceSnapshot = null } = {}) {
   }
 
   if (priceSnapshot?.bestDeal?.cut && priceSnapshot.bestDeal.cut >= 35 && decision !== 'WAIT_FOR_SALE') {
-    decision = compatibility?.canRun === 'Not supported' ? 'SKIP' : 'BUY_NOW'
+    decision = 'BUY_NOW'
     confidence = Math.max(confidence, 0.88)
     reasons.push('There is a meaningful live discount right now.')
   } else if (priceSnapshot?.bestDeal && !priceSnapshot.live) {
     reasons.push('Price tracking is not fully live right now, so the value signal is softer.')
-  }
-
-  if (compatibility?.recommendedPreset === 'High') {
-    reasons.push('Your hardware should support a comfortable high preset experience.')
-  } else if (compatibility?.recommendedPreset === 'Medium') {
-    reasons.push('Your hardware should be a solid medium-preset fit.')
   }
 
   if (game.bugStatus?.label?.toLowerCase().includes('minor')) {
@@ -77,13 +60,9 @@ async function buildRecommendation(game, { priceSnapshot = null } = {}) {
 
   if (decision === 'BUY_NOW') {
     summary = timing?.summary
-      ? `${timing.summary} Your quality and hardware signals support that call.`
-      : 'PlayWise would lean toward buying or playing this now based on quality, value, and technical fit.'
-  } else if (decision === 'TRY_ALTERNATIVE') {
-    summary = 'PlayWise would lean toward a nearby alternative because the current hardware fit is weak.'
-  } else if (decision === 'SKIP') {
-    summary = 'PlayWise would currently recommend skipping this because the technical fit is not there.'
-  } else if (decision === 'WAIT_FOR_SALE' && timing?.summary) {
+      ? `${timing.summary} Its quality and value scores support that call.`
+      : 'PlayWise would lean toward buying or playing this now based on quality, value and stability.'
+  } else if (timing?.summary) {
     summary = timing.summary
   }
 

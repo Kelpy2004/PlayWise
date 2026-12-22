@@ -45,8 +45,8 @@ ASSISTANT_RATE_LIMIT_MAX=15
 ```
 
 - `CORS_ORIGINS` is a comma-separated list of extra origins allowed to call the API. `APP_ORIGIN` is always allowed.
-- `TRUST_PROXY` is the number of proxies in front of the API. It must be right for rate limits to see the real client IP. Render puts one proxy in front of the API, and requests from the Vercel site pass through Vercel's rewrite as well. Each request log line has a `clientIp` field. If it shows the same few addresses for every visitor, the value is too low.
-- `API_RATE_LIMIT_MAX` is per minute. `AUTH_RATE_LIMIT_MAX` covers login, registration and password reset per 15 minutes. `ASSISTANT_RATE_LIMIT_MAX` is per 10 minutes.
+- `TRUST_PROXY` is the number of proxies in front of the API. It must be right for rate limits to see the real client IP. The live site needs `4`, because requests pass through Vercel, Cloudflare and Render's own proxies. Each request log line has a `clientIp` field. If it shows the same few addresses for every visitor, the value is too low.
+- `API_RATE_LIMIT_MAX` is per minute. `AUTH_RATE_LIMIT_MAX` covers login, registration and password reset per 15 minutes, for one address and account. One account also can't get more than five times that from all addresses together. `ASSISTANT_RATE_LIMIT_MAX` is per 10 minutes.
 
 ## Admin access
 

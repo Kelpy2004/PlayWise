@@ -399,12 +399,12 @@ async function fetchEpicNews() {
         isFree = true
         startDate = current.startDate
         endDate = current.endDate
-        prefix = 'Free now — '
+        prefix = 'Free now: '
       } else if (upcoming) {
         isFree = true
         startDate = upcoming.startDate
         endDate = upcoming.endDate
-        prefix = 'Free soon — '
+        prefix = 'Free soon: '
       }
 
       if (!isFree) continue

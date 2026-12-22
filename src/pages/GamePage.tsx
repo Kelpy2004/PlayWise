@@ -985,7 +985,7 @@ export default function GamePage() {
 
             {/* ── COMMUNITY ── */}
             <motion.section id="community" variants={sectionV} initial="hidden" whileInView="show" viewport={{ once: true, margin: '-50px' }}>
-              <SectionHead accent="var(--magenta)" label="Community" title="Player Discussion" sub="Share your take — help others decide." />
+              <SectionHead accent="var(--magenta)" label="Community" title="Player Discussion" sub="Share your take and help others decide." />
 
               {commentStatus.message && <p style={{ fontSize: 12, padding: '8px 12px', borderRadius: 10, marginBottom: 12, background: commentStatus.tone === 'error' ? 'rgba(255,115,81,0.1)' : commentStatus.tone === 'success' ? 'rgba(0,212,255,0.1)' : 'rgba(0,212,255,0.1)', color: commentStatus.tone === 'error' ? '#ff7351' : commentStatus.tone === 'success' ? 'var(--cyan-tx)' : 'var(--cyan)' }}>{commentStatus.message}</p>}
 

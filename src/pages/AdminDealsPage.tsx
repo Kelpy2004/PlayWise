@@ -100,7 +100,7 @@ export default function AdminDealsPage() {
     setFeedback({ tone: '', message: '' })
     try {
       const result = await api.refreshDeals(token)
-      setFeedback({ tone: 'success', message: `${result.message} — ${result.count} total deals` })
+      setFeedback({ tone: 'success', message: `${result.message}. ${result.count} deals in total.` })
       void loadDeals(1)
     } catch (error) {
       setFeedback({ tone: 'danger', message: error instanceof Error ? error.message : 'Refresh failed' })
@@ -221,7 +221,7 @@ export default function AdminDealsPage() {
 
   return (
     <div style={{ maxWidth: 1320, margin: '0 auto', padding: '40px 26px 20px' }}>
-      <Seo title="Admin — Deal Management" />
+      <Seo title="Manage deals | PlayWise" />
 
       {/* Header */}
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', gap: 18, marginBottom: 22 }}>

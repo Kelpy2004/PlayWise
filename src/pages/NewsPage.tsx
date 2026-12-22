@@ -214,8 +214,8 @@ export default function NewsPage() {
   return (
     <>
       <Seo
-        title="Gaming News | Steam, Xbox, NVIDIA, Epic, Ubisoft & EA — PlayWise"
-        description="Latest gaming news, patch notes, free games, and updates from Steam, Xbox, NVIDIA, Epic Games, Ubisoft, and EA — all in one feed."
+        title="Gaming News | Steam, Xbox, NVIDIA, Epic, Ubisoft & EA | PlayWise"
+        description="Latest gaming news, patch notes, free games, and updates from Steam, Xbox, NVIDIA, Epic Games, Ubisoft, and EA, all in one feed."
       />
 
       <div style={{ maxWidth: 1320, margin: '0 auto', padding: '46px 26px 0' }}>
@@ -230,7 +230,7 @@ export default function NewsPage() {
               <span style={{ display: 'inline-block', background: 'var(--amber)', color: '#0b0a12', padding: '0 .12em', marginTop: '.08em', border: '3px solid var(--bd)', boxShadow: '6px 6px 0 var(--hard)', transform: 'rotate(-1.5deg)' }}>news.</span>
             </h1>
             <p style={{ fontSize: 'clamp(15px,1.7vw,18px)', color: 'var(--tx2,#aaa3c6)', maxWidth: '54ch', margin: '24px 0 0', lineHeight: 1.55 }}>
-              Headlines straight from the source — Steam, Xbox Wire, NVIDIA GeForce blog, Epic Games Store, Ubisoft, and EA. Updated every 30 minutes.
+              Headlines straight from the source: Steam, Xbox Wire, NVIDIA GeForce blog, Epic Games Store, Ubisoft, and EA. Updated every 30 minutes.
             </p>
           </div>
           <div style={{ fontFamily: 'var(--fm)', fontSize: 12, fontWeight: 600, color: 'var(--tx2,#aaa3c6)', textAlign: 'right' }}>

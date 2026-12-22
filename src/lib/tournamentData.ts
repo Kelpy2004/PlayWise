@@ -29,6 +29,7 @@ export const FILTER_DEFS: Array<{ id: 'date' | 'region'; label: string; options:
 export interface TItem {
   id: string
   gameSlug: string
+  gameImage: string | null
   game: string
   accent: string
   title: string
@@ -94,6 +95,7 @@ export function toItems(tournaments: TournamentRecord[], now = Date.now()): TIte
     return {
       id: t.slug,
       gameSlug,
+      gameImage: t.gameImage || null,
       game: text('videogame') || titleFromSlug(gameSlug),
       accent: accentFor(gameSlug),
       title: t.title,

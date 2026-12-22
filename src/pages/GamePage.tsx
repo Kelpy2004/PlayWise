@@ -711,14 +711,14 @@ export default function GamePage() {
               {/* Left — Game info */}
               <div>
                 {/* Eyebrow */}
-                <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05, duration: 0.5, ease }}
+                <motion.div initial={{ y: 16 }} animate={{ y: 0 }} transition={{ duration: 0.5, ease }}
                   style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 20 }}>
                   <span style={{ width: 28, height: 2, borderRadius: 1, background: 'var(--cyan)' }} />
                   <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.18em', textTransform: 'uppercase', color: 'var(--cyan-tx)' }}>PlayWise // Game Intel</span>
                 </motion.div>
 
                 {/* Chips */}
-                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1, duration: 0.5, ease }}
+                <motion.div initial={{ y: 20 }} animate={{ y: 0 }} transition={{ duration: 0.5, ease }}
                   style={{ display: 'flex', gap: 8, marginBottom: 18, flexWrap: 'wrap' }}>
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '5px 14px', borderRadius: 20, fontSize: 10, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', background: 'var(--cyan-dim)', border: '1px solid rgba(0,212,255,0.2)', color: 'var(--cyan-tx)' }}>
                     <span style={{ width: 5, height: 5, borderRadius: '50%', background: 'var(--cyan)', boxShadow: '0 0 6px var(--cyan)' }} />
@@ -731,13 +731,13 @@ export default function GamePage() {
                 </motion.div>
 
                 {/* Title */}
-                <motion.h1 initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2, duration: 0.7, ease }}
+                <motion.h1 initial={{ y: 24 }} animate={{ y: 0 }} transition={{ duration: 0.6, ease }}
                   style={{ fontSize: 'clamp(3.5rem, 7vw, 6.5rem)', fontWeight: 900, lineHeight: 0.9, letterSpacing: '-0.04em', marginBottom: 18 }}>
                   {currentGame.title}
                 </motion.h1>
 
                 {/* Genre tags */}
-                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3, duration: 0.5, ease }}
+                <motion.div initial={{ y: 20 }} animate={{ y: 0 }} transition={{ duration: 0.5, ease }}
                   style={{ display: 'flex', gap: 8, marginBottom: 24, flexWrap: 'wrap' }}>
                   {currentGame.genre.map(g => (
                     <span key={g} style={{ padding: '4px 12px', borderRadius: 8, fontSize: 10, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.1em', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.06)', color: 'var(--ds-muted)' }}>{g}</span>
@@ -745,13 +745,13 @@ export default function GamePage() {
                 </motion.div>
 
                 {/* Description */}
-                <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4, duration: 0.5, ease }}
+                <motion.p initial={{ y: 20 }} animate={{ y: 0 }} transition={{ duration: 0.5, ease }}
                   style={{ fontSize: 15, lineHeight: 1.75, color: 'var(--ds-muted)', maxWidth: 520, marginBottom: 32 }}>
                   {currentGame.description}
                 </motion.p>
 
                 {/* Action row */}
-                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5, duration: 0.5, ease }}
+                <motion.div initial={{ y: 20 }} animate={{ y: 0 }} transition={{ duration: 0.5, ease }}
                   style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
                   <motion.button whileHover={{ y: -2, boxShadow: '0 0 32px rgba(0,212,255,0.35)' }} whileTap={{ scale: 0.97 }}
                     onClick={() => void toggleWishlist(currentGame)} disabled={wishlistBusySlug === currentGame.slug}
@@ -788,8 +788,8 @@ export default function GamePage() {
               </div>
 
               {/* Right — Floating poster card */}
-              <motion.div initial={{ opacity: 0, y: 60, rotateY: -8 }} animate={{ opacity: 1, y: 0, rotateY: 0 }}
-                transition={{ delay: 0.35, duration: 0.9, ease }} style={{ perspective: 800 }}>
+              <motion.div initial={{ y: 40, rotateY: -8 }} animate={{ y: 0, rotateY: 0 }}
+                transition={{ duration: 0.8, ease }} style={{ perspective: 800 }}>
                 <motion.div animate={{ y: [0, -10, 0] }} transition={{ repeat: Infinity, duration: 5, ease: 'easeInOut' }}
                   style={{
                     borderRadius: 22, overflow: 'hidden', position: 'relative',

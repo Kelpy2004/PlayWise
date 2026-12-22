@@ -13,8 +13,8 @@ declare const jsdom: { window: Window }
 
 let root: Root
 
-function tournament(gameSlug: string) {
-  return { id: gameSlug, slug: `${gameSlug}-cup`, title: `${gameSlug} cup`, gameSlug, status: 'LIVE_NOW', startsAt: '2026-12-01T10:00:00Z', metadata: { provider: 'startgg' } }
+function tournament(gameSlug: string, gameImage: string | null) {
+  return { gameImage, id: gameSlug, slug: `${gameSlug}-cup`, title: `${gameSlug} cup`, gameSlug, status: 'LIVE_NOW', startsAt: '2026-12-01T10:00:00Z', metadata: { provider: 'startgg' } }
 }
 
 beforeEach(() => {
@@ -29,13 +29,12 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-test('a cover shows as soon as it loads, even while another game is still being looked up', async () => {
-  vi.stubGlobal('fetch', vi.fn(async (url: string) => {
-    if (String(url).includes('/games/slow-game')) return new Promise(() => {})
-    if (String(url).includes('/games/dota-2')) return Response.json({ slug: 'dota-2', title: 'Dota 2', image: 'https://example.com/dota.jpg' })
-    if (String(url).includes('/tournaments')) return Response.json([tournament('slow-game'), tournament('dota-2')])
+test('covers come with the tournaments, without looking up each game', async () => {
+  const fetchMock = vi.fn(async (url: string) => {
+    if (String(url).includes('/tournaments')) return Response.json([tournament('kog', null), tournament('dota-2', 'https://example.com/dota.jpg')])
     return Response.json({})
-  }))
+  })
+  vi.stubGlobal('fetch', fetchMock)
 
   root.render(
     <HelmetProvider>
@@ -48,4 +47,5 @@ test('a cover shows as soon as it loads, even while another game is still being 
   )
 
   await vi.waitFor(() => expect(document.querySelector('img[src="https://example.com/dota.jpg"]')).not.toBeNull())
+  expect(fetchMock.mock.calls.filter(([url]) => String(url).includes('/games/'))).toEqual([])
 })

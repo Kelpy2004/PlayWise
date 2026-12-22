@@ -7,7 +7,6 @@ import { readCache, writeCache } from '../lib/cache'
 import { useShell } from '../context/ShellContext'
 import Seo from '../components/Seo'
 import {
-  buildCoverMap,
   mapDeals,
   mapNews,
   mapTourns,
@@ -188,31 +187,26 @@ export default function HomePage() {
 
   useEffect(() => {
     let ignore = false
-    void (async () => {
-      const [d, t, n, s] = await Promise.allSettled([
-        api.fetchDeals(),
-        api.fetchTournaments({ limit: 12 }),
-        api.fetchNews({ limit: 8 }),
-        api.fetchStats(),
-      ])
-      if (ignore) return
-      const stateOf = (result: PromiseSettledResult<unknown>): LoadState => (result.status === 'fulfilled' ? 'ready' : 'failed')
-      setLoadState({ deals: stateOf(d), tourns: stateOf(t), news: stateOf(n) })
-      if (d.status === 'fulfilled') { const v = mapDeals(d.value.slice(0, 12)); setDeals(v); writeCache('home.deals', v) }
-      if (t.status === 'fulfilled') { const v = mapTourns(t.value.slice(0, 8)); setTourns(v); writeCache('home.tourns', v) }
-      if (n.status === 'fulfilled') { const v = mapNews(n.value.slice(0, 8)); setNews(v); writeCache('home.news', v) }
-      if (s.status === 'fulfilled') { const v = { games: s.value.gameCount, stores: s.value.storeCount, deals: s.value.dealCount }; setStats(v); writeCache('home.stats', v) }
-
-      // second pass: resolve real cover art for the tournaments' games
-      if (t.status === 'fulfilled' && t.value.length) {
-        const shown = t.value.slice(0, 8)
-        const slugs = [...new Set(shown.map((x) => x.gameSlug).filter((x): x is string => Boolean(x)))]
-        const details = await Promise.allSettled(slugs.map((sl) => api.fetchGameDetails(sl)))
+    // each section shows as soon as its own answer arrives
+    async function load<T>(key: 'deals' | 'tourns' | 'news', view: Promise<T>, show: (value: T) => void) {
+      try {
+        const value = await view
         if (ignore) return
-        const covers = buildCoverMap(details.flatMap((r) => (r.status === 'fulfilled' ? [r.value] : [])))
-        if (Object.keys(covers).length) { const v = mapTourns(shown, Date.now(), covers); setTourns(v); writeCache('home.tourns', v) }
+        show(value)
+        writeCache(`home.${key}`, value)
+        setLoadState((state) => ({ ...state, [key]: 'ready' }))
+      } catch {
+        if (!ignore) setLoadState((state) => ({ ...state, [key]: 'failed' }))
       }
-    })()
+    }
+    void load('deals', api.fetchDeals().then((d) => mapDeals(d.slice(0, 12))), setDeals)
+    void load('tourns', api.fetchTournaments({ limit: 12 }).then((t) => mapTourns(t.slice(0, 8))), setTourns)
+    void load('news', api.fetchNews({ limit: 8 }).then((n) => mapNews(n)), setNews)
+    void api.fetchStats().then((s) => {
+      const counts = { games: s.gameCount, stores: s.storeCount, deals: s.dealCount }
+      if (!ignore) setStats(counts)
+      writeCache('home.stats', counts)
+    }).catch(() => {}) // the counters keep their dots
     return () => { ignore = true }
   }, [])
 

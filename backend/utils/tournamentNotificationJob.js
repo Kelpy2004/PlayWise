@@ -2,7 +2,8 @@ const { logger } = require('../lib/logger')
 const { env } = require('../lib/env')
 const { getPrisma, isDatabaseReady } = require('../lib/prisma')
 const { sendTypedNotification } = require('./notificationService')
-const { inferTournamentStatus, loadTournaments } = require('./tournamentCatalog')
+const { loadTournaments } = require('./tournamentCatalog')
+const { inferTournamentStatus } = require('./tournamentStatus')
 const {
   getAllRuntimeTournamentSubscriptions,
   getRuntimeNotificationDeliveries,

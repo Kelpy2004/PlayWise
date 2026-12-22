@@ -115,15 +115,6 @@ async function fetchNvidiaGfnGames() {
   return games
 }
 
-function buildTitleIndex(games) {
-  const index = new Map()
-  for (const game of games) {
-    const key = normalizeTitle(game.title)
-    if (key) index.set(key, game)
-  }
-  return index
-}
-
 async function syncNvidiaToDatabase() {
   if (!isDatabaseReady()) return 0
 

@@ -68,7 +68,7 @@ function formatMoney(price) {
       currency: price.currency || 'USD',
       maximumFractionDigits: 2
     }).format(amount)
-  } catch (_) {
+  } catch {
     return `${price.currency || 'USD'} ${amount}`
   }
 }
@@ -424,7 +424,7 @@ async function persistPriceSignals(slug, historyPoints, timing, currency) {
         }
       })
     ])
-  } catch (_) {
+  } catch {
     // Ignore schema/cache persistence issues and keep the live response working.
   }
 }
@@ -475,7 +475,7 @@ async function readPersistedPriceSignals(slug) {
           }
         : null
     }
-  } catch (_) {
+  } catch {
     return null
   }
 }

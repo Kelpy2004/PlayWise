@@ -16,3 +16,6 @@ jobs:
       - name: API reaches its database
         if: ${{ !cancelled() }}
         run: curl --fail --silent --show-error --max-time 90 https://playwise-cda1.onrender.com/api/health/ready
+      - name: Sitemap links to the live site
+        if: ${{ !cancelled() }}
+        run: curl --fail --silent --show-error --max-time 90 https://playwise-production.vercel.app/sitemap.xml | grep --count '<loc>https://playwise-production.vercel.app/games/'

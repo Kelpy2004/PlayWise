@@ -17,19 +17,13 @@ const { ensureTournamentsSeeded } = require('./utils/tournamentCatalog')
 
 const STATS_REFRESH_INTERVAL_MS = 60_000
 const FIRST_STATS_REFRESH_DELAY_MS = 10_000
+const MAX_DATABASE_WAIT_MS = 20_000
 
 // a local copy pointed at the production database must not run catalog writes,
 // refresh loops or email jobs, or it would duplicate the deployed instance's work
 const DEV_LIGHT = process.env.DEV_LIGHT_START === 'true'
 
-async function connectDatabase() {
-  if (!process.env.DATABASE_URL) {
-    logger.info('DATABASE_URL not found, so running in demo mode.')
-    return
-  }
-
-  await connectWithRetry(connectPrisma)
-
+async function seedDatabase() {
   try {
     await ensureGamesSeeded()
     if (!DEV_LIGHT) {
@@ -56,17 +50,37 @@ function startBackgroundJobs() {
   startNewsWarmup()
 }
 
+function listen() {
+  createApp().listen(env.PORT, () => {
+    logger.info(`PlayWise server running at http://localhost:${env.PORT}`)
+  })
+
+  startBackgroundJobs()
+  setTimeout(() => void refreshSiteStats(), FIRST_STATS_REFRESH_DELAY_MS)
+  setInterval(() => void refreshSiteStats(), STATS_REFRESH_INTERVAL_MS).unref()
+}
+
+async function start() {
+  if (!process.env.DATABASE_URL) {
+    logger.info('DATABASE_URL not found, so running in demo mode.')
+    listen()
+    return
+  }
+
+  const connected = connectWithRetry(connectPrisma)
+
+  // a request that beats the database falls back to a slow IGDB download that later ones then wait on
+  await Promise.race([connected, new Promise((resolve) => setTimeout(resolve, MAX_DATABASE_WAIT_MS))])
+  listen()
+
+  await connected
+  await seedDatabase()
+}
+
 initSentry()
 
 process.on('unhandledRejection', (reason) => {
   logger.error({ error: reason instanceof Error ? reason.message : reason }, 'Unhandled promise rejection (non-fatal)')
 })
 
-createApp().listen(env.PORT, () => {
-  logger.info(`PlayWise server running at http://localhost:${env.PORT}`)
-})
-
-startBackgroundJobs()
-setTimeout(() => void refreshSiteStats(), FIRST_STATS_REFRESH_DELAY_MS)
-setInterval(() => void refreshSiteStats(), STATS_REFRESH_INTERVAL_MS).unref()
-void connectDatabase()
+void start()

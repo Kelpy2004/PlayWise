@@ -370,7 +370,7 @@ export default function DealsPage() {
       {/* Header block */}
       <section style={{ maxWidth: 1320, margin: '0 auto', padding: '46px 26px 0', display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', gap: 28 }}>
         <div style={{ minWidth: 300, flex: '1 1 480px' }}>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontFamily: 'var(--fm)', fontSize: 12, fontWeight: 700, letterSpacing: '.14em', color: 'var(--pink)' }}>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontFamily: 'var(--fm)', fontSize: 12, fontWeight: 700, letterSpacing: '.14em', color: 'var(--pink-tx)' }}>
             <span style={{ width: 18, height: 2, background: 'var(--pink)' }} />DEAL TRACKER
           </div>
           <h1 style={{ fontFamily: 'var(--fd)', fontSize: 'clamp(40px,6vw,76px)', lineHeight: 0.94, fontWeight: 800, letterSpacing: '-.04em', margin: '14px 0 0' }}>
@@ -401,14 +401,14 @@ export default function DealsPage() {
       <section style={{ maxWidth: 1320, margin: '24px auto 0', padding: '0 26px' }}>
         <div style={{ display: 'flex', gap: 12, alignItems: 'stretch', flexWrap: 'wrap' }}>
           <div style={{ flex: 1, minWidth: 240, display: 'flex', alignItems: 'center', gap: 12, ...card, borderRadius: 15, padding: '8px 16px 8px 18px', boxShadow: '6px 6px 0 var(--hard)' }}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--tx3,#736c92)" strokeWidth="2.4"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.2-3.2" /></svg>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--tx3,#918ab2)" strokeWidth="2.4"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.2-3.2" /></svg>
             <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search these deals by title…" style={{ flex: 1, background: 'none', border: 'none', outline: 'none', color: 'var(--tx,#f6f4ff)', font: 'inherit', fontSize: 16 }} />
-            <span className="wide-only" style={{ fontFamily: 'var(--fm)', fontSize: 11, color: 'var(--tx3,#736c92)', letterSpacing: '.04em', whiteSpace: 'nowrap' }}>FILTERS LIVE</span>
+            <span className="wide-only" style={{ fontFamily: 'var(--fm)', fontSize: 11, color: 'var(--tx3,#918ab2)', letterSpacing: '.04em', whiteSpace: 'nowrap' }}>FILTERS LIVE</span>
           </div>
           <button className="press" onClick={() => setShowFilters((s) => !s)} style={{ flexShrink: 0, display: 'inline-flex', alignItems: 'center', gap: 11, ...card, borderRadius: 15, padding: '8px 20px', cursor: 'pointer', boxShadow: '6px 6px 0 var(--hard)', color: 'var(--tx,#f6f4ff)', transition: 'transform .1s,box-shadow .1s' }}>
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round"><path d="M4 6h16M7 12h10M10 18h4" /></svg>
             <span style={{ fontFamily: 'var(--fd)', fontSize: 15, fontWeight: 800, letterSpacing: '-.01em' }}>Filters</span>
-            {activeCount > 0 && <span style={{ fontFamily: 'var(--fm)', fontSize: 12, fontWeight: 700, color: '#fff', background: 'var(--pink)', border: '2px solid var(--bd,#f6f4ff)', borderRadius: 7, padding: '0 7px', lineHeight: 1.6 }}>{activeCount}</span>}
+            {activeCount > 0 && <span style={{ fontFamily: 'var(--fm)', fontSize: 12, fontWeight: 700, color: '#fff', background: 'var(--pink-bg)', border: '2px solid var(--bd,#f6f4ff)', borderRadius: 7, padding: '0 7px', lineHeight: 1.6 }}>{activeCount}</span>}
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" style={{ transition: 'transform .25s', transform: showFilters ? 'rotate(180deg)' : 'none' }}><path d="m6 9 6 6 6-6" /></svg>
           </button>
         </div>
@@ -451,27 +451,27 @@ export default function DealsPage() {
             </div>
 
             <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 9, padding: '16px 0', borderTop: '2px solid var(--line)' }}>
-              <span style={{ fontFamily: 'var(--fm)', fontSize: 11, fontWeight: 700, letterSpacing: '.1em', color: 'var(--tx3,#736c92)', textTransform: 'uppercase', width: 84, flexShrink: 0 }}>Sort</span>
+              <span style={{ fontFamily: 'var(--fm)', fontSize: 11, fontWeight: 700, letterSpacing: '.1em', color: 'var(--tx3,#918ab2)', textTransform: 'uppercase', width: 84, flexShrink: 0 }}>Sort</span>
               {SORT_LABELS.map((s) => (
                 <button key={s.k} className="fbtn press" onClick={() => setSort(s.k)} style={pillBtn(sort === s.k)}>{s.label}</button>
               ))}
             </div>
 
             <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 14, padding: '16px 0', borderTop: '2px solid var(--line)' }}>
-              <span style={{ fontFamily: 'var(--fm)', fontSize: 11, fontWeight: 700, letterSpacing: '.1em', color: 'var(--tx3,#736c92)', textTransform: 'uppercase', width: 84, flexShrink: 0 }}>Price</span>
+              <span style={{ fontFamily: 'var(--fm)', fontSize: 11, fontWeight: 700, letterSpacing: '.1em', color: 'var(--tx3,#918ab2)', textTransform: 'uppercase', width: 84, flexShrink: 0 }}>Price</span>
               <div style={{ display: 'flex', alignItems: 'center', gap: 14, flex: 1, minWidth: 240 }}>
                 <span style={{ fontFamily: 'var(--fm)', fontSize: 12, fontWeight: 700, color: 'var(--tx2,#aaa3c6)' }}>$0</span>
                 <input type="range" className="pwr" min={0} max={150} step={5} value={maxPrice} onChange={(e) => setMaxPrice(parseInt(e.target.value, 10) || 0)} style={{ flex: 1 }} />
                 <span style={{ fontFamily: 'var(--fm)', fontSize: 12, fontWeight: 700, color: 'var(--tx2,#aaa3c6)' }}>$150</span>
               </div>
               <div style={{ display: 'flex', alignItems: 'baseline', gap: 7, minWidth: 118, justifyContent: 'flex-end' }}>
-                <span style={{ fontFamily: 'var(--fm)', fontSize: 11, color: 'var(--tx3,#736c92)', textTransform: 'uppercase', letterSpacing: '.05em' }}>Up to</span>
+                <span style={{ fontFamily: 'var(--fm)', fontSize: 11, color: 'var(--tx3,#918ab2)', textTransform: 'uppercase', letterSpacing: '.05em' }}>Up to</span>
                 <span style={{ fontFamily: 'var(--fm)', fontSize: 17, fontWeight: 700, color: 'var(--lime-tx)', minWidth: 50, textAlign: 'right' }}>{maxPrice >= 150 ? 'Any' : `$${maxPrice}`}</span>
               </div>
             </div>
 
             <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 9, padding: '16px 0 4px', borderTop: '2px solid var(--line)' }}>
-              <span style={{ fontFamily: 'var(--fm)', fontSize: 11, fontWeight: 700, letterSpacing: '.1em', color: 'var(--tx3,#736c92)', textTransform: 'uppercase', width: 84, flexShrink: 0 }}>Stores</span>
+              <span style={{ fontFamily: 'var(--fm)', fontSize: 11, fontWeight: 700, letterSpacing: '.1em', color: 'var(--tx3,#918ab2)', textTransform: 'uppercase', width: 84, flexShrink: 0 }}>Stores</span>
               {storeList.map((st) => {
                 const on = activeStores.includes(st.id)
                 return (
@@ -492,11 +492,11 @@ export default function DealsPage() {
       {/* Jump-to sticky bar */}
       <div className="jump-bar" style={{ position: 'sticky', top: 70, zIndex: 150, marginTop: 20, background: 'var(--bg,#0b0a12)', borderTop: '2px solid var(--line)', borderBottom: '2px solid var(--line)', boxShadow: '0 8px 20px -14px rgba(0,0,0,.6)' }}>
         <div className="rail" style={{ maxWidth: 1320, margin: '0 auto', display: 'flex', alignItems: 'center', gap: 10, padding: '12px 26px', overflowX: 'auto' }}>
-          <span style={{ fontFamily: 'var(--fm)', fontSize: 11, fontWeight: 700, letterSpacing: '.1em', color: 'var(--tx3,#736c92)', textTransform: 'uppercase', flexShrink: 0 }}>Jump to</span>
+          <span style={{ fontFamily: 'var(--fm)', fontSize: 11, fontWeight: 700, letterSpacing: '.1em', color: 'var(--tx3,#918ab2)', textTransform: 'uppercase', flexShrink: 0 }}>Jump to</span>
           {sections.map((sec) => (
             <button key={sec.id} className="jumpchip press" onClick={() => scrollToStore(sec.id)} style={{ display: 'inline-flex', alignItems: 'center', gap: 8, whiteSpace: 'nowrap', flexShrink: 0, font: 'inherit', fontSize: 13, fontWeight: 700, cursor: 'pointer', borderRadius: 100, padding: '7px 13px', border: '2px solid var(--line2,#3a3460)', background: 'var(--card,#1a1630)', color: 'var(--tx,#f6f4ff)' }}>
               <span style={{ width: 9, height: 9, borderRadius: 3, background: sec.accent, border: '1.5px solid var(--bd,#f6f4ff)' }} />{sec.name}
-              <span style={{ fontFamily: 'var(--fm)', fontSize: 11, fontWeight: 700, color: 'var(--tx3,#736c92)', background: 'var(--bg,#0b0a12)', border: '1.5px solid var(--line2,#3a3460)', borderRadius: 7, padding: '1px 6px' }}>{sec.deals.length}</span>
+              <span style={{ fontFamily: 'var(--fm)', fontSize: 11, fontWeight: 700, color: 'var(--tx3,#918ab2)', background: 'var(--bg,#0b0a12)', border: '1.5px solid var(--line2,#3a3460)', borderRadius: 7, padding: '1px 6px' }}>{sec.deals.length}</span>
             </button>
           ))}
           <div style={{ flex: 1, minWidth: 8 }} />
@@ -533,7 +533,7 @@ export default function DealsPage() {
                     )}
                     <span style={{ position: 'absolute', top: 9, right: 9, fontFamily: 'var(--fd)', fontWeight: 800, fontSize: 12.5, color: '#0b0a12', background: item.badgeColor, border: '2px solid var(--bd,#f6f4ff)', borderRadius: 8, padding: '3px 8px', boxShadow: '2px 2px 0 rgba(0,0,0,.35)', transform: 'rotate(3deg)' }}>{item.badge}</span>
                     {item.leavingSoon && (
-                      <span style={{ position: 'absolute', top: 9, left: 9, display: 'inline-flex', alignItems: 'center', gap: 5, fontFamily: 'var(--fm)', fontWeight: 700, fontSize: 9.5, letterSpacing: '.04em', color: '#fff', background: 'var(--pink)', border: '2px solid var(--bd,#f6f4ff)', borderRadius: 7, padding: '3px 7px' }}>
+                      <span style={{ position: 'absolute', top: 9, left: 9, display: 'inline-flex', alignItems: 'center', gap: 5, fontFamily: 'var(--fm)', fontWeight: 700, fontSize: 9.5, letterSpacing: '.04em', color: '#fff', background: 'var(--pink-bg)', border: '2px solid var(--bd,#f6f4ff)', borderRadius: 7, padding: '3px 7px' }}>
                         <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#fff', animation: 'pw-blink 1.1s ease-in-out infinite' }} />LEAVING SOON · {item.leftLabel}
                       </span>
                     )}
@@ -542,7 +542,7 @@ export default function DealsPage() {
                     <div style={{ fontWeight: 700, fontSize: 15, letterSpacing: '-.01em', lineHeight: 1.2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{item.title}</div>
                     <div style={{ display: 'flex', alignItems: 'baseline', gap: 9, marginTop: 12 }}>
                       <span style={{ fontFamily: 'var(--fm)', fontWeight: 700, fontSize: 20, color: item.priceColor }}>{item.priceText}</span>
-                      {item.origText && <span style={{ fontFamily: 'var(--fm)', fontSize: 12.5, color: 'var(--tx3,#736c92)', textDecoration: 'line-through' }}>{item.origText}</span>}
+                      {item.origText && <span style={{ fontFamily: 'var(--fm)', fontSize: 12.5, color: 'var(--tx3,#918ab2)', textDecoration: 'line-through' }}>{item.origText}</span>}
                     </div>
                     <div style={{ display: 'flex', gap: 8, marginTop: 14 }}>
                       <button className="getbtn press" onClick={() => { if (item.storeUrl && item.storeUrl !== '#') window.open(item.storeUrl, '_blank', 'noopener,noreferrer'); else toast(`Opening ${item.storeName} → grab your deal`) }} style={{ flex: 1, minWidth: 0, textAlign: 'center', fontFamily: 'var(--fd)', fontSize: 12, fontWeight: 700, color: '#0b0a12', background: 'var(--cyan)', border: '2px solid var(--bd,#f6f4ff)', borderRadius: 10, padding: '9px 8px', cursor: 'pointer', boxShadow: '2px 2px 0 var(--hard)', transition: 'transform .1s,box-shadow .1s' }}>Get Deal</button>
@@ -567,7 +567,7 @@ export default function DealsPage() {
 
       <section style={{ maxWidth: 1320, margin: '34px auto 0', padding: '0 26px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 11, background: 'var(--panel,#120f1f)', border: '2px solid var(--line)', borderRadius: 14, padding: '14px 18px', color: 'var(--tx2,#aaa3c6)', fontSize: 13, lineHeight: 1.5 }}>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--tx3,#736c92)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}><circle cx="12" cy="12" r="9" /><path d="M12 8h.01M11 12h1v4h1" /></svg>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--tx3,#918ab2)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}><circle cx="12" cy="12" r="9" /><path d="M12 8h.01M11 12h1v4h1" /></svg>
           Prices come from each store's US listing and may differ in your region.
         </div>
       </section>
@@ -575,13 +575,13 @@ export default function DealsPage() {
       {/* Deal alert modal, outside the page layout so the header can't cover it */}
       {alertOpen && createPortal(
         <div className="pw" onClick={() => setAlertOpen(false)} style={{ position: 'fixed', inset: 0, zIndex: 700, display: 'flex', alignItems: 'flex-start', justifyContent: 'center', padding: '38px 16px', overflowY: 'auto', background: 'rgba(6,5,12,.62)', backdropFilter: 'blur(5px)', WebkitBackdropFilter: 'blur(5px)' }}>
-          <div onClick={(e) => e.stopPropagation()} role="dialog" aria-modal style={{ width: '100%', maxWidth: 564, margin: 'auto', ...card, borderRadius: 22, boxShadow: '9px 11px 0 var(--hard)', display: 'flex', flexDirection: 'column', maxHeight: '86vh', overflow: 'hidden' }}>
+          <div onClick={(e) => e.stopPropagation()} role="dialog" aria-modal aria-label="Deal alerts" style={{ width: '100%', maxWidth: 564, margin: 'auto', ...card, borderRadius: 22, boxShadow: '9px 11px 0 var(--hard)', display: 'flex', flexDirection: 'column', maxHeight: '86vh', overflow: 'hidden' }}>
             <div style={{ display: 'flex', alignItems: 'flex-start', gap: 14, padding: '19px 21px 16px', borderBottom: '2px solid var(--line)' }}>
               <span style={{ width: 44, height: 44, flexShrink: 0, borderRadius: 12, background: 'var(--bg,#0b0a12)', border: '2.5px solid var(--bd,#f6f4ff)', boxShadow: '3px 3px 0 var(--pink)', display: 'grid', placeItems: 'center' }}>
                 <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" style={{ color: 'var(--tx,#f6f4ff)' }}><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></svg>
               </span>
               <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontFamily: 'var(--fm)', fontSize: 11, fontWeight: 700, letterSpacing: '.14em', color: 'var(--pink)' }}>DEAL ALERTS</div>
+                <div style={{ fontFamily: 'var(--fm)', fontSize: 11, fontWeight: 700, letterSpacing: '.14em', color: 'var(--pink-tx)' }}>DEAL ALERTS</div>
                 <div style={{ fontFamily: 'var(--fd)', fontSize: 20, fontWeight: 800, letterSpacing: '-.02em', marginTop: 3 }}>Track a game, grab the drop</div>
               </div>
               <button className="press" onClick={() => setAlertOpen(false)} title="Close" style={{ width: 38, height: 38, flexShrink: 0, display: 'grid', placeItems: 'center', background: 'var(--bg,#0b0a12)', border: '2px solid var(--bd,#f6f4ff)', borderRadius: 11, cursor: 'pointer', color: 'var(--tx,#f6f4ff)', boxShadow: '2px 2px 0 var(--hard)' }}>
@@ -590,9 +590,9 @@ export default function DealsPage() {
             </div>
 
             <div style={{ overflowY: 'auto', padding: '17px 21px 6px' }}>
-              <div style={{ fontFamily: 'var(--fm)', fontSize: 11, fontWeight: 700, letterSpacing: '.1em', color: 'var(--tx3,#736c92)', textTransform: 'uppercase', margin: '0 0 8px' }}>Email for alerts</div>
+              <div style={{ fontFamily: 'var(--fm)', fontSize: 11, fontWeight: 700, letterSpacing: '.1em', color: 'var(--tx3,#918ab2)', textTransform: 'uppercase', margin: '0 0 8px' }}>Email for alerts</div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, background: 'var(--bg,#0b0a12)', border: '2px solid var(--line2,#3a3460)', borderRadius: 12, padding: '10px 13px' }}>
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--tx3,#736c92)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></svg>
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--tx3,#918ab2)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></svg>
                 <input ref={alertEmailRef} type="email" placeholder="you@email.com" style={{ flex: 1, background: 'none', border: 'none', outline: 'none', color: 'var(--tx,#f6f4ff)', font: 'inherit', fontSize: 15 }} />
               </div>
               <label style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 11, fontSize: 13.5, color: 'var(--tx2,#aaa3c6)', lineHeight: 1.45, cursor: 'pointer' }}>
@@ -600,15 +600,15 @@ export default function DealsPage() {
                 Also email me about free games and big discounts
               </label>
 
-              <div style={{ fontFamily: 'var(--fm)', fontSize: 11, fontWeight: 700, letterSpacing: '.1em', color: 'var(--tx3,#736c92)', textTransform: 'uppercase', margin: '18px 0 8px' }}>Find a game</div>
+              <div style={{ fontFamily: 'var(--fm)', fontSize: 11, fontWeight: 700, letterSpacing: '.1em', color: 'var(--tx3,#918ab2)', textTransform: 'uppercase', margin: '18px 0 8px' }}>Find a game</div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, background: 'var(--bg,#0b0a12)', border: '2.5px solid var(--bd,#f6f4ff)', borderRadius: 12, padding: '10px 13px', boxShadow: '3px 3px 0 var(--hard)' }}>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--tx3,#736c92)" strokeWidth="2.4"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.2-3.2" /></svg>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--tx3,#918ab2)" strokeWidth="2.4"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.2-3.2" /></svg>
                 <input autoFocus value={alertQuery} onChange={(e) => setAlertQuery(e.target.value)} placeholder="Search all games on PlayWise…" style={{ flex: 1, background: 'none', border: 'none', outline: 'none', color: 'var(--tx,#f6f4ff)', font: 'inherit', fontSize: 15 }} />
               </div>
 
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, margin: '15px 0 9px' }}>
                 <span style={{ fontFamily: 'var(--fd)', fontSize: 13.5, fontWeight: 800, letterSpacing: '-.01em' }}>{alertQuery.trim() ? 'Search results' : 'Popular on PlayWise'}</span>
-                <span style={{ fontFamily: 'var(--fm)', fontSize: 10.5, color: 'var(--tx3,#736c92)', letterSpacing: '.04em' }}>searches the full catalog</span>
+                <span style={{ fontFamily: 'var(--fm)', fontSize: 10.5, color: 'var(--tx3,#918ab2)', letterSpacing: '.04em' }}>searches the full catalog</span>
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8, maxHeight: 234, overflowY: 'auto', paddingRight: 2 }}>
                 {alertResults.map((g) => (
@@ -638,7 +638,7 @@ export default function DealsPage() {
               {alertList.length > 0 ? (
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 11 }}>
                   {alertList.map((t) => (
-                    <button key={t} className="press" onClick={() => removeAlert(t)} title="Remove" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontFamily: 'var(--ff)', fontSize: 12.5, fontWeight: 700, color: 'var(--tx,#f6f4ff)', ...card, borderRadius: 9, padding: '7px 11px', cursor: 'pointer', boxShadow: '2px 2px 0 var(--hard)' }}>{t}<span style={{ display: 'grid', placeItems: 'center', width: 15, height: 15, borderRadius: '50%', background: 'var(--pink)', color: '#fff' }}><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg></span></button>
+                    <button key={t} className="press" onClick={() => removeAlert(t)} title="Remove" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontFamily: 'var(--ff)', fontSize: 12.5, fontWeight: 700, color: 'var(--tx,#f6f4ff)', ...card, borderRadius: 9, padding: '7px 11px', cursor: 'pointer', boxShadow: '2px 2px 0 var(--hard)' }}>{t}<span style={{ display: 'grid', placeItems: 'center', width: 15, height: 15, borderRadius: '50%', background: 'var(--pink-bg)', color: '#fff' }}><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg></span></button>
                   ))}
                 </div>
               ) : (
@@ -647,7 +647,7 @@ export default function DealsPage() {
             </div>
 
             <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'flex-end', gap: 11, padding: '14px 21px', borderTop: '2px solid var(--line)', background: 'var(--card,#1a1630)' }}>
-              <div style={{ flex: '1 1 200px', fontFamily: 'var(--fm)', fontSize: 11, color: 'var(--tx3,#736c92)', letterSpacing: '.03em' }}>Free · unsubscribe anytime</div>
+              <div style={{ flex: '1 1 200px', fontFamily: 'var(--fm)', fontSize: 11, color: 'var(--tx3,#918ab2)', letterSpacing: '.03em' }}>Free · unsubscribe anytime</div>
               <button className="press" onClick={() => setAlertOpen(false)} style={{ font: 'inherit', fontSize: 13, fontWeight: 700, color: 'var(--tx,#f6f4ff)', background: 'var(--bg,#0b0a12)', border: '2px solid var(--line2,#3a3460)', borderRadius: 11, padding: '10px 15px', cursor: 'pointer' }}>Maybe later</button>
               <button className="press" onClick={() => void saveAlerts()} disabled={alertSaving || catalogLoading} style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontFamily: 'var(--fd)', fontSize: 13, fontWeight: 700, color: '#0b0a12', background: 'var(--lime)', border: '2.5px solid var(--bd,#f6f4ff)', borderRadius: 11, padding: '10px 17px', cursor: 'pointer', boxShadow: '3px 3px 0 var(--hard)', opacity: alertSaving || catalogLoading ? 0.7 : 1 }}>{alertSaving ? 'Saving…' : 'Save alerts'}{!alertSaving && alertList.length > 0 && <span style={{ fontFamily: 'var(--fm)', fontSize: 11, fontWeight: 700, background: '#0b0a12', color: 'var(--lime-tx)', borderRadius: 6, padding: '1px 7px' }}>{alertList.length}</span>}</button>
             </div>

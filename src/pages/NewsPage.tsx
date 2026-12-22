@@ -74,7 +74,7 @@ function SourceFilters({
   return (
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 9 }}>
       <button type="button" className="press" onClick={() => onSelect('all')} style={pill(active === 'all')}>
-        All <span style={{ fontFamily: 'var(--fm)', fontSize: 11, opacity: 0.7 }}>{totalCount}</span>
+        All <span style={{ fontFamily: 'var(--fm)', fontSize: 11 }}>{totalCount}</span>
       </button>
       {SOURCE_ORDER.map((slug) => {
         const src = sources.find((s) => s.slug === slug)
@@ -84,7 +84,7 @@ function SourceFilters({
           <button key={slug} type="button" className="press" onClick={() => onSelect(slug)} style={pill(on, style.accent)}>
             <span style={{ width: 9, height: 9, borderRadius: 3, background: style.accent, border: '1.5px solid currentColor' }} />
             {style.name}
-            {src ? <span style={{ fontFamily: 'var(--fm)', fontSize: 11, opacity: 0.7 }}>{src.count}</span> : null}
+            {src ? <span style={{ fontFamily: 'var(--fm)', fontSize: 11 }}>{src.count}</span> : null}
           </button>
         )
       })}
@@ -110,7 +110,7 @@ function FeaturedNewsCard({ item }: { item: NewsItem }) {
           <p style={{ fontFamily: 'var(--fm)', fontSize: 11, fontWeight: 700, letterSpacing: '.16em', textTransform: 'uppercase', color: 'rgba(255,255,255,.72)', margin: '0 0 8px' }}>
             {formatRelativeTime(item.publishedAt)}{item.author ? ` · ${item.author}` : ''}
           </p>
-          <h3 style={{ fontFamily: 'var(--fd)', fontSize: 'clamp(20px,2.6vw,30px)', fontWeight: 800, letterSpacing: '-.02em', lineHeight: 1.12, margin: 0, color: '#fff', display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{item.title}</h3>
+          <h2 style={{ fontFamily: 'var(--fd)', fontSize: 'clamp(20px,2.6vw,30px)', fontWeight: 800, letterSpacing: '-.02em', lineHeight: 1.12, margin: 0, color: '#fff', display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{item.title}</h2>
           {item.summary ? (
             <p style={{ fontSize: 14, lineHeight: 1.5, color: 'rgba(255,255,255,.78)', margin: '10px 0 0', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{item.summary}</p>
           ) : null}
@@ -139,7 +139,7 @@ function NewsCard({ item, delay = 0 }: { item: NewsItem; delay?: number }) {
         <div style={{ position: 'absolute', left: 9, top: 9 }}><SourceBadge slug={item.sourceSlug} small /></div>
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: '11px 13px 13px' }}>
-        <p style={{ fontFamily: 'var(--fm)', fontSize: 10.5, fontWeight: 700, letterSpacing: '.12em', textTransform: 'uppercase', color: 'var(--tx3,#736c92)', margin: 0 }}>{formatRelativeTime(item.publishedAt)}</p>
+        <p style={{ fontFamily: 'var(--fm)', fontSize: 10.5, fontWeight: 700, letterSpacing: '.12em', textTransform: 'uppercase', color: 'var(--tx3,#918ab2)', margin: 0 }}>{formatRelativeTime(item.publishedAt)}</p>
         <h3 style={{ fontWeight: 700, fontSize: 14.5, letterSpacing: '-.01em', lineHeight: 1.28, margin: 0, display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{item.title}</h3>
         {item.summary ? (
           <p style={{ fontSize: 12.5, lineHeight: 1.45, color: 'var(--tx2,#aaa3c6)', margin: 0, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{item.summary}</p>
@@ -242,7 +242,7 @@ export default function NewsPage() {
         {/* Search + Filters */}
         <section style={{ marginTop: 26, display: 'flex', flexDirection: 'column', gap: 16 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12, maxWidth: 440, ...card, borderRadius: 15, padding: '9px 16px', boxShadow: '6px 6px 0 var(--hard)' }}>
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--tx3,#736c92)" strokeWidth="2.4"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.2-3.2" /></svg>
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--tx3,#918ab2)" strokeWidth="2.4"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.2-3.2" /></svg>
             <input value={search} onChange={(e) => setSearch(e.target.value)} type="search" placeholder="Search headlines…" style={{ flex: 1, minWidth: 0, background: 'none', border: 'none', outline: 'none', color: 'var(--tx,#f6f4ff)', font: 'inherit', fontSize: 15 }} />
           </div>
           <SourceFilters sources={sources} active={active} onSelect={setActive} totalCount={totalCount} />
@@ -250,7 +250,7 @@ export default function NewsPage() {
 
         {/* Error */}
         {error ? (
-          <div style={{ marginTop: 26, background: 'var(--panel,#120f1f)', border: '2px solid var(--pink)', borderRadius: 14, padding: '16px 18px', color: 'var(--pink)', fontWeight: 600, fontSize: 14 }}>{error}</div>
+          <div style={{ marginTop: 26, background: 'var(--panel,#120f1f)', border: '2px solid var(--pink)', borderRadius: 14, padding: '16px 18px', color: 'var(--pink-tx)', fontWeight: 600, fontSize: 14 }}>{error}</div>
         ) : null}
 
         {/* Loading */}
@@ -294,7 +294,7 @@ export default function NewsPage() {
                     <div style={{ display: 'flex', alignItems: 'center', gap: 13 }}>
                       <span style={{ width: 46, height: 46, flexShrink: 0, borderRadius: 13, background: style.accent, border: '2.5px solid var(--bd,#f6f4ff)', boxShadow: '3px 3px 0 var(--hard)', display: 'grid', placeItems: 'center', fontFamily: 'var(--fd)', fontWeight: 900, fontSize: 22, color: '#0b0a12' }}>{style.name.charAt(0)}</span>
                       <div>
-                        <p style={{ fontFamily: 'var(--fm)', fontSize: 10.5, fontWeight: 700, letterSpacing: '.16em', textTransform: 'uppercase', color: 'var(--tx3,#736c92)', margin: 0 }}>From {style.name}</p>
+                        <p style={{ fontFamily: 'var(--fm)', fontSize: 10.5, fontWeight: 700, letterSpacing: '.16em', textTransform: 'uppercase', color: 'var(--tx3,#918ab2)', margin: 0 }}>From {style.name}</p>
                         <h2 style={{ fontFamily: 'var(--fd)', fontSize: 'clamp(20px,2.4vw,26px)', fontWeight: 800, letterSpacing: '-.02em', margin: '2px 0 0', lineHeight: 1 }}>{style.name} News</h2>
                       </div>
                     </div>

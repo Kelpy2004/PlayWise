@@ -126,7 +126,7 @@ function DealCard({ d, onClick }: { d: DealVM; onClick: () => void }) {
           </div>
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginTop: 9 }}>
             <span style={{ fontFamily: 'var(--fm)', fontWeight: 700, fontSize: 18, color: 'var(--lime-tx)' }}>{d.priceText}</span>
-            {d.origText && <span style={{ fontFamily: 'var(--fm)', fontSize: 12, color: 'var(--tx3,#736c92)', textDecoration: 'line-through' }}>{d.origText}</span>}
+            {d.origText && <span style={{ fontFamily: 'var(--fm)', fontSize: 12, color: 'var(--tx3,#918ab2)', textDecoration: 'line-through' }}>{d.origText}</span>}
           </div>
         </div>
       </div>
@@ -160,7 +160,7 @@ function TournCard({ t, onClick }: { t: TournVM; onClick: () => void }) {
         <div style={{ padding: '12px 13px 14px' }}>
           <div style={{ fontWeight: 700, fontSize: 14, letterSpacing: '-.01em', lineHeight: 1.25, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', minHeight: 35 }}>{t.title}</div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 7, marginTop: 10, fontFamily: 'var(--fm)', fontSize: 11.5, color: 'var(--tx2,#aaa3c6)' }}>
-            <span style={{ width: 7, height: 7, borderRadius: 2, background: 'var(--amber)' }} /><span style={{ fontWeight: 700, color: 'var(--tx,#f6f4ff)' }}>{t.when}</span><span style={{ color: 'var(--tx3,#736c92)' }}>· {t.rel}</span>
+            <span style={{ width: 7, height: 7, borderRadius: 2, background: 'var(--amber)' }} /><span style={{ fontWeight: 700, color: 'var(--tx,#f6f4ff)' }}>{t.when}</span><span style={{ color: 'var(--tx3,#918ab2)' }}>· {t.rel}</span>
           </div>
         </div>
       </div>
@@ -172,7 +172,7 @@ const FEATURES = [
   { color: 'var(--lime-tx)', ink: '#0b0a12', title: '4 stores, 1 screen', body: 'Deals from Steam, Epic, Xbox and Ubisoft in one place.', icon: <><rect x="3" y="4" width="7" height="7" rx="1.5" /><rect x="14" y="4" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></> },
   { color: 'var(--cyan-tx)', ink: '#0b0a12', title: 'Price-drop radar', body: 'Track any game and get pinged the moment it hits your price.', icon: <><path d="M3 17l5-5 4 3 8-9" /><path d="M21 6v5h-5" /></> },
   { color: 'var(--amber-tx)', ink: '#0b0a12', title: 'Never miss free', body: 'Every free game across stores, surfaced the day it drops.', icon: <path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9 6.8 19.2l1-5.8L3.5 9.2l5.9-.9z" /> },
-  { color: 'var(--pink)', ink: '#fff', title: 'Live esports', body: 'Tournaments flagged LIVE the second the match goes on air.', icon: <><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" /><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" /><path d="M6 3h12v6a6 6 0 0 1-12 0z" /><path d="M9 21h6M12 15v6" /></> },
+  { color: 'var(--pink-tx)', ink: '#fff', title: 'Live esports', body: 'Tournaments flagged LIVE the second the match goes on air.', icon: <><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" /><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" /><path d="M6 3h12v6a6 6 0 0 1-12 0z" /><path d="M9 21h6M12 15v6" /></> },
 ]
 
 export default function HomePage() {
@@ -244,13 +244,13 @@ export default function HomePage() {
           </p>
           <div className="rise" style={{ marginTop: 30, maxWidth: 540, transitionDelay: '.15s' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, background: 'var(--card,#1a1630)', border: '2.5px solid var(--bd,#f6f4ff)', borderRadius: 15, padding: '7px 7px 7px 16px', boxShadow: '6px 6px 0 var(--hard)' }}>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--tx3,#736c92)" strokeWidth="2.4"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.2-3.2" /></svg>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--tx3,#918ab2)" strokeWidth="2.4"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.2-3.2" /></svg>
               <input ref={heroSearchRef} onKeyDown={(e) => { if (e.key === 'Enter') search((e.target as HTMLInputElement).value) }} placeholder={stats.games ? `Search ${stats.games.toLocaleString('en-US')} games…` : 'Search games…'} style={{ flex: 1, background: 'none', border: 'none', outline: 'none', color: 'var(--tx,#f6f4ff)', font: 'inherit', fontSize: 16 }} />
               <button className="press" onClick={() => search(heroSearchRef.current?.value || '')} style={{ fontFamily: 'var(--fd)', fontSize: 14, fontWeight: 700, color: '#0b0a12', background: 'var(--cyan)', border: '2px solid var(--bd,#f6f4ff)', borderRadius: 10, padding: '11px 20px', cursor: 'pointer', boxShadow: '3px 3px 0 var(--hard)', transition: 'transform .1s,box-shadow .1s' }}>GO</button>
             </div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 15, alignItems: 'center' }}>
-              <span style={{ fontFamily: 'var(--fm)', fontSize: 11, color: 'var(--tx3,#736c92)', letterSpacing: '.08em' }}>TRENDING</span>
-              {trending.length === 0 && <span style={{ fontSize: 12.5, color: 'var(--tx3,#736c92)' }}>loading</span>}
+              <span style={{ fontFamily: 'var(--fm)', fontSize: 11, color: 'var(--tx3,#918ab2)', letterSpacing: '.08em' }}>TRENDING</span>
+              {trending.length === 0 && <span style={{ fontSize: 12.5, color: 'var(--tx3,#918ab2)' }}>loading</span>}
               {trending.map((c) => (
                 <button key={c} className="chip" onClick={() => search(c)} style={{ font: 'inherit', fontSize: 12.5, fontWeight: 600, color: 'var(--tx2,#aaa3c6)', background: 'var(--card,#1a1630)', border: '2px solid var(--line2,#3a3460)', borderRadius: 100, padding: '6px 13px', cursor: 'pointer', transition: 'transform .15s,border-color .15s,color .15s' }}>{c}</button>
               ))}
@@ -263,7 +263,7 @@ export default function HomePage() {
           <div className="rise" style={{ flex: '0 1 340px', minWidth: 280, display: 'flex', justifyContent: 'center', transitionDelay: '.2s' }}>
             <div style={{ position: 'relative', width: 300 }}>
               <div style={{ position: 'absolute', top: -22, left: -20, zIndex: 3, fontFamily: 'var(--fd)', fontWeight: 800, fontSize: 26, color: '#0b0a12', background: 'var(--lime)', border: '3px solid var(--bd,#f6f4ff)', borderRadius: 13, padding: '8px 13px', boxShadow: '4px 4px 0 var(--hard)', transform: 'rotate(-9deg)' }}>{dod.badge}</div>
-              <div style={{ position: 'absolute', top: -16, right: -14, zIndex: 3, fontFamily: 'var(--fm)', fontWeight: 700, fontSize: 11, letterSpacing: '.08em', color: '#fff', background: 'var(--pink)', border: '2px solid var(--bd,#f6f4ff)', borderRadius: 8, padding: '6px 10px', transform: 'rotate(6deg)' }}>DEAL OF THE DAY</div>
+              <div style={{ position: 'absolute', top: -16, right: -14, zIndex: 3, fontFamily: 'var(--fm)', fontWeight: 700, fontSize: 11, letterSpacing: '.08em', color: '#fff', background: 'var(--pink-bg)', border: '2px solid var(--bd,#f6f4ff)', borderRadius: 8, padding: '6px 10px', transform: 'rotate(6deg)' }}>DEAL OF THE DAY</div>
               <div className="dealcard" {...clickable(() => openDeal(dod))} style={{ cursor: 'pointer', background: 'var(--card,#1a1630)', border: '3px solid var(--bd,#f6f4ff)', borderRadius: 20, boxShadow: '11px 11px 0 var(--vio)', overflow: 'hidden', transform: 'rotate(2.5deg)', transition: 'transform .35s cubic-bezier(.16,1,.3,1)' }}>
                 <div style={{ position: 'relative', height: 188, background: dod.cover, overflow: 'hidden', borderBottom: '3px solid var(--bd,#f6f4ff)' }}>
                   {dod.image ? (
@@ -280,13 +280,13 @@ export default function HomePage() {
                 </div>
                 <div style={{ padding: '16px 17px 18px' }}>
                   <div style={{ fontWeight: 700, fontSize: 16.5, letterSpacing: '-.01em' }}>{dod.title}</div>
-                  <div style={{ fontSize: 13, color: 'var(--tx3,#736c92)', marginTop: 3 }}>One of today's biggest savings</div>
+                  <div style={{ fontSize: 13, color: 'var(--tx3,#918ab2)', marginTop: 3 }}>One of today's biggest savings</div>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 14 }}>
                     <div style={{ display: 'flex', alignItems: 'baseline', gap: 9 }}>
                       <span style={{ fontFamily: 'var(--fm)', fontWeight: 700, fontSize: 23, color: 'var(--lime-tx)' }}>{dod.priceText}</span>
-                      {dod.origText && <span style={{ fontFamily: 'var(--fm)', fontSize: 13, color: 'var(--tx3,#736c92)', textDecoration: 'line-through' }}>{dod.origText}</span>}
+                      {dod.origText && <span style={{ fontFamily: 'var(--fm)', fontSize: 13, color: 'var(--tx3,#918ab2)', textDecoration: 'line-through' }}>{dod.origText}</span>}
                     </div>
-                    <button className="press" onClick={(e) => { e.stopPropagation(); openDeal(dod) }} style={{ fontFamily: 'var(--fd)', fontSize: 12.5, fontWeight: 700, color: '#0b0a12', background: 'var(--cyan)', border: '2px solid var(--bd,#f6f4ff)', borderRadius: 9, padding: '8px 13px', cursor: 'pointer', boxShadow: '3px 3px 0 var(--hard)', transition: 'transform .1s,box-shadow .1s' }}>GET IT</button>
+                    <span className="press" style={{ fontFamily: 'var(--fd)', fontSize: 12.5, fontWeight: 700, color: '#0b0a12', background: 'var(--cyan)', border: '2px solid var(--bd,#f6f4ff)', borderRadius: 9, padding: '8px 13px', boxShadow: '3px 3px 0 var(--hard)', transition: 'transform .1s,box-shadow .1s' }}>GET IT</span>
                   </div>
                 </div>
               </div>
@@ -318,7 +318,7 @@ export default function HomePage() {
 
       {/* DEALS RAIL */}
       <section id="deals" style={{ maxWidth: 1320, margin: '0 auto', padding: '78px 0 0' }}>
-        <SectionHead kicker="HOT DEALS" kickerColor="var(--pink)" title="Deals" action="View all deals →" onAction={() => navigate('/deals')} />
+        <SectionHead kicker="HOT DEALS" kickerColor="var(--pink-tx)" title="Deals" action="View all deals →" onAction={() => navigate('/deals')} />
         {deals.length === 0 && <div style={{ padding: '0 26px' }}><LoadNotice state={loadState.deals} what="deals" /></div>}
         <Rail vel={0.5}>
           {dealsLoop.map((d, i) => <DealCard key={`${d.title}-${i}`} d={d} onClick={() => openDeal(d)} />)}
@@ -383,15 +383,15 @@ export default function HomePage() {
           <div style={{ flex: '1 1 380px', minWidth: 300, display: 'flex', flexDirection: 'column', gap: 12 }}>
             {newsRest.map((n) => (
               <div key={n.rank} className="newsrow" {...clickable(() => openNews(n))} style={{ display: 'flex', alignItems: 'center', gap: 14, background: 'var(--card,#1a1630)', border: '2.5px solid var(--bd,#f6f4ff)', borderRadius: 15, padding: '13px 15px', boxShadow: '4px 4px 0 var(--hard)', cursor: 'pointer' }}>
-                <span className="nrank" style={{ fontFamily: 'var(--fd)', fontSize: 25, fontWeight: 800, color: 'var(--tx3,#736c92)', minWidth: 36, textAlign: 'center', flexShrink: 0 }}>{n.rank}</span>
+                <span className="nrank" style={{ fontFamily: 'var(--fd)', fontSize: 25, fontWeight: 800, color: 'var(--tx3,#918ab2)', minWidth: 36, textAlign: 'center', flexShrink: 0 }}>{n.rank}</span>
                 <div style={{ minWidth: 0, flex: 1 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 9, marginBottom: 6 }}>
                     <span style={{ fontFamily: 'var(--fm)', fontWeight: 700, fontSize: 9.5, letterSpacing: '.06em', color: '#0b0a12', background: n.srcColor, border: '1.5px solid var(--bd,#f6f4ff)', borderRadius: 6, padding: '2px 7px' }}>{n.source}</span>
-                    <span style={{ fontFamily: 'var(--fm)', fontSize: 11, color: 'var(--tx3,#736c92)' }}>{n.time}</span>
+                    <span style={{ fontFamily: 'var(--fm)', fontSize: 11, color: 'var(--tx3,#918ab2)' }}>{n.time}</span>
                   </div>
                   <div className="nrh" style={{ fontWeight: 600, fontSize: 14, letterSpacing: '-.01em', lineHeight: 1.3, color: 'var(--tx,#f6f4ff)', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', transition: 'color .2s' }}>{n.title}</div>
                 </div>
-                <svg className="nchev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--tx3,#736c92)" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0, opacity: 0.6 }}><path d="M9 6l6 6-6 6" /></svg>
+                <svg className="nchev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--tx3,#918ab2)" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0, opacity: 0.6 }}><path d="M9 6l6 6-6 6" /></svg>
               </div>
             ))}
           </div>
@@ -404,7 +404,7 @@ export default function HomePage() {
       {/* WHY PLAYWISE */}
       <section style={{ maxWidth: 1200, margin: '0 auto', padding: '104px 26px 0' }}>
         <div style={{ textAlign: 'center', marginBottom: 34 }}>
-          <div style={{ fontFamily: 'var(--fm)', fontSize: 12, fontWeight: 700, letterSpacing: '.12em', color: 'var(--pink)' }}>WHY PLAYWISE</div>
+          <div style={{ fontFamily: 'var(--fm)', fontSize: 12, fontWeight: 700, letterSpacing: '.12em', color: 'var(--pink-tx)' }}>WHY PLAYWISE</div>
           <h2 style={{ fontFamily: 'var(--fd)', fontSize: 'clamp(26px,4vw,44px)', fontWeight: 800, letterSpacing: '-.03em', margin: '9px 0 0' }}>Built to save you time.</h2>
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,220px),1fr))', gap: 16 }}>

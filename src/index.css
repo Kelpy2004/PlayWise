@@ -22,7 +22,7 @@
   --ds-text: #e8e8f0;
   --ds-muted: rgba(255,255,255,0.52);
   --muted: #9595b3;
-  --muted-solid: #6b6b8d;
+  --muted-solid: #9090b0;
 }
 
 [data-theme="light"] {
@@ -40,9 +40,9 @@
   --magenta: #b41050;
   --text: #2a2420;
   --ds-text: #1e1a16;
-  --ds-muted: rgba(30,26,22,0.55);
+  --ds-muted: rgba(30,26,22,0.7);
   --muted: #6b6052;
-  --muted-solid: #7a6e60;
+  --muted-solid: #5f564a;
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }

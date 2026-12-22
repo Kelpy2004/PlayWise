@@ -57,7 +57,7 @@ export default function UnsubscribePage() {
       <>
         <h1>Stop {alerts.name}?</h1>
         <p className="policy-intro" style={introStyle}>{alerts.scope} You can turn them on again on PlayWise.</p>
-        {error ? <p role="alert" style={{ color: 'var(--pink)' }}>{error}</p> : null}
+        {error ? <p role="alert" style={{ color: 'var(--pink-tx)' }}>{error}</p> : null}
         <button type="button" className="press" disabled={isSubmitting} onClick={() => void handleUnsubscribe(token)} style={{ ...buttonStyle, opacity: isSubmitting ? 0.7 : 1 }}>
           {isSubmitting ? 'Stopping...' : 'Unsubscribe'}
         </button>

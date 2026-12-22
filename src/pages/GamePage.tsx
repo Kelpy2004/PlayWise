@@ -62,11 +62,11 @@ type SignalDecision = PriceTimingInsight['decision'] | RecommendationPreview['de
 
 function timingBadgeAccent(decision?: SignalDecision): string {
   switch (decision) {
-    case 'BUY_NOW': return 'var(--cyan)'
+    case 'BUY_NOW': return 'var(--cyan-tx)'
     case 'WAIT_FOR_DROP':
-    case 'WAIT_FOR_SALE': return '#ffb800'
-    case 'FAIR_PRICE': return '#00d4ff'
-    default: return 'rgba(255,255,255,0.5)'
+    case 'WAIT_FOR_SALE': return 'var(--amber-tx)'
+    case 'FAIR_PRICE': return 'var(--cyan-tx)'
+    default: return 'var(--ds-muted)'
   }
 }
 
@@ -79,6 +79,10 @@ function timingDecisionLabel(decision?: SignalDecision): string {
 /* ═══════════════════════════════════════════════════════════════════════════ */
 
 const ease = [0.16, 1, 0.3, 1] as const
+
+function tint(color: string, percent: number) {
+  return `color-mix(in srgb, ${color} ${percent}%, transparent)`
+}
 
 function Stars() {
   const dots = useMemo(() => Array.from({ length: 80 }, (_, i) => ({
@@ -114,7 +118,7 @@ function SectionHead({ accent, label, title, sub }: { accent: string; label: str
 function SideCard({ icon, label, accent, borderTop, children }: { icon: IconName; label: string; accent: string; borderTop?: boolean; children: React.ReactNode }) {
   return (
     <motion.div initial={{ opacity: 0, x: 20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-      style={{ borderRadius: 'var(--radius, 16px)', background: 'var(--card-bg)', border: '1px solid var(--card-border)', padding: 16, ...(borderTop ? { borderTop: `2px solid ${accent}35` } : {}) }}>
+      style={{ borderRadius: 'var(--radius, 16px)', background: 'var(--card-bg)', border: '1px solid var(--card-border)', padding: 16, ...(borderTop ? { borderTop: `2px solid ${tint(accent, 21)}` } : {}) }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 12 }}>
         <Icon name={icon} size={13} style={{ color: accent }} />
         <span style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.15em', color: accent }}>{label}</span>
@@ -558,7 +562,7 @@ export default function GamePage() {
       <div style={{ background: 'var(--deep)', minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         <div style={{ textAlign: 'center' }}>
           <h1 style={{ fontSize: 28, fontWeight: 900, color: 'var(--ds-text)', marginBottom: 24 }}>This game was not found in the PlayWise catalog.</h1>
-          <Link to="/" style={{ display: 'inline-block', padding: '12px 32px', borderRadius: 14, background: 'var(--cyan)', color: '#fff', fontWeight: 700, textDecoration: 'none' }}>Back to home</Link>
+          <Link to="/" style={{ display: 'inline-block', padding: '12px 32px', borderRadius: 14, background: 'var(--cyan)', color: '#0b0a12', fontWeight: 700, textDecoration: 'none' }}>Back to home</Link>
         </div>
       </div>
     )
@@ -593,11 +597,11 @@ export default function GamePage() {
   const currentHeroTag = currentGame.heroTag || currentGame.description || 'Live game profile loaded into PlayWise.'
 
   const signals = [
-    { icon: 'star' as const, label: 'Value', value: currentValueScore ? `${Number(currentValueScore).toFixed(1)}/10` : 'N/A', note: currentValueAdvice, accent: 'var(--cyan)' },
-    ...(stability ? [{ icon: 'verified' as const, label: 'Stability', value: stability.label, note: stability.note, accent: '#00d4ff' }] : []),
-    ...(playerTypes?.bestFor?.length ? [{ icon: 'group' as const, label: 'Best For', value: playerTypes.bestFor.join(', '), note: playerTypes.notIdealFor?.length ? `Not ideal for ${playerTypes.notIdealFor.join(', ')}` : '', accent: '#00e676' }] : []),
-    { icon: 'category' as const, label: 'Genre', value: currentGame.genre.slice(0, 2).join(', ') || 'Game', note: currentHeroTag, accent: '#ffb800' },
-    ...(timeCommitment?.mainStory ? [{ icon: 'schedule' as const, label: 'Playtime', value: timeCommitment.mainStory, note: timeCommitment.mainPlusSide || timeCommitment.completionist || '', accent: '#ff2d78' }] : []),
+    { icon: 'star' as const, label: 'Value', value: currentValueScore ? `${Number(currentValueScore).toFixed(1)}/10` : 'N/A', note: currentValueAdvice, accent: 'var(--cyan-tx)' },
+    ...(stability ? [{ icon: 'verified' as const, label: 'Stability', value: stability.label, note: stability.note, accent: 'var(--cyan-tx)' }] : []),
+    ...(playerTypes?.bestFor?.length ? [{ icon: 'group' as const, label: 'Best For', value: playerTypes.bestFor.join(', '), note: playerTypes.notIdealFor?.length ? `Not ideal for ${playerTypes.notIdealFor.join(', ')}` : '', accent: 'var(--lime-tx)' }] : []),
+    { icon: 'category' as const, label: 'Genre', value: currentGame.genre.slice(0, 2).join(', ') || 'Game', note: currentHeroTag, accent: 'var(--amber-tx)' },
+    ...(timeCommitment?.mainStory ? [{ icon: 'schedule' as const, label: 'Playtime', value: timeCommitment.mainStory, note: timeCommitment.mainPlusSide || timeCommitment.completionist || '', accent: 'var(--pink-tx)' }] : []),
   ]
 
   const quickLinks = [
@@ -637,7 +641,7 @@ export default function GamePage() {
               <p style={{ fontSize: 14, color: 'var(--ds-muted)', marginBottom: 20 }}>Get notified when tournaments for <strong style={{ color: 'var(--ds-text)' }}>{currentGame.title}</strong> go live.</p>
               <div style={{ display: 'flex', gap: 10 }}>
                 <motion.button whileHover={{ y: -2 }} whileTap={{ scale: 0.97 }} onClick={() => void handleSubscribeTournament('GAME')}
-                  style={{ padding: '10px 20px', borderRadius: 12, border: 'none', background: 'var(--cyan)', color: '#fff', fontWeight: 700, fontSize: 13, cursor: 'pointer', fontFamily: "'Outfit', sans-serif" }}>
+                  style={{ padding: '10px 20px', borderRadius: 12, border: 'none', background: 'var(--cyan)', color: '#0b0a12', fontWeight: 700, fontSize: 13, cursor: 'pointer', fontFamily: "'Outfit', sans-serif" }}>
                   This game
                 </motion.button>
                 <motion.button whileHover={{ y: -2 }} whileTap={{ scale: 0.97 }} onClick={() => void handleSubscribeTournament('ALL')}
@@ -756,7 +760,7 @@ export default function GamePage() {
                   <motion.button whileHover={{ y: -2, boxShadow: '0 0 32px rgba(0,212,255,0.35)' }} whileTap={{ scale: 0.97 }}
                     onClick={() => void toggleWishlist(currentGame)} disabled={wishlistBusySlug === currentGame.slug}
                     style={{ display: 'flex', alignItems: 'center', gap: 7, padding: '13px 26px', borderRadius: 14, border: 'none', cursor: 'pointer', fontFamily: "'Outfit', sans-serif", fontSize: 14, fontWeight: 700,
-                      background: isWishlisted ? 'rgba(0,212,255,0.15)' : 'var(--cyan)', color: '#fff',
+                      background: isWishlisted ? 'rgba(0,212,255,0.15)' : 'var(--cyan)', color: isWishlisted ? '#fff' : '#0b0a12',
                       boxShadow: '0 0 24px rgba(0,212,255,0.2)', transition: 'background 0.3s, color 0.3s',
                       ...(isWishlisted ? { border: '1px solid rgba(0,212,255,0.3)' } : {}) }}>
                     <Icon name={isWishlisted ? 'bookmark_added' : 'bookmark_add'} size={17} fill={isWishlisted} />
@@ -829,8 +833,8 @@ export default function GamePage() {
         {/*  STICKY NAV                                                   */}
         {/* ══════════════════════════════════════════════════════════════ */}
         <div style={{ position: 'sticky', top: 0, zIndex: 100, display: 'flex', justifyContent: 'center', padding: '10px 16px' }}>
-          <motion.nav initial={{ y: -20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.8, duration: 0.5, ease }}
-            style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '5px 6px', borderRadius: 18, background: 'rgba(17,17,38,0.85)', border: '1px solid var(--border)', backdropFilter: 'blur(20px) saturate(1.6)', boxShadow: '0 8px 32px rgba(0,0,0,0.4)' }}>
+          <motion.nav aria-label="On this page" data-theme="dark" initial={{ y: -20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.8, duration: 0.5, ease }}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '5px 6px', borderRadius: 18, background: 'rgba(17,17,38,0.94)', border: '1px solid var(--border)', backdropFilter: 'blur(20px) saturate(1.6)', boxShadow: '0 8px 32px rgba(0,0,0,0.4)' }}>
             {([
               { id: 'overview', label: 'Overview', icon: 'dashboard' },
               { id: 'pricing', label: 'Pricing', icon: 'payments' },
@@ -840,7 +844,7 @@ export default function GamePage() {
                 onClick={(e) => { e.preventDefault(); const el = document.getElementById(n.id); if (el) { const y = el.getBoundingClientRect().top + window.scrollY - 70; window.scrollTo({ top: y, behavior: 'smooth' }); } setActiveNav(n.id); }}
                 style={{
                   display: 'flex', alignItems: 'center', gap: 5, padding: '8px 14px', borderRadius: 12, fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', textDecoration: 'none', transition: 'all 0.25s', cursor: 'pointer',
-                  ...(activeNav === n.id ? { background: 'var(--cyan)', color: '#fff', boxShadow: '0 0 16px rgba(0,212,255,0.3)' } : { color: 'var(--muted-solid)' }),
+                  ...(activeNav === n.id ? { background: 'var(--cyan)', color: '#0b0a12', boxShadow: '0 0 16px rgba(0,212,255,0.3)' } : { color: 'var(--muted-solid)' }),
                 }}>
                 <Icon name={n.icon} size={14} /> {n.label}
               </a>
@@ -858,14 +862,14 @@ export default function GamePage() {
 
             {/* ── SIGNALS ── */}
             <motion.section id="overview" variants={sectionV} initial="hidden" whileInView="show" viewport={{ once: true, margin: '-50px' }}>
-              <SectionHead accent="var(--cyan)" label="Game Signals" title="Decision Intelligence" sub="Key signals to check before you buy." />
+              <SectionHead accent="var(--cyan-tx)" label="Game Signals" title="Decision Intelligence" sub="Key signals to check before you buy." />
               <motion.div variants={stagger} initial="hidden" whileInView="show" viewport={{ once: true }}
                 style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: 12 }}>
                 {signals.map((s, i) => (
-                  <motion.div key={i} variants={cardV} whileHover={{ y: -4, boxShadow: `0 16px 48px rgba(0,0,0,0.25), 0 0 20px ${s.accent}18` }}
-                    style={{ padding: 20, borderRadius: 'var(--radius)', background: 'var(--card)', border: '1px solid var(--card-border)', borderTop: `2px solid ${s.accent}55`, cursor: 'default', transition: 'box-shadow 0.3s' }}>
+                  <motion.div key={i} variants={cardV} whileHover={{ y: -4, boxShadow: `0 16px 48px rgba(0,0,0,0.25), 0 0 20px ${tint(s.accent, 9)}` }}
+                    style={{ padding: 20, borderRadius: 'var(--radius)', background: 'var(--card)', border: '1px solid var(--card-border)', borderTop: `2px solid ${tint(s.accent, 33)}`, cursor: 'default', transition: 'box-shadow 0.3s' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 }}>
-                      <div style={{ width: 34, height: 34, borderRadius: 10, display: 'flex', alignItems: 'center', justifyContent: 'center', background: `${s.accent}18` }}>
+                      <div style={{ width: 34, height: 34, borderRadius: 10, display: 'flex', alignItems: 'center', justifyContent: 'center', background: tint(s.accent, 9) }}>
                         <Icon name={s.icon} size={16} style={{ color: s.accent }} />
                       </div>
                       <span style={{ fontSize: 9, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.15em', color: s.accent }}>{s.label}</span>
@@ -879,14 +883,14 @@ export default function GamePage() {
 
             {/* ── PRICING ── */}
             <motion.section id="pricing" variants={sectionV} initial="hidden" whileInView="show" viewport={{ once: true, margin: '-50px' }}>
-              <SectionHead accent="var(--cyan)" label="Price Intelligence" title={currentGame.downloadUrl ? 'Official Free Sources' : 'Price & Buying Analysis'} sub="Live store data, price history, and AI timing signals." />
+              <SectionHead accent="var(--cyan-tx)" label="Price Intelligence" title={currentGame.downloadUrl ? 'Official Free Sources' : 'Price & Buying Analysis'} sub="Live store data, price history, and AI timing signals." />
 
               {currentGame.downloadUrl ? (
                 <motion.div variants={cardV} style={{ borderRadius: 16, background: 'var(--card-bg)', border: '1px solid var(--card-border)', padding: 40, textAlign: 'center' }}>
                   <Icon name="download" size={40} style={{ color: 'var(--cyan-tx)', marginBottom: 12 }} />
                   <p style={{ color: 'var(--ds-muted)', marginBottom: 20, maxWidth: 400, marginInline: 'auto' }}>This title is free/open-source. PlayWise links directly to official downloads.</p>
                   <motion.a href={currentGame.downloadUrl} target="_blank" rel="noreferrer" whileHover={{ y: -2 }} whileTap={{ scale: 0.97 }}
-                    style={{ display: 'inline-block', padding: '12px 32px', borderRadius: 14, background: 'var(--cyan)', color: '#fff', fontWeight: 700, fontSize: 14, textDecoration: 'none' }}>
+                    style={{ display: 'inline-block', padding: '12px 32px', borderRadius: 14, background: 'var(--cyan)', color: '#0b0a12', fontWeight: 700, fontSize: 14, textDecoration: 'none' }}>
                     Download Now
                   </motion.a>
                 </motion.div>
@@ -950,9 +954,9 @@ export default function GamePage() {
                       </div>
                       <span style={{ fontSize: 9, fontWeight: 700, padding: '2px 8px', borderRadius: 6, background: 'var(--cyan-dim)', color: 'var(--cyan-tx)' }}>AI</span>
                     </div>
-                    <div style={{ padding: 14, borderRadius: 12, background: `${timingBadgeAccent(signal?.decision)}12`, border: `1px solid ${timingBadgeAccent(signal?.decision)}30`, display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
+                    <div style={{ padding: 14, borderRadius: 12, background: tint(timingBadgeAccent(signal?.decision), 7), border: `1px solid ${tint(timingBadgeAccent(signal?.decision), 19)}`, display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
                       <div>
-                        <p style={{ fontSize: 8, fontWeight: 700, textTransform: 'uppercase', opacity: 0.6, color: timingBadgeAccent(signal?.decision) }}>Signal</p>
+                        <p style={{ fontSize: 8, fontWeight: 700, textTransform: 'uppercase', color: timingBadgeAccent(signal?.decision) }}>Signal</p>
                         <p style={{ fontSize: 16, fontWeight: 900, color: timingBadgeAccent(signal?.decision) }}>{timingDecisionLabel(signal?.decision)}</p>
                       </div>
                       <Icon name="shopping_cart_checkout" size={22} fill style={{ color: timingBadgeAccent(signal?.decision) }} />
@@ -1003,7 +1007,7 @@ export default function GamePage() {
                       style={{ width: '100%', background: 'none', border: 'none', resize: 'none', fontSize: 14, color: 'var(--text)', outline: 'none', fontFamily: 'var(--font)' }} />
                     <div style={{ display: 'flex', justifyContent: 'flex-end', borderTop: '1px solid var(--border)', paddingTop: 10, marginTop: 8 }}>
                       <motion.button type="submit" disabled={commentBusy} whileHover={{ y: -1 }} whileTap={{ scale: 0.97 }}
-                        style={{ padding: '8px 22px', borderRadius: 12, border: 'none', background: 'var(--magenta)', color: '#fff', fontFamily: 'var(--font)', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>
+                        style={{ padding: '8px 22px', borderRadius: 12, border: 'none', background: 'var(--pink-bg)', color: '#fff', fontFamily: 'var(--font)', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>
                         {commentBusy ? 'Posting...' : 'Post'}
                       </motion.button>
                     </div>
@@ -1112,7 +1116,7 @@ export default function GamePage() {
                       <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
                         <span style={{
                           fontSize: 8, fontWeight: 800, padding: '2px 6px', borderRadius: 4,
-                          background: `${sourceColor}20`, color: sourceColor,
+                          background: tint(sourceColor, 13), color: 'var(--ds-text)',
                           textTransform: 'uppercase', letterSpacing: '0.12em'
                         }}>{news.source}</span>
                         <span style={{ fontSize: 9, color: 'var(--muted-solid)' }}>{ago}</span>
@@ -1145,7 +1149,7 @@ export default function GamePage() {
             </motion.div>
 
             {/* Similar Games */}
-            <SideCard icon="sports_esports" label="Similar Games" accent="var(--cyan)">
+            <SideCard icon="sports_esports" label="Similar Games" accent="var(--cyan-tx)">
               {relatedGames.slice(0, 4).map(g => (
                 <Link key={g.slug} to={`/games/${g.slug}`} style={{ textDecoration: 'none' }}>
                   <motion.div whileHover={{ x: 4 }} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: 8, borderRadius: 10, cursor: 'pointer' }}>
@@ -1163,10 +1167,10 @@ export default function GamePage() {
             </SideCard>
 
             {/* Price Alerts */}
-            <SideCard icon="notifications_active" label="Price Alerts" accent="var(--cyan)" borderTop>
+            <SideCard icon="notifications_active" label="Price Alerts" accent="var(--cyan-tx)" borderTop>
               <p style={{ fontSize: 11, color: 'var(--ds-muted)', marginBottom: 10 }}>Get emailed when the price drops.</p>
               <motion.button whileHover={{ y: -2 }} whileTap={{ scale: 0.97 }} onClick={() => void handleCreatePriceAlert()}
-                style={{ width: '100%', padding: '10px 0', borderRadius: 12, border: 'none', background: 'var(--cyan)', color: '#fff', fontFamily: "'Outfit', sans-serif", fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>
+                style={{ width: '100%', padding: '10px 0', borderRadius: 12, border: 'none', background: 'var(--cyan)', color: '#0b0a12', fontFamily: "'Outfit', sans-serif", fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>
                 Enable Alerts
               </motion.button>
               {priceAlertFeedback.message && <p style={{ fontSize: 10, marginTop: 8, color: priceAlertFeedback.tone === 'error' ? '#ff7351' : 'var(--cyan-tx)' }}>{priceAlertFeedback.message}</p>}
@@ -1179,10 +1183,10 @@ export default function GamePage() {
             </SideCard>
 
             {/* Tournaments */}
-            <SideCard icon="trophy" label="Tournaments" accent="var(--cyan)" borderTop>
+            <SideCard icon="trophy" label="Tournaments" accent="var(--cyan-tx)" borderTop>
               <div style={{ display: 'flex', gap: 6, marginBottom: 12 }}>
                 <motion.button whileHover={{ y: -1 }} whileTap={{ scale: 0.97 }} onClick={() => void handleSubscribeTournament('GAME')}
-                  style={{ flex: 1, padding: '8px 0', borderRadius: 10, border: 'none', background: 'var(--cyan)', color: '#fff', fontFamily: "'Outfit', sans-serif", fontSize: 11, fontWeight: 700, cursor: 'pointer' }}>Alert me: this game</motion.button>
+                  style={{ flex: 1, padding: '8px 0', borderRadius: 10, border: 'none', background: 'var(--cyan)', color: '#0b0a12', fontFamily: "'Outfit', sans-serif", fontSize: 11, fontWeight: 700, cursor: 'pointer' }}>Alert me: this game</motion.button>
                 <motion.button whileHover={{ y: -1 }} whileTap={{ scale: 0.97 }} onClick={() => void handleSubscribeTournament('ALL')}
                   style={{ flex: 1, padding: '8px 0', borderRadius: 10, border: '1px solid var(--card-border)', background: 'var(--metric-bg)', color: 'var(--ds-text)', fontFamily: "'Outfit', sans-serif", fontSize: 11, fontWeight: 700, cursor: 'pointer' }}>Alert me: all</motion.button>
               </div>
@@ -1206,7 +1210,7 @@ export default function GamePage() {
                   </div>
                   {typeof t.metadata?.registrationUrl === 'string' && t.metadata.registrationUrl && (
                     <a href={t.metadata.registrationUrl} target="_blank" rel="noreferrer"
-                      style={{ display: 'inline-block', marginTop: 6, padding: '4px 10px', borderRadius: 6, background: 'var(--cyan)', color: '#fff', fontSize: 9, fontWeight: 700, textDecoration: 'none' }}>Register</a>
+                      style={{ display: 'inline-block', marginTop: 6, padding: '4px 10px', borderRadius: 6, background: 'var(--cyan)', color: '#0b0a12', fontSize: 9, fontWeight: 700, textDecoration: 'none' }}>Register</a>
                   )}
                 </div>
               ))}

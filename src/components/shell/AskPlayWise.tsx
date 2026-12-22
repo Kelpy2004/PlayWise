@@ -65,7 +65,7 @@ export default function AskPlayWise() {
   }
 
   return (
-    <div style={{ position: 'fixed', right: 22, bottom: 22, zIndex: 520, display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 14 }}>
+    <aside aria-label="Ask PlayWise" style={{ position: 'fixed', right: 22, bottom: 22, zIndex: 520, display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 14 }}>
       {open && (
         <div style={{ display: 'flex', width: 'min(370px,calc(100vw - 44px))', height: 520, maxHeight: 'calc(100vh - 120px)', background: 'var(--card,#1a1630)', border: '3px solid var(--bd,#f6f4ff)', borderRadius: 22, boxShadow: '9px 9px 0 var(--hard)', overflow: 'hidden', flexDirection: 'column' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 11, padding: '15px 16px', borderBottom: '2.5px solid var(--line)', background: 'var(--card2,#221c3c)' }}>
@@ -103,9 +103,9 @@ export default function AskPlayWise() {
               if (m.role === 'typing')
                 return (
                   <div key={i} style={{ alignSelf: 'flex-start', display: 'flex', gap: 5, alignItems: 'center', background: 'var(--card2,#221c3c)', border: '2px solid var(--line2,#3a3460)', borderRadius: '14px 14px 14px 4px', padding: '12px 14px' }}>
-                    <span style={{ width: 7, height: 7, borderRadius: '50%', background: 'var(--tx3,#736c92)', animation: 'pw-blink 1s ease-in-out infinite' }} />
-                    <span style={{ width: 7, height: 7, borderRadius: '50%', background: 'var(--tx3,#736c92)', animation: 'pw-blink 1s ease-in-out .2s infinite' }} />
-                    <span style={{ width: 7, height: 7, borderRadius: '50%', background: 'var(--tx3,#736c92)', animation: 'pw-blink 1s ease-in-out .4s infinite' }} />
+                    <span style={{ width: 7, height: 7, borderRadius: '50%', background: 'var(--tx3,#918ab2)', animation: 'pw-blink 1s ease-in-out infinite' }} />
+                    <span style={{ width: 7, height: 7, borderRadius: '50%', background: 'var(--tx3,#918ab2)', animation: 'pw-blink 1s ease-in-out .2s infinite' }} />
+                    <span style={{ width: 7, height: 7, borderRadius: '50%', background: 'var(--tx3,#918ab2)', animation: 'pw-blink 1s ease-in-out .4s infinite' }} />
                   </div>
                 )
               return (
@@ -143,6 +143,6 @@ export default function AskPlayWise() {
           <span style={{ fontFamily: 'var(--fd)', fontSize: 15, fontWeight: 800, color: '#fff', letterSpacing: '-.01em' }}>Ask PlayWise</span>
         </button>
       )}
-    </div>
+    </aside>
   )
 }

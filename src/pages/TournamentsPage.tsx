@@ -237,7 +237,7 @@ export default function TournamentsPage() {
         </div>
         <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap' }}>
           <div style={{ ...card, borderRadius: 17, padding: '17px 20px', boxShadow: '5px 5px 0 var(--pink)', minWidth: 120 }}>
-            <div style={{ display: 'flex', alignItems: 'baseline', gap: 7 }}><span style={{ fontFamily: 'var(--fm)', fontSize: 'clamp(26px,4vw,38px)', fontWeight: 700, letterSpacing: '-.02em', lineHeight: 1, color: 'var(--pink)' }}>{liveCount}</span><span style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--pink)', animation: 'pw-blink 1.3s ease-in-out infinite' }} /></div>
+            <div style={{ display: 'flex', alignItems: 'baseline', gap: 7 }}><span style={{ fontFamily: 'var(--fm)', fontSize: 'clamp(26px,4vw,38px)', fontWeight: 700, letterSpacing: '-.02em', lineHeight: 1, color: 'var(--pink-tx)' }}>{liveCount}</span><span style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--pink)', animation: 'pw-blink 1.3s ease-in-out infinite' }} /></div>
             <div style={{ fontFamily: 'var(--fm)', fontSize: 11, fontWeight: 500, letterSpacing: '.05em', color: 'var(--tx2,#aaa3c6)', marginTop: 7, textTransform: 'uppercase' }}>Live now</div>
           </div>
           <div style={{ ...card, borderRadius: 17, padding: '17px 20px', boxShadow: '5px 5px 0 var(--cyan)', minWidth: 120 }}>
@@ -254,10 +254,10 @@ export default function TournamentsPage() {
           <aside style={{ position: 'sticky', top: 78, flexShrink: 0, alignSelf: 'flex-start' }}>
             <div className="game-rail" style={{ display: 'flex', flexDirection: 'column', alignItems: 'stretch', gap: 8, width: 156, ...card, borderRadius: 20, boxShadow: '5px 6px 0 var(--hard)', padding: '12px 10px', maxHeight: 'calc(100vh - 102px)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'var(--bg,#0b0a12)', border: '2px solid var(--line2,#3a3460)', borderRadius: 11, padding: '8px 10px', marginBottom: 4 }}>
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--tx3,#736c92)" strokeWidth="2.4"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.2-3.2" /></svg>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--tx3,#918ab2)" strokeWidth="2.4"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.2-3.2" /></svg>
                 <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Game" style={{ background: 'none', border: 'none', outline: 'none', color: 'var(--tx,#f6f4ff)', font: 'inherit', fontSize: 13, width: '100%', minWidth: 0 }} />
               </div>
-              <div className="wide-only" style={{ fontFamily: 'var(--fm)', fontSize: 9.5, fontWeight: 700, letterSpacing: '.12em', color: 'var(--tx3,#736c92)', textTransform: 'uppercase', padding: '4px 2px 2px' }}>Games</div>
+              <div className="wide-only" style={{ fontFamily: 'var(--fm)', fontSize: 9.5, fontWeight: 700, letterSpacing: '.12em', color: 'var(--tx3,#918ab2)', textTransform: 'uppercase', padding: '4px 2px 2px' }}>Games</div>
               <div className="rail game-rail-list" style={{ display: 'flex', flexDirection: 'column', alignItems: 'stretch', gap: 8, margin: '0 -10px', padding: '4px 10px', overflowY: 'auto' }}>
                 {railGames.map((g) => {
                   const on = g.slug === activeGame
@@ -272,15 +272,15 @@ export default function TournamentsPage() {
                         )}
                         <span style={{ position: 'absolute', top: -7, right: -7, minWidth: 20, height: 20, padding: '0 4px', borderRadius: 10, background: g.accent, border: '2px solid var(--bd,#f6f4ff)', color: '#0b0a12', fontFamily: 'var(--fm)', fontWeight: 700, fontSize: 10.5, display: 'grid', placeItems: 'center', zIndex: 1 }}>{g.count}</span>
                       </span>
-                      <span style={{ fontFamily: 'var(--fm)', fontSize: 11, fontWeight: 600, color: on ? 'var(--tx,#f6f4ff)' : 'var(--tx3,#736c92)', maxWidth: 114, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{g.name}</span>
+                      <span style={{ fontFamily: 'var(--fm)', fontSize: 11, fontWeight: 600, color: on ? 'var(--tx,#f6f4ff)' : 'var(--tx3,#918ab2)', maxWidth: 114, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{g.name}</span>
                     </button>
                   )
                 })}
-                {railGames.length === 0 && <div style={{ fontFamily: 'var(--fm)', fontSize: 10.5, color: 'var(--tx3,#736c92)', textAlign: 'center', padding: '14px 4px', lineHeight: 1.5 }}>No game matches “{query}”.</div>}
+                {railGames.length === 0 && <div style={{ fontFamily: 'var(--fm)', fontSize: 10.5, color: 'var(--tx3,#918ab2)', textAlign: 'center', padding: '14px 4px', lineHeight: 1.5 }}>No game matches “{query}”.</div>}
                 {rosterGames.length > RAIL_SIZE && (
                   <button className="press" onClick={() => setShowMore((s) => !s)} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 5, background: 'none', border: 'none', cursor: 'pointer', padding: '8px 2px 4px', marginTop: 2, borderTop: '2px dashed var(--line2,#3a3460)' }}>
                     <span style={{ width: 80, height: 60, borderRadius: 16, background: 'var(--bg,#0b0a12)', border: '2px dashed var(--line2,#3a3460)', display: 'grid', placeItems: 'center', color: 'var(--tx2,#aaa3c6)' }}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"><circle cx="5" cy="12" r="1.4" /><circle cx="12" cy="12" r="1.4" /><circle cx="19" cy="12" r="1.4" /></svg></span>
-                    <span style={{ fontFamily: 'var(--fm)', fontSize: 9.5, fontWeight: 600, color: 'var(--tx3,#736c92)' }}>{showMore ? 'Less' : 'More'}</span>
+                    <span style={{ fontFamily: 'var(--fm)', fontSize: 9.5, fontWeight: 600, color: 'var(--tx3,#918ab2)' }}>{showMore ? 'Less' : 'More'}</span>
                   </button>
                 )}
               </div>
@@ -324,18 +324,18 @@ export default function TournamentsPage() {
             {/* Urgency bar */}
             {closingSoon > 0 && (
               <div style={{ display: 'flex', alignItems: 'center', gap: 13, marginTop: 14, background: 'linear-gradient(0deg,rgba(255,46,110,.12),rgba(255,46,110,.12)),var(--card,#1a1630)', border: '2.5px solid var(--pink)', borderRadius: 14, padding: '12px 16px', animation: 'pw-urg 2.4s ease-in-out infinite' }}>
-                <span style={{ flexShrink: 0, width: 30, height: 30, borderRadius: 9, background: 'var(--pink)', display: 'grid', placeItems: 'center', color: '#fff' }}><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg></span>
+                <span style={{ flexShrink: 0, width: 30, height: 30, borderRadius: 9, background: 'var(--pink-bg)', display: 'grid', placeItems: 'center', color: '#fff' }}><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg></span>
                 <div style={{ flex: 1, minWidth: 0, lineHeight: 1.35 }}>
-                  <div style={{ fontFamily: 'var(--fd)', fontSize: 15, fontWeight: 800, letterSpacing: '-.01em', color: 'var(--tx,#f6f4ff)' }}><span style={{ color: 'var(--pink)' }}>{closingSoon}</span> closing within 48 hours</div>
+                  <div style={{ fontFamily: 'var(--fd)', fontSize: 15, fontWeight: 800, letterSpacing: '-.01em', color: 'var(--tx,#f6f4ff)' }}><span style={{ color: 'var(--pink-tx)' }}>{closingSoon}</span> closing within 48 hours</div>
                   <div style={{ fontFamily: 'var(--fm)', fontSize: 11.5, color: 'var(--tx2,#aaa3c6)', marginTop: 2 }}>Set an alert and we'll email you when an event for this game is about to start.</div>
                 </div>
-                <button className="press" onClick={() => setAlertOpen(true)} style={{ flexShrink: 0, fontFamily: 'var(--ff)', fontSize: 12.5, fontWeight: 700, color: '#fff', background: 'var(--pink)', border: '2px solid var(--bd,#f6f4ff)', borderRadius: 10, padding: '8px 13px', cursor: 'pointer', boxShadow: '2px 2px 0 var(--hard)' }}>Set alerts →</button>
+                <button className="press" onClick={() => setAlertOpen(true)} style={{ flexShrink: 0, fontFamily: 'var(--ff)', fontSize: 12.5, fontWeight: 700, color: '#fff', background: 'var(--pink-bg)', border: '2px solid var(--bd,#f6f4ff)', borderRadius: 10, padding: '8px 13px', cursor: 'pointer', boxShadow: '2px 2px 0 var(--hard)' }}>Set alerts →</button>
               </div>
             )}
 
             {/* Controls */}
             <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10, marginTop: 14, ...card, borderRadius: 16, boxShadow: '4px 5px 0 var(--hard)', padding: '12px 15px' }}>
-              <span style={{ fontFamily: 'var(--fm)', fontSize: 10, fontWeight: 700, letterSpacing: '.1em', color: 'var(--tx3,#736c92)', textTransform: 'uppercase' }}>Source</span>
+              <span style={{ fontFamily: 'var(--fm)', fontSize: 10, fontWeight: 700, letterSpacing: '.1em', color: 'var(--tx3,#918ab2)', textTransform: 'uppercase' }}>Source</span>
               {presentSources.map((id) => {
                 const on = sources.includes(id)
                 return (
@@ -351,9 +351,9 @@ export default function TournamentsPage() {
                 return (
                   <div key={fl.id} data-menuwrap style={{ position: 'relative' }}>
                     <button className="press" onClick={() => setOpenMenu((m) => m === fl.id ? null : fl.id)} style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontFamily: 'var(--ff)', fontWeight: 700, color: 'var(--tx,#f6f4ff)', background: 'var(--bg,#0b0a12)', border: '2px solid var(--line2,#3a3460)', borderRadius: 11, padding: '8px 12px', cursor: 'pointer' }}>
-                      <span style={{ fontFamily: 'var(--fm)', fontSize: 9.5, letterSpacing: '.06em', textTransform: 'uppercase', color: 'var(--tx3,#736c92)' }}>{fl.label}</span>
+                      <span style={{ fontFamily: 'var(--fm)', fontSize: 9.5, letterSpacing: '.06em', textTransform: 'uppercase', color: 'var(--tx3,#918ab2)' }}>{fl.label}</span>
                       <span style={{ fontSize: 13 }}>{co ? co[1] : 'Any'}</span>
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" style={{ color: 'var(--tx3,#736c92)' }}><path d="m6 9 6 6 6-6" /></svg>
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" style={{ color: 'var(--tx3,#918ab2)' }}><path d="m6 9 6 6 6-6" /></svg>
                     </button>
                     {openMenu === fl.id && (
                       <div style={{ position: 'absolute', top: 'calc(100% + 8px)', left: 0, zIndex: 130, minWidth: 172, ...card, borderRadius: 14, boxShadow: '5px 6px 0 var(--hard)', padding: 6 }}>
@@ -395,7 +395,7 @@ export default function TournamentsPage() {
                 <div key={c.id} className="tcardin" style={withVar({ ...card, borderRadius: 18, boxShadow: '4px 5px 0 var(--hard)', padding: 16, animationDelay: `${Math.min(i, 12) * 42}ms` }, '--sc', c.accent)}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                     <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontFamily: 'var(--fm)', fontWeight: 700, fontSize: 11, letterSpacing: '.03em', color: src.text, background: src.color, border: '2px solid var(--bd,#f6f4ff)', borderRadius: 8, padding: '4px 9px' }}>{src.name}</span>
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontFamily: 'var(--fm)', fontWeight: 700, fontSize: 9.5, letterSpacing: '.06em', color: badge.hot ? '#fff' : 'var(--tx2,#aaa3c6)', background: badge.hot ? '#ff2e6e' : 'var(--card2,#221c3c)', border: `2px solid ${badge.hot ? 'var(--bd,#f6f4ff)' : 'var(--line2,#3a3460)'}`, borderRadius: 7, padding: '3px 8px' }}>{badge.hot && <span style={{ width: 5, height: 5, borderRadius: '50%', background: 'currentColor', animation: 'pw-blink 1.1s ease-in-out infinite' }} />}{badge.label}</span>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontFamily: 'var(--fm)', fontWeight: 700, fontSize: 9.5, letterSpacing: '.06em', color: badge.hot ? '#fff' : 'var(--tx2,#aaa3c6)', background: badge.hot ? 'var(--pink-bg)' : 'var(--card2,#221c3c)', border: `2px solid ${badge.hot ? 'var(--bd,#f6f4ff)' : 'var(--line2,#3a3460)'}`, borderRadius: 7, padding: '3px 8px' }}>{badge.hot && <span style={{ width: 5, height: 5, borderRadius: '50%', background: 'currentColor', animation: 'pw-blink 1.1s ease-in-out infinite' }} />}{badge.label}</span>
                     <div style={{ flex: 1, minWidth: 4 }} />
                     <button className="press" onClick={() => addTrack(c.gameSlug)} title="Add game to Tourny Alert List" style={{ width: 34, height: 34, flexShrink: 0, display: 'grid', placeItems: 'center', background: tracked.includes(c.gameSlug) ? 'var(--lime)' : 'var(--card2,#221c3c)', border: `2px solid ${tracked.includes(c.gameSlug) ? 'var(--bd,#f6f4ff)' : 'var(--line2,#3a3460)'}`, borderRadius: 10, cursor: 'pointer', color: tracked.includes(c.gameSlug) ? '#0b0a12' : 'var(--tx2,#aaa3c6)' }}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" /><path d="M13.5 21a1.8 1.8 0 0 1-3 0" /></svg></button>
                   </div>
@@ -415,7 +415,7 @@ export default function TournamentsPage() {
                   </button>
 
                   <div style={{ marginTop: 11 }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 7, fontFamily: 'var(--fm)', fontSize: 12, color: 'var(--tx2,#aaa3c6)' }}><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" style={{ flexShrink: 0, color: 'var(--tx3,#736c92)' }}><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>{c.startLabel}</div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 7, fontFamily: 'var(--fm)', fontSize: 12, color: 'var(--tx2,#aaa3c6)' }}><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" style={{ flexShrink: 0, color: 'var(--tx3,#918ab2)' }}><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>{c.startLabel}</div>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 7, marginTop: 10 }}>
                       {c.region !== 'Other' && <span style={chipMeta}>{c.region}</span>}
                       {c.venue && <span style={chipMeta}>📍 {c.venue}</span>}
@@ -423,8 +423,8 @@ export default function TournamentsPage() {
                   </div>
 
                   <div style={{ marginTop: 14, paddingTop: 14, borderTop: '2px solid var(--line)' }}>
-                    <div style={{ fontFamily: 'var(--fm)', fontSize: 9.5, letterSpacing: '.1em', color: 'var(--tx3,#736c92)', textTransform: 'uppercase' }}>{timer.label}</div>
-                    <div style={{ fontFamily: 'var(--fm)', fontSize: 23, fontWeight: 700, lineHeight: 1.1, color: badge.hot ? 'var(--pink)' : 'var(--lime)', fontVariantNumeric: 'tabular-nums' }}>{timer.value}</div>
+                    <div style={{ fontFamily: 'var(--fm)', fontSize: 9.5, letterSpacing: '.1em', color: 'var(--tx3,#918ab2)', textTransform: 'uppercase' }}>{timer.label}</div>
+                    <div style={{ fontFamily: 'var(--fm)', fontSize: 23, fontWeight: 700, lineHeight: 1.1, color: badge.hot ? 'var(--pink-tx)' : 'var(--lime-tx)', fontVariantNumeric: 'tabular-nums' }}>{timer.value}</div>
                   </div>
 
                   {c.url && (
@@ -468,7 +468,7 @@ export default function TournamentsPage() {
                 </div>
               ) : (
                 <div style={{ marginBottom: 14, background: 'var(--bg,#0b0a12)', border: '2px solid var(--line)', borderRadius: 12, padding: '12px 13px' }}>
-                  <div style={{ fontFamily: 'var(--fm)', fontSize: 10, fontWeight: 700, letterSpacing: '.1em', color: 'var(--tx3,#736c92)', textTransform: 'uppercase', marginBottom: 8 }}>Email for alerts</div>
+                  <div style={{ fontFamily: 'var(--fm)', fontSize: 10, fontWeight: 700, letterSpacing: '.1em', color: 'var(--tx3,#918ab2)', textTransform: 'uppercase', marginBottom: 8 }}>Email for alerts</div>
                   {guestEmail && !emailDraft ? (
                     <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
                       <span style={{ flex: 1, minWidth: 0, fontFamily: 'var(--fm)', fontSize: 12.5, fontWeight: 700, color: 'var(--lime-tx)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{guestEmail}</span>
@@ -487,14 +487,14 @@ export default function TournamentsPage() {
                       <button className="press" onClick={() => { saveGuestEmail(); setEmailDraft('') }} style={{ flexShrink: 0, fontFamily: 'var(--fd)', fontSize: 12, fontWeight: 700, color: '#0b0a12', background: 'var(--lime)', border: '2px solid var(--bd,#f6f4ff)', borderRadius: 10, padding: '8px 13px', cursor: 'pointer', boxShadow: '2px 2px 0 var(--hard)' }}>Save</button>
                     </div>
                   )}
-                  {!guestEmail && <div style={{ fontFamily: 'var(--fm)', fontSize: 10.5, color: 'var(--tx3,#736c92)', marginTop: 8, lineHeight: 1.45 }}>Needed so we can email you. Log in and it's automatic.</div>}
+                  {!guestEmail && <div style={{ fontFamily: 'var(--fm)', fontSize: 10.5, color: 'var(--tx3,#918ab2)', marginTop: 8, lineHeight: 1.45 }}>Needed so we can email you. Log in and it's automatic.</div>}
                 </div>
               )}
               {tracked.length > 0 ? (
                 <>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginBottom: 12 }}>
-                    <span style={{ fontFamily: 'var(--fm)', fontSize: 10, fontWeight: 700, letterSpacing: '.1em', color: 'var(--tx3,#736c92)', textTransform: 'uppercase' }}>Tracking {tracked.length} game{tracked.length === 1 ? '' : 's'}</span>
-                    <span style={{ fontFamily: 'var(--fm)', fontSize: 10, color: 'var(--tx3,#736c92)' }}>Alerts</span>
+                    <span style={{ fontFamily: 'var(--fm)', fontSize: 10, fontWeight: 700, letterSpacing: '.1em', color: 'var(--tx3,#918ab2)', textTransform: 'uppercase' }}>Tracking {tracked.length} game{tracked.length === 1 ? '' : 's'}</span>
+                    <span style={{ fontFamily: 'var(--fm)', fontSize: 10, color: 'var(--tx3,#918ab2)' }}>Alerts</span>
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                     {tracked.map((slug) => {
@@ -511,7 +511,7 @@ export default function TournamentsPage() {
                             <div style={{ fontFamily: 'var(--fm)', fontSize: 11, color: 'var(--tx2,#aaa3c6)', marginTop: 2 }}>{its.length} event{its.length === 1 ? '' : 's'} · {its.filter((t) => isClosingSoon(t, now)).length} closing soon</div>
                           </div>
                           <button onClick={() => toggleAlertOn(slug)} title="Toggle alerts" style={{ position: 'relative', width: 46, height: 26, flexShrink: 0, border: '2px solid var(--bd,#f6f4ff)', borderRadius: 100, cursor: 'pointer', padding: 0, background: on ? 'var(--lime)' : 'var(--line2,#3a3460)' }}><span style={{ position: 'absolute', top: 1.5, left: 1.5, width: 19, height: 19, borderRadius: '50%', background: 'var(--bd,#f6f4ff)', transform: `translateX(${on ? '20px' : '0px'})`, transition: 'transform .25s var(--ease)' }} /></button>
-                          <button className="press" onClick={() => removeTracked(slug)} title="Remove" style={{ width: 30, height: 30, flexShrink: 0, display: 'grid', placeItems: 'center', background: 'var(--bg,#0b0a12)', border: '2px solid var(--line2,#3a3460)', borderRadius: 9, cursor: 'pointer', color: 'var(--tx3,#736c92)' }}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg></button>
+                          <button className="press" onClick={() => removeTracked(slug)} title="Remove" style={{ width: 30, height: 30, flexShrink: 0, display: 'grid', placeItems: 'center', background: 'var(--bg,#0b0a12)', border: '2px solid var(--line2,#3a3460)', borderRadius: 9, cursor: 'pointer', color: 'var(--tx3,#918ab2)' }}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg></button>
                         </div>
                       )
                     })}
@@ -520,7 +520,7 @@ export default function TournamentsPage() {
                 </>
               ) : (
                 <div style={{ textAlign: 'center', padding: '50px 18px' }}>
-                  <span style={{ display: 'inline-grid', placeItems: 'center', width: 64, height: 64, borderRadius: 18, background: 'var(--card2,#221c3c)', border: '2.5px solid var(--line2,#3a3460)', color: 'var(--tx3,#736c92)', marginBottom: 16 }}><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" /><path d="M13.5 21a1.8 1.8 0 0 1-3 0" /></svg></span>
+                  <span style={{ display: 'inline-grid', placeItems: 'center', width: 64, height: 64, borderRadius: 18, background: 'var(--card2,#221c3c)', border: '2.5px solid var(--line2,#3a3460)', color: 'var(--tx3,#918ab2)', marginBottom: 16 }}><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" /><path d="M13.5 21a1.8 1.8 0 0 1-3 0" /></svg></span>
                   <div style={{ fontFamily: 'var(--fd)', fontSize: 17, fontWeight: 800, letterSpacing: '-.01em' }}>No games tracked yet</div>
                   <div style={{ fontSize: 13, color: 'var(--tx2,#aaa3c6)', marginTop: 8, lineHeight: 1.5, maxWidth: '30ch', marginLeft: 'auto', marginRight: 'auto' }}>Tap the <b style={{ color: 'var(--tx)' }}>bell</b> on any game or tournament card to add it here and get an email when its events start.</div>
                 </div>

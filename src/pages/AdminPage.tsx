@@ -43,7 +43,7 @@ function Row({ primary, secondary }: { primary: string; secondary: string }) {
 }
 
 function EmptyRow({ text }: { text: string }) {
-  return <div style={{ padding: '16px 18px', borderTop: '2px solid var(--line)', fontFamily: 'var(--fm)', fontSize: 12.5, color: 'var(--tx3,#736c92)' }}>{text}</div>
+  return <div style={{ padding: '16px 18px', borderTop: '2px solid var(--line)', fontFamily: 'var(--fm)', fontSize: 12.5, color: 'var(--tx3,#918ab2)' }}>{text}</div>
 }
 
 export default function AdminPage() {
@@ -87,14 +87,14 @@ export default function AdminPage() {
       {/* Header */}
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', gap: 18, marginBottom: 24 }}>
         <div>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontFamily: 'var(--fm)', fontSize: 12, fontWeight: 700, letterSpacing: '.14em', color: 'var(--vio)' }}>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontFamily: 'var(--fm)', fontSize: 12, fontWeight: 700, letterSpacing: '.14em', color: 'var(--vio-tx)' }}>
             <span style={{ width: 18, height: 2, background: 'var(--vio)' }} />NOTIFICATION ADMIN
           </div>
           <h1 style={{ fontFamily: 'var(--fd)', fontSize: 'clamp(28px,4vw,44px)', fontWeight: 800, letterSpacing: '-.03em', margin: '12px 0 0', lineHeight: 1 }}>Subscriptions &amp; deliveries</h1>
           <p style={{ fontSize: 14.5, color: 'var(--tx2,#aaa3c6)', marginTop: 10, maxWidth: '58ch', lineHeight: 1.5 }}>Visibility into alerts, subscribers, and recent notification sends.</p>
         </div>
         {feedback.message ? (
-          <div style={{ background: 'var(--bg,#0b0a12)', border: `2px solid ${feedback.tone === 'danger' ? 'var(--pink)' : 'var(--line2,#3a3460)'}`, borderRadius: 12, padding: '11px 15px', fontSize: 13.5, fontWeight: 600, color: feedback.tone === 'danger' ? 'var(--pink)' : 'var(--tx2,#aaa3c6)' }}>{feedback.message}</div>
+          <div style={{ background: 'var(--bg,#0b0a12)', border: `2px solid ${feedback.tone === 'danger' ? 'var(--pink)' : 'var(--line2,#3a3460)'}`, borderRadius: 12, padding: '11px 15px', fontSize: 13.5, fontWeight: 600, color: feedback.tone === 'danger' ? 'var(--pink-tx)' : 'var(--tx2,#aaa3c6)' }}>{feedback.message}</div>
         ) : null}
       </div>
 

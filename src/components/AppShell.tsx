@@ -88,7 +88,7 @@ function Header() {
         </span>
       </button>
 
-      <nav className="shell-nav" style={{ display: 'flex', alignItems: 'center', gap: 2, marginLeft: 10 }}>
+      <nav aria-label="Main" className="shell-nav" style={{ display: 'flex', alignItems: 'center', gap: 2, marginLeft: 10 }}>
         <NavBtn label="All Games" onClick={() => navigate('/games')} />
         <NavBtn label="Tournaments" onClick={() => navigate('/tournaments')} />
         <NavBtn label="Deals" onClick={() => navigate('/deals')} />
@@ -98,7 +98,7 @@ function Header() {
       <div style={{ flex: 1 }} />
 
       <div className="shell-search" style={{ display: 'flex', alignItems: 'center', gap: 9, background: 'var(--card,#1a1630)', border: '2px solid var(--line2,#3a3460)', borderRadius: 11, padding: '8px 13px', width: 212 }}>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--tx3,#736c92)" strokeWidth="2.4"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.2-3.2" /></svg>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--tx3,#918ab2)" strokeWidth="2.4"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.2-3.2" /></svg>
         <input
           ref={searchRef}
           onKeyDown={(e) => { if (e.key === 'Enter') goSearch((e.target as HTMLInputElement).value) }}
@@ -155,8 +155,8 @@ function LiveTicker() {
   if (!items.length) return null
   const row = [...items, ...items]
   return (
-    <div style={{ position: 'relative', zIndex: 5, display: 'flex', alignItems: 'stretch', borderTop: '2px solid var(--line)', borderBottom: '2px solid var(--line)', background: 'var(--panel,#120f1f)', overflow: 'hidden' }}>
-      <div style={{ flexShrink: 0, display: 'flex', alignItems: 'center', gap: 8, background: 'var(--pink)', color: '#fff', fontFamily: 'var(--fm)', fontWeight: 700, fontSize: 12, letterSpacing: '.1em', padding: '11px 16px', borderRight: '2px solid var(--line)' }}>
+    <section aria-label="Happening now" style={{ position: 'relative', zIndex: 5, display: 'flex', alignItems: 'stretch', borderTop: '2px solid var(--line)', borderBottom: '2px solid var(--line)', background: 'var(--panel,#120f1f)', overflow: 'hidden' }}>
+      <div style={{ flexShrink: 0, display: 'flex', alignItems: 'center', gap: 8, background: 'var(--pink-bg)', color: '#fff', fontFamily: 'var(--fm)', fontWeight: 700, fontSize: 12, letterSpacing: '.1em', padding: '11px 16px', borderRight: '2px solid var(--line)' }}>
         <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#fff', animation: 'pw-blink 1.2s ease-in-out infinite' }} />LIVE
       </div>
       <div style={{ overflow: 'hidden', flex: 1, display: 'flex', alignItems: 'center' }}>
@@ -166,7 +166,7 @@ function LiveTicker() {
           ))}
         </div>
       </div>
-    </div>
+    </section>
   )
 }
 
@@ -188,7 +188,7 @@ function Footer() {
           ))}
         </div>
       </div>
-      <div style={{ borderTop: '2px solid var(--line)', textAlign: 'center', padding: '18px 26px', fontFamily: 'var(--fm)', fontSize: 11.5, color: 'var(--tx3,#736c92)', letterSpacing: '.04em' }}>© 2026 PLAYWISE · ALL DEALS REFRESHED LIVE</div>
+      <div style={{ borderTop: '2px solid var(--line)', textAlign: 'center', padding: '18px 26px', fontFamily: 'var(--fm)', fontSize: 11.5, color: 'var(--tx3,#918ab2)', letterSpacing: '.04em' }}>© 2026 PLAYWISE · ALL DEALS REFRESHED LIVE</div>
     </footer>
   )
 }
@@ -197,17 +197,17 @@ function MotionSwitcher() {
   const { direction, setDirection, toast } = useShell()
   const dirs: Direction[] = ['cinematic', 'arcade', 'liquid']
   return (
-    <div className="wide-only" style={{ position: 'fixed', left: 22, bottom: 22, zIndex: 500 }}>
+    <aside aria-label="Motion style" className="wide-only" style={{ position: 'fixed', left: 22, bottom: 22, zIndex: 500 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 7, background: 'var(--card,#1a1630)', border: '2.5px solid var(--bd,#f6f4ff)', borderRadius: 14, padding: 7, boxShadow: '4px 4px 0 var(--hard)' }}>
-        <span style={{ fontFamily: 'var(--fm)', fontSize: 10, fontWeight: 700, letterSpacing: '.1em', color: 'var(--tx3,#736c92)', padding: '0 4px 0 6px' }}>MOTION</span>
+        <span style={{ fontFamily: 'var(--fm)', fontSize: 10, fontWeight: 700, letterSpacing: '.1em', color: 'var(--tx3,#918ab2)', padding: '0 4px 0 6px' }}>MOTION</span>
         {dirs.map((d) => {
           const on = d === direction
           return (
-            <button key={d} onClick={() => { setDirection(d); toast(`Motion: ${DIR_LABELS[d]}`) }} style={{ fontFamily: 'var(--fd)', fontSize: 12, fontWeight: 700, border: 'none', cursor: 'pointer', borderRadius: 9, padding: '7px 11px', background: on ? 'var(--vio)' : 'transparent', color: on ? '#fff' : 'var(--tx2,#aaa3c6)' }}>{DIR_LABELS[d]}</button>
+            <button key={d} onClick={() => { setDirection(d); toast(`Motion: ${DIR_LABELS[d]}`) }} style={{ fontFamily: 'var(--fd)', fontSize: 12, fontWeight: 700, border: 'none', cursor: 'pointer', borderRadius: 9, padding: '7px 11px', background: on ? 'var(--vio-bg)' : 'transparent', color: on ? '#fff' : 'var(--tx2,#aaa3c6)' }}>{DIR_LABELS[d]}</button>
           )
         })}
       </div>
-    </div>
+    </aside>
   )
 }
 

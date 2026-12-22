@@ -26,7 +26,7 @@ export default function NotFoundPage() {
           padding: 'clamp(34px,6vw,56px) clamp(22px,5vw,48px)',
         }}
       >
-        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontFamily: 'var(--fm)', fontSize: 12, fontWeight: 700, letterSpacing: '.14em', color: 'var(--pink)' }}>
+        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontFamily: 'var(--fm)', fontSize: 12, fontWeight: 700, letterSpacing: '.14em', color: 'var(--pink-tx)' }}>
           <span style={{ width: 18, height: 2, background: 'var(--pink)' }} />ERROR 404
         </div>
 

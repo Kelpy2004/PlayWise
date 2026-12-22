@@ -240,7 +240,7 @@ export default function TimeMachine() {
       let labels = ''
       for (let i = 0; i <= ticks; i++) {
         const tt = t0 + (i / ticks) * (t1 - t0)
-        labels += `<text x="${xOf(tt)}" y="220" fill="var(--tx3,#736c92)" font-size="11" font-family="JetBrains Mono,monospace" text-anchor="middle">${new Date(tt).toLocaleDateString('en-US', { month: 'short' })}</text>`
+        labels += `<text x="${xOf(tt)}" y="220" fill="var(--tx3,#918ab2)" font-size="11" font-family="JetBrains Mono,monospace" text-anchor="middle">${new Date(tt).toLocaleDateString('en-US', { month: 'short' })}</text>`
       }
       const svg = q('[data-tm="svg"]'); if (!svg) return
       svg.innerHTML = `<defs><linearGradient id="tmArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a24dff" stop-opacity="0.45"/><stop offset="1" stop-color="#a24dff" stop-opacity="0"/></linearGradient><linearGradient id="tmLine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff2e6e"/><stop offset="0.5" stop-color="#a24dff"/><stop offset="1" stop-color="#1fd7ff"/></linearGradient></defs>${grid}<path d="${area}" fill="url(#tmArea)"/><polyline data-tm="line" points="${linePts}" fill="none" stroke="url(#tmLine)" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>${dots}${labels}`
@@ -377,7 +377,7 @@ export default function TimeMachine() {
 
   const emptyTab = (label: string, cta: string, to: string) => (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14, padding: '42px 22px', textAlign: 'center' }}>
-      <span style={{ display: 'grid', placeItems: 'center', width: 54, height: 54, borderRadius: 16, background: 'var(--card2,#221c3c)', border: '2.5px solid var(--line2,#3a3460)', color: 'var(--tx3,#736c92)' }}>
+      <span style={{ display: 'grid', placeItems: 'center', width: 54, height: 54, borderRadius: 16, background: 'var(--card2,#221c3c)', border: '2.5px solid var(--line2,#3a3460)', color: 'var(--tx3,#918ab2)' }}>
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9" /><path d="M12 8v4M12 16h.01" /></svg>
       </span>
       <div style={{ fontSize: 14.5, color: 'var(--tx2,#aaa3c6)', lineHeight: 1.5, maxWidth: '38ch' }}>{label}</div>
@@ -386,7 +386,7 @@ export default function TimeMachine() {
   )
 
   const loadingTab = (
-    <div style={{ display: 'grid', placeItems: 'center', padding: '52px 22px', fontFamily: 'var(--fm)', fontSize: 12.5, color: 'var(--tx3,#736c92)' }}>
+    <div style={{ display: 'grid', placeItems: 'center', padding: '52px 22px', fontFamily: 'var(--fm)', fontSize: 12.5, color: 'var(--tx3,#918ab2)' }}>
       <span style={{ display: 'inline-flex', alignItems: 'center', gap: 9 }}>
         <span style={{ width: 9, height: 9, borderRadius: '50%', background: 'var(--vio)', animation: 'pw-blink 1s ease-in-out infinite' }} />Loading {game?.title}…
       </span>
@@ -411,13 +411,13 @@ export default function TimeMachine() {
         <div style={{ background: 'var(--card,#1a1630)', border: '3px solid var(--bd,#f6f4ff)', borderRadius: 24, boxShadow: '9px 9px 0 var(--hard)', overflow: 'hidden' }}>
           {/* rotating game picker (shared by all tabs) */}
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, padding: '18px 24px 0' }}>
-            <span style={{ fontFamily: 'var(--fm)', fontSize: 11, color: 'var(--tx3,#736c92)', letterSpacing: '.08em', alignSelf: 'center', marginRight: 2 }}>GAME</span>
+            <span style={{ fontFamily: 'var(--fm)', fontSize: 11, color: 'var(--tx3,#918ab2)', letterSpacing: '.08em', alignSelf: 'center', marginRight: 2 }}>GAME</span>
             {probing && !games.length ? (
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontFamily: 'var(--fm)', fontSize: 12, color: 'var(--tx3,#736c92)', padding: '7px 4px' }}>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontFamily: 'var(--fm)', fontSize: 12, color: 'var(--tx3,#918ab2)', padding: '7px 4px' }}>
                 <span style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--vio)', animation: 'pw-blink 1s ease-in-out infinite' }} />finding games with price history…
               </span>
             ) : (
-              games.length ? games.map(gameChip) : <span style={{ fontFamily: 'var(--fm)', fontSize: 12, color: 'var(--tx3,#736c92)', padding: '7px 4px 22px' }}>Price history isn't available right now. Try again in a few minutes.</span>
+              games.length ? games.map(gameChip) : <span style={{ fontFamily: 'var(--fm)', fontSize: 12, color: 'var(--tx3,#918ab2)', padding: '7px 4px 22px' }}>Price history isn't available right now. Try again in a few minutes.</span>
             )}
           </div>
 
@@ -425,7 +425,7 @@ export default function TimeMachine() {
             <div style={{ padding: '18px 24px 24px' }}>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 26 }}>
                 <div style={{ flex: '0 0 200px', minWidth: 180 }}>
-                  <div style={{ fontFamily: 'var(--fm)', fontSize: 11, color: 'var(--tx3,#736c92)', letterSpacing: '.08em', textTransform: 'uppercase' }}>Price on <span data-tm="date" style={{ color: 'var(--tx,#f6f4ff)', fontWeight: 700 }}>—</span></div>
+                  <div style={{ fontFamily: 'var(--fm)', fontSize: 11, color: 'var(--tx3,#918ab2)', letterSpacing: '.08em', textTransform: 'uppercase' }}>Price on <span data-tm="date" style={{ color: 'var(--tx,#f6f4ff)', fontWeight: 700 }}>—</span></div>
                   <div data-tm="price" style={{ fontFamily: 'var(--fd)', fontSize: 44, fontWeight: 800, letterSpacing: '-.03em', lineHeight: 1, marginTop: 8, color: 'var(--lime-tx)' }}>—</div>
                   <div data-tm="delta" style={{ display: 'inline-block', fontFamily: 'var(--fm)', fontSize: 13, fontWeight: 700, marginTop: 12, color: '#0b0a12', background: 'var(--lime)', border: '2px solid var(--bd,#f6f4ff)', borderRadius: 8, padding: '4px 10px' }}>—</div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 16, fontFamily: 'var(--fm)', fontSize: 12.5, color: 'var(--tx2,#aaa3c6)' }}>
@@ -469,9 +469,9 @@ export default function TimeMachine() {
                     </div>
                   </div>
                   <div style={{ flex: '1 1 300px', minWidth: 260 }}>
-                    <div style={{ fontFamily: 'var(--fm)', fontSize: 11, color: 'var(--tx3,#736c92)', letterSpacing: '.08em', textTransform: 'uppercase', marginBottom: 14 }}>Scrub {game.title}'s upcoming brackets →</div>
+                    <div style={{ fontFamily: 'var(--fm)', fontSize: 11, color: 'var(--tx3,#918ab2)', letterSpacing: '.08em', textTransform: 'uppercase', marginBottom: 14 }}>Scrub {game.title}'s upcoming brackets →</div>
                     <div data-tm="ttrack" style={{ position: 'relative', height: 64, cursor: 'ew-resize', touchAction: 'none' }} />
-                    <div style={{ display: 'flex', justifyContent: 'space-between', fontFamily: 'var(--fm)', fontSize: 11, color: 'var(--tx3,#736c92)', marginTop: 6 }}><span>Now</span><span data-tm="twlabel">+10 days</span></div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontFamily: 'var(--fm)', fontSize: 11, color: 'var(--tx3,#918ab2)', marginTop: 6 }}><span>Now</span><span data-tm="twlabel">+10 days</span></div>
                   </div>
                 </div>
               )}
@@ -487,17 +487,17 @@ export default function TimeMachine() {
                   <div style={{ flex: '1 1 320px', minWidth: 280, background: 'var(--card2,#221c3c)', border: '2.5px solid var(--bd,#f6f4ff)', borderRadius: 18, padding: 20, boxShadow: '5px 5px 0 var(--hard)' }}>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginBottom: 14 }}>
                       <span data-tm="nsource" style={{ fontFamily: 'var(--fm)', fontWeight: 700, fontSize: 11, letterSpacing: '.08em', color: '#0b0a12', background: 'var(--cyan)', border: '2px solid var(--bd,#f6f4ff)', borderRadius: 7, padding: '4px 10px' }}>—</span>
-                      <span data-tm="ntime" style={{ fontFamily: 'var(--fm)', fontSize: 12, color: 'var(--tx3,#736c92)' }}>—</span>
+                      <span data-tm="ntime" style={{ fontFamily: 'var(--fm)', fontSize: 12, color: 'var(--tx3,#918ab2)' }}>—</span>
                     </div>
                     <div data-tm="nheadline" style={{ fontFamily: 'var(--fd)', fontSize: 20, fontWeight: 700, letterSpacing: '-.01em', lineHeight: 1.18 }}>—</div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 7, marginTop: 16, fontFamily: 'var(--fm)', fontSize: 11.5, color: 'var(--tx3,#736c92)', borderTop: '2px solid var(--line)', paddingTop: 13 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 7, marginTop: 16, fontFamily: 'var(--fm)', fontSize: 11.5, color: 'var(--tx3,#918ab2)', borderTop: '2px solid var(--line)', paddingTop: 13 }}>
                       <span style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--pink)', animation: 'pw-blink 1.3s ease-in-out infinite' }} /><span data-tm="nidx">—</span>
                     </div>
                   </div>
                   <div style={{ flex: '1 1 300px', minWidth: 260 }}>
-                    <div style={{ fontFamily: 'var(--fm)', fontSize: 11, color: 'var(--tx3,#736c92)', letterSpacing: '.08em', textTransform: 'uppercase', marginBottom: 14 }}>⟲ Rewind {game.title}'s feed →</div>
+                    <div style={{ fontFamily: 'var(--fm)', fontSize: 11, color: 'var(--tx3,#918ab2)', letterSpacing: '.08em', textTransform: 'uppercase', marginBottom: 14 }}>⟲ Rewind {game.title}'s feed →</div>
                     <div data-tm="ntrack" style={{ position: 'relative', height: 64, cursor: 'ew-resize', touchAction: 'none' }} />
-                    <div style={{ display: 'flex', justifyContent: 'space-between', fontFamily: 'var(--fm)', fontSize: 11, color: 'var(--tx3,#736c92)', marginTop: 6 }}><span data-tm="nwlabel">5 days ago</span><span>Now</span></div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontFamily: 'var(--fm)', fontSize: 11, color: 'var(--tx3,#918ab2)', marginTop: 6 }}><span data-tm="nwlabel">5 days ago</span><span>Now</span></div>
                   </div>
                 </div>
               )}

@@ -38,11 +38,11 @@ function passwordStrength(password: string): { score: number; label: string; col
 }
 
 // ---- shared styles (neo-brutalist .pw system) ------------------------------
-const label: CSSProperties = { fontFamily: 'var(--fm)', fontSize: 11, fontWeight: 700, letterSpacing: '.1em', color: 'var(--tx3,#736c92)', textTransform: 'uppercase', margin: '0 0 7px', display: 'block' }
+const label: CSSProperties = { fontFamily: 'var(--fm)', fontSize: 11, fontWeight: 700, letterSpacing: '.1em', color: 'var(--tx3,#918ab2)', textTransform: 'uppercase', margin: '0 0 7px', display: 'block' }
 const fieldWrap = (invalid?: boolean): CSSProperties => ({ display: 'flex', alignItems: 'center', gap: 10, background: 'var(--bg,#0b0a12)', border: `2px solid ${invalid ? 'var(--pink)' : 'var(--line2,#3a3460)'}`, borderRadius: 12, padding: '11px 13px' })
 const inputStyle: CSSProperties = { flex: 1, minWidth: 0, background: 'none', border: 'none', outline: 'none', color: 'var(--tx,#f6f4ff)', font: 'inherit', fontSize: 15 }
 const primaryBtn: CSSProperties = { width: '100%', fontFamily: 'var(--fd)', fontSize: 14.5, fontWeight: 800, letterSpacing: '-.01em', color: '#0b0a12', background: 'var(--lime)', border: '2.5px solid var(--bd,#f6f4ff)', borderRadius: 12, padding: '13px 16px', cursor: 'pointer', boxShadow: '3px 3px 0 var(--hard)', transition: 'transform .1s,box-shadow .1s' }
-const noteDanger: CSSProperties = { fontFamily: 'var(--fm)', fontSize: 11.5, color: 'var(--pink)', marginTop: 6 }
+const noteDanger: CSSProperties = { fontFamily: 'var(--fm)', fontSize: 11.5, color: 'var(--pink-tx)', marginTop: 6 }
 const noteOk: CSSProperties = { fontFamily: 'var(--fm)', fontSize: 11.5, color: 'var(--lime-tx)', marginTop: 6 }
 
 function GoogleMark() {
@@ -79,10 +79,10 @@ function StrengthBar({ password }: { password: string }) {
           <div key={seg} style={{ flex: 1, height: 6, borderRadius: 4, border: '1.5px solid var(--bd,#f6f4ff)', background: seg <= strength.score ? strength.color : 'var(--line2,#3a3460)' }} />
         ))}
       </div>
-      <div style={{ fontFamily: 'var(--fm)', fontSize: 11, fontWeight: 700, color: strength.color, marginTop: 6 }}>{strength.label}</div>
+      <div style={{ fontFamily: 'var(--fm)', fontSize: 11, fontWeight: 700, color: 'var(--tx2)', marginTop: 6 }}>{strength.label}</div>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 12px', marginTop: 6 }}>
         {rules.map((r) => (
-          <span key={r.key} style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontFamily: 'var(--fm)', fontSize: 10.5, color: r.met ? 'var(--lime-tx)' : 'var(--tx3,#736c92)' }}>
+          <span key={r.key} style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontFamily: 'var(--fm)', fontSize: 10.5, color: r.met ? 'var(--lime-tx)' : 'var(--tx3,#918ab2)' }}>
             <span style={{ width: 6, height: 6, borderRadius: '50%', background: r.met ? 'var(--lime)' : 'var(--line2,#3a3460)' }} />{r.label}
           </span>
         ))}
@@ -292,7 +292,7 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
   return createPortal(
     <div className="pw" style={{ position: 'fixed', inset: 0, zIndex: 800, display: 'flex', alignItems: 'flex-start', justifyContent: 'center', padding: '40px 16px', overflowY: 'auto', background: 'rgba(6,5,12,.66)', backdropFilter: 'blur(6px)', WebkitBackdropFilter: 'blur(6px)' }} onClick={close}>
       <Seo title={`${tabTitle} | PlayWise`} />
-      <div onClick={(e) => e.stopPropagation()} role="dialog" aria-modal style={{ width: '100%', maxWidth: 452, margin: 'auto', background: 'var(--card,#1a1630)', border: '3px solid var(--bd,#f6f4ff)', borderRadius: 22, boxShadow: '10px 12px 0 var(--hard)', overflow: 'hidden', animation: 'pw-modalin .32s cubic-bezier(.16,1,.3,1)' }}>
+      <div onClick={(e) => e.stopPropagation()} role="dialog" aria-modal aria-label="Your PlayWise account" style={{ width: '100%', maxWidth: 452, margin: 'auto', background: 'var(--card,#1a1630)', border: '3px solid var(--bd,#f6f4ff)', borderRadius: 22, boxShadow: '10px 12px 0 var(--hard)', overflow: 'hidden', animation: 'pw-modalin .32s cubic-bezier(.16,1,.3,1)' }}>
         {/* Header */}
         <div style={{ display: 'flex', alignItems: 'flex-start', gap: 13, padding: '20px 21px 16px', borderBottom: '2px solid var(--line)' }}>
           <span style={{ width: 44, height: 44, flexShrink: 0, borderRadius: 12, background: 'var(--bg,#0b0a12)', border: '2.5px solid var(--bd,#f6f4ff)', boxShadow: '3px 3px 0 var(--vio)', display: 'grid', placeItems: 'center' }}>
@@ -319,7 +319,7 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
           {showForgotPassword ? (
             <>
               <p style={{ fontSize: 13.5, color: 'var(--tx2,#aaa3c6)', lineHeight: 1.5, margin: '0 0 14px' }}>Enter the email linked to your account and we'll send a link to reset your password.</p>
-              {forgotFeedback.message && <div style={{ fontSize: 13, fontWeight: 600, color: forgotFeedback.tone === 'success' ? 'var(--lime-tx)' : 'var(--pink)', background: 'var(--bg,#0b0a12)', border: `2px solid ${forgotFeedback.tone === 'success' ? 'var(--lime-tx)' : 'var(--pink)'}`, borderRadius: 11, padding: '10px 13px', marginBottom: 14 }}>{forgotFeedback.message}</div>}
+              {forgotFeedback.message && <div style={{ fontSize: 13, fontWeight: 600, color: forgotFeedback.tone === 'success' ? 'var(--lime-tx)' : 'var(--pink-tx)', background: 'var(--bg,#0b0a12)', border: `2px solid ${forgotFeedback.tone === 'success' ? 'var(--lime-tx)' : 'var(--pink)'}`, borderRadius: 11, padding: '10px 13px', marginBottom: 14 }}>{forgotFeedback.message}</div>}
               <form onSubmit={handleForgotPassword}>
                 <label style={label}>Email address</label>
                 <div className="pwfield" style={fieldWrap()}>
@@ -391,7 +391,7 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
 
                 {isRegister && (
                   <details>
-                    <summary style={{ fontFamily: 'var(--fm)', fontSize: 12, fontWeight: 700, color: 'var(--tx3,#736c92)', cursor: 'pointer', letterSpacing: '.04em' }}>I have an admin setup code</summary>
+                    <summary style={{ fontFamily: 'var(--fm)', fontSize: 12, fontWeight: 700, color: 'var(--tx3,#918ab2)', cursor: 'pointer', letterSpacing: '.04em' }}>I have an admin setup code</summary>
                     <div style={{ marginTop: 10 }}>
                       <div className="pwfield" style={fieldWrap()}>
                         <input name="adminSetupCode" autoComplete="off" placeholder="Only if someone shared one with you" value={form.adminSetupCode} onChange={(e) => setForm((c) => ({ ...c, adminSetupCode: e.target.value }))} style={inputStyle} />
@@ -405,7 +405,7 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
 
               <div style={{ display: 'flex', alignItems: 'center', gap: 12, margin: '18px 0' }}>
                 <span style={{ flex: 1, height: 2, background: 'var(--line)' }} />
-                <span style={{ fontFamily: 'var(--fm)', fontSize: 11, fontWeight: 700, color: 'var(--tx3,#736c92)' }}>or</span>
+                <span style={{ fontFamily: 'var(--fm)', fontSize: 11, fontWeight: 700, color: 'var(--tx3,#918ab2)' }}>or</span>
                 <span style={{ flex: 1, height: 2, background: 'var(--line)' }} />
               </div>
 

@@ -11,7 +11,7 @@ export interface SourceDef {
 }
 
 export const SRC = {
-  startgg: { name: 'start.gg', color: '#a24dff', text: '#fff' },
+  startgg: { name: 'start.gg', color: 'var(--vio-bg)', text: '#fff' },
   faceit: { name: 'FACEIT', color: '#ff9410', text: '#0b0a12' },
   pandascore: { name: 'PandaScore', color: '#1fd7ff', text: '#0b0a12' },
   // events added by an admin have no provider

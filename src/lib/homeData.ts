@@ -165,7 +165,7 @@ export function mapTourns(tourns: TournamentRecord[], now = Date.now()): TournVM
       live,
       when: live ? 'LIVE NOW' : fmtDM(t.startsAt),
       rel: live ? 'On air now' : relFuture(t.startsAt, now),
-      statusColor: live ? '#ff2e6e' : 'rgba(0,0,0,.55)',
+      statusColor: live ? 'var(--pink-bg)' : 'rgba(0,0,0,.55)',
       statusLabel: live ? 'LIVE' : 'UPCOMING',
       startsAt: t.startsAt,
       url: (typeof meta.url === 'string' && meta.url) || (typeof meta.registrationUrl === 'string' && meta.registrationUrl) || null,
@@ -195,7 +195,7 @@ export function buildTicker(deals: DealRecord[], tourns: TournamentRecord[], new
       const vg = typeof t.metadata?.videogame === 'string' ? t.metadata.videogame : ''
       // start.gg buckets misc games under "Other" — skip those and use the event title.
       const name = [vg, humanize(t.gameSlug)].find((x) => x && x.toLowerCase() !== 'other') || t.title
-      return { label: 'LIVE', color: 'var(--pink)', text: name }
+      return { label: 'LIVE', color: 'var(--pink-tx)', text: name }
     })
 
   const free: TickerItem[] = deals

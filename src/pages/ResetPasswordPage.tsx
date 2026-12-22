@@ -6,11 +6,11 @@ import Seo from '../components/Seo'
 import Logo from '../components/Logo'
 
 // ---- shared styles (neo-brutalist .pw system, mirrors AuthPage) ------------
-const label: CSSProperties = { fontFamily: 'var(--fm)', fontSize: 11, fontWeight: 700, letterSpacing: '.1em', color: 'var(--tx3,#736c92)', textTransform: 'uppercase', margin: '0 0 7px', display: 'block' }
+const label: CSSProperties = { fontFamily: 'var(--fm)', fontSize: 11, fontWeight: 700, letterSpacing: '.1em', color: 'var(--tx3,#918ab2)', textTransform: 'uppercase', margin: '0 0 7px', display: 'block' }
 const fieldWrap: CSSProperties = { display: 'flex', alignItems: 'center', gap: 10, background: 'var(--bg,#0b0a12)', border: '2px solid var(--line2,#3a3460)', borderRadius: 12, padding: '11px 13px' }
 const inputStyle: CSSProperties = { flex: 1, minWidth: 0, background: 'none', border: 'none', outline: 'none', color: 'var(--tx,#f6f4ff)', font: 'inherit', fontSize: 15 }
 const primaryBtn: CSSProperties = { width: '100%', fontFamily: 'var(--fd)', fontSize: 14.5, fontWeight: 800, letterSpacing: '-.01em', color: '#0b0a12', background: 'var(--lime)', border: '2.5px solid var(--bd,#f6f4ff)', borderRadius: 12, padding: '13px 16px', cursor: 'pointer', boxShadow: '3px 3px 0 var(--hard)', transition: 'transform .1s,box-shadow .1s' }
-const noteDanger: CSSProperties = { fontFamily: 'var(--fm)', fontSize: 11.5, color: 'var(--pink)', marginTop: 6 }
+const noteDanger: CSSProperties = { fontFamily: 'var(--fm)', fontSize: 11.5, color: 'var(--pink-tx)', marginTop: 6 }
 const noteOk: CSSProperties = { fontFamily: 'var(--fm)', fontSize: 11.5, color: 'var(--lime-tx)', marginTop: 6 }
 const showToggle: CSSProperties = { fontFamily: 'var(--fm)', fontSize: 11, fontWeight: 700, color: 'var(--tx2,#aaa3c6)', background: 'none', border: 'none', cursor: 'pointer', flexShrink: 0 }
 
@@ -124,7 +124,7 @@ export default function ResetPasswordPage() {
       <>
         <Seo title="Reset password | PlayWise" noIndex />
         <Shell title="Invalid reset link">
-          <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--pink)', background: 'var(--bg,#0b0a12)', border: '2px solid var(--pink)', borderRadius: 11, padding: '10px 13px' }}>
+          <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--pink-tx)', background: 'var(--bg,#0b0a12)', border: '2px solid var(--pink)', borderRadius: 11, padding: '10px 13px' }}>
             This password reset link is invalid or has expired. Please request a new one.
           </div>
           <BackToLogin />
@@ -158,10 +158,10 @@ export default function ResetPasswordPage() {
                         <div key={seg} style={{ flex: 1, height: 6, borderRadius: 4, border: '1.5px solid var(--bd,#f6f4ff)', background: seg <= strength.score ? strength.color : 'var(--line2,#3a3460)' }} />
                       ))}
                     </div>
-                    <div style={{ fontFamily: 'var(--fm)', fontSize: 11, fontWeight: 700, color: strength.color, marginTop: 6 }}>{strength.label}</div>
+                    <div style={{ fontFamily: 'var(--fm)', fontSize: 11, fontWeight: 700, color: 'var(--tx2)', marginTop: 6 }}>{strength.label}</div>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 12px', marginTop: 6 }}>
                       {rules.map((r) => (
-                        <span key={r.key} style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontFamily: 'var(--fm)', fontSize: 10.5, color: r.met ? 'var(--lime-tx)' : 'var(--tx3,#736c92)' }}>
+                        <span key={r.key} style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontFamily: 'var(--fm)', fontSize: 10.5, color: r.met ? 'var(--lime-tx)' : 'var(--tx3,#918ab2)' }}>
                           <span style={{ width: 6, height: 6, borderRadius: '50%', background: r.met ? 'var(--lime)' : 'var(--line2,#3a3460)' }} />{r.label}
                         </span>
                       ))}

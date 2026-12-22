@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 
 import { api } from '../lib/api'
 import { useAuth } from '../context/AuthContext'
 import { useShell } from '../context/ShellContext'
 import PageSeo from '../components/PageSeo'
+import CardLink from '../components/CardLink'
 import LoadNotice, { type LoadState } from '../components/LoadNotice'
 import {
   FILTER_DEFS,
@@ -32,10 +33,10 @@ function withVar(style: CSSProperties, name: string, val: string): CSSProperties
 }
 
 const card = { background: 'var(--card,#1a1630)', border: '2.5px solid var(--bd,#f6f4ff)' } as const
+const gamePill: CSSProperties = { display: 'inline-flex', alignItems: 'center', gap: 8, marginTop: 10, background: 'var(--bg,#0b0a12)', border: '2px solid var(--line2,#3a3460)', borderRadius: 100, padding: '4px 11px 4px 5px', color: 'var(--tx,#f6f4ff)' }
 
 export default function TournamentsPage() {
   const { toast } = useShell()
-  const navigate = useNavigate()
   const { token, user } = useAuth()
   const [loadState, setLoadState] = useState<LoadState>('loading')
   const [dataset, setDataset] = useState<TItem[]>([])
@@ -297,7 +298,7 @@ export default function TournamentsPage() {
                     {knownGames.has(ag.slug) && (
                       <>
                         {' · '}
-                        <button onClick={() => navigate(`/games/${ag.slug}`)} style={{ font: 'inherit', fontWeight: 700, color: 'var(--cyan-tx)', background: 'none', border: 'none', cursor: 'pointer', padding: 0, textDecoration: 'underline', textUnderlineOffset: 3 }}>View game →</button>
+                        <Link to={`/games/${ag.slug}`} style={{ fontWeight: 700, color: 'var(--cyan-tx)', textDecoration: 'underline', textUnderlineOffset: 3 }}>View game →</Link>
                       </>
                     )}
                   </div>
@@ -386,6 +387,14 @@ export default function TournamentsPage() {
                 const src = SRC[c.src]
                 const badge = statusBadge(c, now)
                 const timer = countdown(c, now)
+                const gameName = (
+                  <>
+                    <span style={{ position: 'relative', width: 24, height: 24, flexShrink: 0, borderRadius: '50%', overflow: 'hidden', background: c.accent, border: '1.5px solid var(--bd,#f6f4ff)', display: 'grid', placeItems: 'center', fontFamily: 'var(--fd)', fontWeight: 800, fontSize: 10, color: '#0b0a12' }}>
+                      {covers[c.gameSlug] ? <img src={covers[c.gameSlug]} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} /> : c.game[0]}
+                    </span>
+                    <span style={{ fontFamily: 'var(--fm)', fontSize: 11.5, fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: 180 }}>{c.game}</span>
+                  </>
+                )
                 return (
                 <div key={c.id} className="tcardin" style={withVar({ ...card, borderRadius: 18, boxShadow: '4px 5px 0 var(--hard)', padding: 16, animationDelay: `${Math.min(i, 12) * 42}ms` }, '--sc', c.accent)}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
@@ -397,17 +406,9 @@ export default function TournamentsPage() {
 
                   <div style={{ fontFamily: 'var(--fd)', fontSize: 17, fontWeight: 800, letterSpacing: '-.01em', lineHeight: 1.16, marginTop: 13 }}>{c.title}</div>
 
-                  <button
-                    onClick={() => { if (knownGames.has(c.gameSlug)) navigate(`/games/${c.gameSlug}`) }}
-                    title={knownGames.has(c.gameSlug) ? `Open ${c.game} on PlayWise` : undefined}
-                    style={{ display: 'inline-flex', alignItems: 'center', gap: 8, marginTop: 10, background: 'var(--bg,#0b0a12)', border: '2px solid var(--line2,#3a3460)', borderRadius: 100, padding: '4px 11px 4px 5px', cursor: knownGames.has(c.gameSlug) ? 'pointer' : 'default', color: 'var(--tx,#f6f4ff)' }}
-                  >
-                    <span style={{ position: 'relative', width: 24, height: 24, flexShrink: 0, borderRadius: '50%', overflow: 'hidden', background: c.accent, border: '1.5px solid var(--bd,#f6f4ff)', display: 'grid', placeItems: 'center', fontFamily: 'var(--fd)', fontWeight: 800, fontSize: 10, color: '#0b0a12' }}>
-                      {covers[c.gameSlug] ? <img src={covers[c.gameSlug]} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} /> : c.game[0]}
-                    </span>
-                    <span style={{ fontFamily: 'var(--fm)', fontSize: 11.5, fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: 180 }}>{c.game}</span>
-                    {knownGames.has(c.gameSlug) && <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M9 6l6 6-6 6" /></svg>}
-                  </button>
+                  {knownGames.has(c.gameSlug)
+                    ? <CardLink to={`/games/${c.gameSlug}`} style={gamePill}>{gameName}<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M9 6l6 6-6 6" /></svg></CardLink>
+                    : <span style={gamePill}>{gameName}</span>}
 
                   <div style={{ marginTop: 11 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 7, fontFamily: 'var(--fm)', fontSize: 12, color: 'var(--tx2,#aaa3c6)' }}><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" style={{ flexShrink: 0, color: 'var(--tx3,#918ab2)' }}><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>{c.startLabel}</div>

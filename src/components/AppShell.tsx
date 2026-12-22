@@ -29,13 +29,12 @@ function DecorBg() {
   )
 }
 
-function NavBtn({ label, onClick }: { label: string; onClick: () => void }) {
-  return (
-    <button className="navlink" onClick={onClick} style={{ font: 'inherit', fontSize: 14, fontWeight: 600, color: 'var(--tx2,#aaa3c6)', background: 'none', border: 'none', cursor: 'pointer', padding: '9px 11px', borderRadius: 8 }}>
-      {label}
-    </button>
-  )
-}
+const NAV_LINKS = [
+  { to: '/games', label: 'All Games' },
+  { to: '/tournaments', label: 'Tournaments' },
+  { to: '/deals', label: 'Deals' },
+  { to: '/news', label: 'News' }
+]
 
 function Logo({ size = 22 }: { size?: number }) {
   return (
@@ -79,20 +78,19 @@ function Header() {
   return (
     <header ref={headerRef} className="shell-header" style={{ position: 'sticky', top: 0, zIndex: 200, display: 'flex', alignItems: 'center', gap: 16, padding: '14px 26px', background: 'var(--bg,#0b0a12)', transition: 'box-shadow .3s ease' }}>
       <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 3, background: 'var(--grad)' }} />
-      <button onClick={() => { navigate('/'); window.scrollTo({ top: 0, behavior: 'smooth' }) }} style={{ display: 'flex', alignItems: 'center', gap: 11, background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}>
+      <Link to="/" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} style={{ display: 'flex', alignItems: 'center', gap: 11, textDecoration: 'none', whiteSpace: 'nowrap' }}>
         <span style={{ width: 42, height: 42, borderRadius: 13, background: 'var(--card,#1a1630)', border: '2.5px solid var(--bd,#f6f4ff)', boxShadow: '3px 3px 0 var(--vio)', display: 'grid', placeItems: 'center' }}>
           <Logo />
         </span>
         <span style={{ fontFamily: 'var(--fd)', fontSize: 20, fontWeight: 800, letterSpacing: '-.03em', color: 'var(--tx,#f6f4ff)' }}>
           Play<span style={{ background: 'var(--grad)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>Wise</span>
         </span>
-      </button>
+      </Link>
 
       <nav aria-label="Main" className="shell-nav" style={{ display: 'flex', alignItems: 'center', gap: 2, marginLeft: 10 }}>
-        <NavBtn label="All Games" onClick={() => navigate('/games')} />
-        <NavBtn label="Tournaments" onClick={() => navigate('/tournaments')} />
-        <NavBtn label="Deals" onClick={() => navigate('/deals')} />
-        <NavBtn label="News" onClick={() => navigate('/news')} />
+        {NAV_LINKS.map(({ to, label }) => (
+          <Link key={to} to={to} className="navlink" style={{ fontSize: 14, fontWeight: 600, color: 'var(--tx2,#aaa3c6)', textDecoration: 'none', whiteSpace: 'nowrap', padding: '9px 11px', borderRadius: 8 }}>{label}</Link>
+        ))}
       </nav>
 
       <div style={{ flex: 1 }} />

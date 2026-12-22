@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
-import { useNavigate } from 'react-router-dom'
 
+import CardLink from '../components/CardLink'
 import LoadNotice, { type LoadState } from '../components/LoadNotice'
 import { api } from '../lib/api'
 import { sizedImage } from '../lib/sizedImage'
@@ -119,7 +119,6 @@ const REFRESH_MS = 5 * 60 * 1000
 const card = { background: 'var(--card,#1a1630)', border: '2.5px solid var(--bd,#f6f4ff)' } as const
 
 export default function DealsPage() {
-  const navigate = useNavigate()
   const { toast } = useShell()
   const { token, user } = useAuth()
   const [all, setAll] = useState<DealItem[]>([])
@@ -541,7 +540,7 @@ export default function DealsPage() {
                     </div>
                     <div style={{ display: 'flex', gap: 8, marginTop: 14 }}>
                       <button className="getbtn press" onClick={() => { if (item.storeUrl && item.storeUrl !== '#') window.open(item.storeUrl, '_blank', 'noopener,noreferrer'); else toast(`Opening ${item.storeName} → grab your deal`) }} style={{ flex: 1, minWidth: 0, textAlign: 'center', fontFamily: 'var(--fd)', fontSize: 12, fontWeight: 700, color: '#0b0a12', background: 'var(--cyan)', border: '2px solid var(--bd,#f6f4ff)', borderRadius: 10, padding: '9px 8px', cursor: 'pointer', boxShadow: '2px 2px 0 var(--hard)', transition: 'transform .1s,box-shadow .1s' }}>Get Deal</button>
-                      <button className="press" onClick={() => navigate(`/games/${item.slug}`)} style={{ flexShrink: 0, fontFamily: 'var(--ff)', fontSize: 12, fontWeight: 700, color: 'var(--tx,#f6f4ff)', background: 'var(--card,#1a1630)', border: '2px solid var(--bd,#f6f4ff)', borderRadius: 10, padding: '9px 11px', cursor: 'pointer', whiteSpace: 'nowrap', boxShadow: '2px 2px 0 var(--hard)', transition: 'transform .1s,box-shadow .1s' }}>View details</button>
+                      <CardLink to={`/games/${item.slug}`} className="press" style={{ flexShrink: 0, fontFamily: 'var(--ff)', fontSize: 12, fontWeight: 700, color: 'var(--tx,#f6f4ff)', background: 'var(--card,#1a1630)', border: '2px solid var(--bd,#f6f4ff)', borderRadius: 10, padding: '9px 11px', cursor: 'pointer', whiteSpace: 'nowrap', boxShadow: '2px 2px 0 var(--hard)', transition: 'transform .1s,box-shadow .1s' }}>View details</CardLink>
                     </div>
                   </div>
                 </div>

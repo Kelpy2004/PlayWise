@@ -5,7 +5,13 @@ process.env.APP_ORIGIN = 'https://playwise.test/'
 
 const gameCatalog = require('../utils/gameCatalog')
 const originalLoadGames = gameCatalog.loadGames
-gameCatalog.loadGames = async () => [{ slug: 'hades', title: 'Hades' }]
+const originalLoadGameBySlug = gameCatalog.loadGameBySlug
+const GAMES = [
+  { slug: 'hades', title: 'Hades', description: 'Escape the "underworld".', banner: 'https://img.test/hades.jpg' },
+  { slug: 'tricky', title: '<script>alert(1)</script>' }
+]
+gameCatalog.loadGames = async () => GAMES
+gameCatalog.loadGameBySlug = async (slug) => GAMES.find((game) => game.slug === slug) || null
 
 const { createApp } = require('../app')
 
@@ -13,6 +19,7 @@ const app = createApp()
 
 afterAll(() => {
   gameCatalog.loadGames = originalLoadGames
+  gameCatalog.loadGameBySlug = originalLoadGameBySlug
 })
 
 describe('GET /sitemap.xml', () => {
@@ -28,7 +35,8 @@ describe('GET /sitemap.xml', () => {
       'https://playwise.test/tournaments',
       'https://playwise.test/news',
       'https://playwise.test/open-source',
-      'https://playwise.test/games/hades'
+      'https://playwise.test/games/hades',
+      'https://playwise.test/games/tricky'
     ])
   })
 
@@ -36,6 +44,31 @@ describe('GET /sitemap.xml', () => {
     const res = await request(app).get('/sitemap.xml')
 
     expect(res.text).not.toContain('<lastmod>')
+  })
+})
+
+describe('GET /api/games/:slug/preview', () => {
+  it('describes the game for link previews', async () => {
+    const res = await request(app).get('/api/games/hades/preview')
+
+    expect(res.type).toBe('text/html')
+    expect(res.text).toContain('<title>Hades | PlayWise</title>')
+    expect(res.text).toContain('<meta property="og:description" content="Escape the &quot;underworld&quot;." />')
+    expect(res.text).toContain('<meta property="og:image" content="https://img.test/hades.jpg" />')
+    expect(res.text).toContain('<meta property="og:url" content="https://playwise.test/games/hades" />')
+  })
+
+  it('escapes game text and falls back to the site image', async () => {
+    const res = await request(app).get('/api/games/tricky/preview')
+
+    expect(res.text).not.toContain('<script>')
+    expect(res.text).toContain('<meta property="og:image" content="https://playwise.test/og-image.png" />')
+  })
+
+  it('returns 404 for an unknown game', async () => {
+    const res = await request(app).get('/api/games/not-a-game-xyz/preview')
+
+    expect(res.status).toBe(404)
   })
 })
 

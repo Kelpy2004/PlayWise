@@ -35,4 +35,4 @@ npm run test:e2e
 
 ## Opening the pull request
 
-Say what changed, why, and how you checked it. Add a screenshot if it changes something on screen. Merging to `master` deploys the site, so CI has to pass first.
+Say what changed, why, and how you checked it. Add a screenshot if it changes something on screen. Merging to `master` deploys the site, so CI has to pass first. Branches don't get a preview build, because Vercel's free plan limits how many builds a day it accepts.

@@ -17,6 +17,7 @@ const { logger } = require('../lib/logger')
 const { epicStoreUrl } = require('./epicStore')
 
 const NEWS_CACHE_TTL_MS = 30 * 60 * 1000 // 30 minutes
+const RETRY_AFTER_MS = 5 * 60 * 1000 // when a source came back empty
 const FETCH_TIMEOUT_MS = 15 * 1000 // 15 seconds per provider
 
 let newsCache = { expiresAt: 0, items: [] }
@@ -638,7 +639,7 @@ async function aggregateAllNews() {
 
   const unique = newestUnique(all)
   logger.info({ stats, total: unique.length }, 'News aggregated')
-  return unique
+  return { items: unique, complete: Object.values(stats).every(Boolean) }
 }
 
 async function getNews(options = {}) {
@@ -648,8 +649,8 @@ async function getNews(options = {}) {
     return filterNews(newsCache.items, { source, limit })
   }
 
-  const items = await aggregateAllNews()
-  newsCache = { expiresAt: Date.now() + NEWS_CACHE_TTL_MS, items }
+  const { items, complete } = await aggregateAllNews()
+  newsCache = { expiresAt: Date.now() + (complete ? NEWS_CACHE_TTL_MS : RETRY_AFTER_MS), items }
   return filterNews(items, { source, limit })
 }
 

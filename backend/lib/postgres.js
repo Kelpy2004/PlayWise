@@ -2,8 +2,9 @@ const { Pool } = require('pg')
 const { env } = require('./env')
 const { normalizeRuntimeDatabaseUrl } = require('./databaseUrl')
 
+const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]'])
+
 let pool = null
-let activeConnectionString = null
 
 function hasPostgresUrl() {
   return Boolean(process.env.DATABASE_URL)
@@ -23,6 +24,16 @@ function sanitizeConnectionString(rawUrl) {
   }
 }
 
+// local and CI databases run without TLS. hosted ones (Supabase) require it, and their
+// pooler certificate is signed by Supabase's own CA, which node does not ship
+function usesTls(connectionString) {
+  try {
+    return !LOCAL_HOSTS.has(new URL(connectionString).hostname)
+  } catch {
+    return true
+  }
+}
+
 function createPool() {
   if (!hasPostgresUrl()) {
     return null
@@ -32,13 +43,9 @@ function createPool() {
   const connectionString = sanitizeConnectionString(runtimeUrl)
   const isSupabasePooler = Boolean(runtimeUrl && runtimeUrl.includes('pooler.supabase.com'))
 
-  activeConnectionString = connectionString
-
   return new Pool({
     connectionString,
-    ssl: {
-      rejectUnauthorized: false
-    },
+    ssl: usesTls(connectionString) ? { rejectUnauthorized: false } : false,
     max: Math.max(1, Math.min(isSupabasePooler ? 6 : 20, Number(env.PG_POOL_MAX) || (isSupabasePooler ? 3 : 5))),
     idleTimeoutMillis: Math.max(1_000, Number(env.PG_IDLE_TIMEOUT_MS) || 10_000),
     connectionTimeoutMillis: Math.max(5_000, Number(env.PG_CONNECTION_TIMEOUT_MS) || 30_000)
@@ -89,30 +96,8 @@ async function withTransaction(run) {
   }
 }
 
-async function pingPostgres() {
-  await query('select 1')
-  return true
-}
-
-async function disconnectPostgres() {
-  if (!pool) {
-    return
-  }
-
-  await pool.end()
-  pool = null
-  activeConnectionString = null
-}
-
-function getActivePostgresConnectionString() {
-  return activeConnectionString
-}
-
 module.exports = {
-  disconnectPostgres,
-  getActivePostgresConnectionString,
   hasPostgresUrl,
-  pingPostgres,
   query,
   withTransaction
 }

@@ -1,51 +1,35 @@
+const { ZodError } = require('zod')
+
 const { ApiError } = require('../lib/http')
 const { logger } = require('../lib/logger')
+const { isDatabaseReady } = require('../lib/prisma')
 const { captureException } = require('../lib/sentry')
 const { recordRuntimeError } = require('../utils/runtimeStore')
-const { isDatabaseReady } = require('../lib/prisma')
 
+function toApiError(err) {
+  if (err instanceof ApiError) return err
+  if (err instanceof ZodError) return new ApiError(400, 'Invalid request.', err.flatten())
+  return new ApiError(500, 'Something went wrong on the server.')
+}
+
+// express needs all 4 params to see this as error middleware, keep _next
 function errorHandler(err, req, res, _next) {
-  const statusCode = err instanceof ApiError ? err.statusCode : 500
-  const message = err instanceof ApiError ? err.message : 'Something went wrong on the server.'
+  const { statusCode, message, details } = toApiError(err)
+  const context = { path: req.originalUrl, method: req.method, userId: req.user?.id || null }
 
-  logger.error(
-    {
-      err,
-      statusCode,
-      path: req.originalUrl,
-      method: req.method,
-      userId: req.user?.id || null
-    },
-    'Unhandled request error'
-  )
-
-  // Only report genuine server errors (5xx) to Sentry. 4xx are expected client
-  // errors — bad input, invalid credentials, unverified email — and are noise,
-  // not bugs.
+  // 4xx are expected client mistakes that the request logger already records, only server faults get a stack and an alert
   if (statusCode >= 500) {
-    captureException(err, {
-      path: req.originalUrl,
-      method: req.method,
-      userId: req.user?.id || null,
-      extra: {
-        statusCode
-      }
-    })
+    logger.error({ err, statusCode, ...context }, 'Request failed')
+    captureException(err, { ...context, extra: { statusCode } })
   }
 
   if (!isDatabaseReady()) {
-    recordRuntimeError({
-      message,
-      path: req.originalUrl,
-      method: req.method,
-      stack: err.stack,
-      createdAt: new Date().toISOString()
-    })
+    recordRuntimeError({ message, ...context, stack: err.stack, createdAt: new Date().toISOString() })
   }
 
   res.status(statusCode).json({
     message,
-    ...(err instanceof ApiError && err.details ? { details: err.details } : {})
+    ...(statusCode < 500 && details ? { details } : {})
   })
 }
 

@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 
+import LoadNotice, { type LoadState } from '../components/LoadNotice'
 import { api } from '../lib/api'
+import { clickable } from '../lib/clickable'
 import { coverHasBakedTitle } from '../lib/coverTitles'
 import { useShell } from '../context/ShellContext'
 import {
@@ -9,12 +11,11 @@ import {
   PLATFORMS,
   buildCategories,
   chartRank,
-  fallbackGames,
   genreColor,
   mapX,
   mapY,
   matchesPlatform,
-  movement,
+  mergeGames,
   normalize,
   seededShuffle,
   type ChartWindow,
@@ -28,7 +29,7 @@ const PER_PAGE = 12
 function AutoRail({ vel, children }: { vel: number; children: ReactNode }) {
   const { velFactor } = useShell()
   const velRef = useRef(velFactor)
-  velRef.current = velFactor
+  useEffect(() => { velRef.current = velFactor }, [velFactor])
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const el = ref.current
@@ -82,14 +83,6 @@ function Ring({ score, color, size = 40 }: { score: number; color: string; size?
   )
 }
 
-function Move({ slug }: { slug: string }) {
-  const m = movement(slug)
-  if (m.dir === 'new') return <span style={{ fontFamily: 'var(--fm)', fontSize: 9.5, fontWeight: 700, color: '#0b0a12', background: 'var(--cyan)', border: '1.5px solid var(--bd,#f6f4ff)', borderRadius: 6, padding: '1px 6px' }}>NEW</span>
-  if (m.dir === 'same') return <span style={{ fontFamily: 'var(--fm)', fontSize: 12, fontWeight: 700, color: 'var(--tx3,#736c92)' }}>–</span>
-  const up = m.dir === 'up'
-  return <span style={{ fontFamily: 'var(--fm)', fontSize: 11, fontWeight: 700, color: up ? 'var(--lime)' : 'var(--pink)' }}>{up ? '▲' : '▼'}{m.n}</span>
-}
-
 const chipMeta: CSSProperties = { fontFamily: 'var(--fm)', fontSize: 9.5, fontWeight: 700, color: 'var(--tx2,#aaa3c6)', background: 'var(--bg,#0b0a12)', border: '1.5px solid var(--line2,#3a3460)', borderRadius: 6, padding: '2px 6px' }
 const pagerBtn = (disabled: boolean): CSSProperties => ({ fontFamily: 'var(--ff)', fontSize: 13, fontWeight: 700, color: 'var(--tx,#f6f4ff)', background: 'var(--card,#1a1630)', border: '2px solid var(--bd,#f6f4ff)', borderRadius: 10, padding: '8px 14px', cursor: disabled ? 'not-allowed' : 'pointer', opacity: disabled ? 0.4 : 1, boxShadow: '2px 2px 0 var(--hard)' })
 
@@ -99,7 +92,7 @@ function StackCard({ g, accent, onClick }: { g: Game; accent: string; onClick: (
   const nameInArt = Boolean(g.image) && coverHasBakedTitle(g.slug)
   return (
     <div style={{ flex: '0 0 196px' }}>
-      <div className="gcard" onClick={onClick} aria-label={g.title} title={g.title} style={{ height: '100%', ...card, borderRadius: 16, overflow: 'hidden', boxShadow: '4px 5px 0 var(--hard)' }}>
+      <div className="gcard" {...clickable(onClick)} aria-label={g.title} title={g.title} style={{ height: '100%', ...card, borderRadius: 16, overflow: 'hidden', boxShadow: '4px 5px 0 var(--hard)' }}>
         <div style={{ position: 'relative', height: 150, overflow: 'hidden', borderBottom: '2.5px solid var(--bd,#f6f4ff)', ...coverStyle(g) }}>
           {/* Never paint the title over real cover art — only use it as the placeholder when there's no image. */}
           {!g.image && (
@@ -126,9 +119,12 @@ function StackCard({ g, accent, onClick }: { g: Game; accent: string; onClick: (
 export default function GamesBrowsePage() {
   const navigate = useNavigate()
   const [params] = useSearchParams()
-  const [all, setAll] = useState<Game[]>(() => fallbackGames())
+  const [pool, setPool] = useState<LibGame[]>([])
+  const [total, setTotal] = useState(0)
+  const [loadState, setLoadState] = useState<LoadState>('loading')
   const [sort, setSort] = useState<Sort>('rated')
-  const [query, setQuery] = useState(params.get('q') || '')
+  const [query, setQuery] = useState('')
+  const [searchedFor, setSearchedFor] = useState('')
   const [plat, setPlat] = useState('All')
   const [chartWin, setChartWin] = useState<ChartWindow>('all')
   const [hover, setHover] = useState<string | null>(null)
@@ -141,43 +137,60 @@ export default function GamesBrowsePage() {
   useEffect(() => {
     let ignore = false
     void (async () => {
-      try {
-        // The library endpoint caps limit at 60, so build the pool from several
-        // slices: the heavy hitters (popular/rating/newest) plus one random deep-
-        // catalog page that rotates fresh titles in on every visit.
-        const deepPage = Math.floor(Math.random() * 70) + 1
-        const batches = await Promise.allSettled([
-          api.fetchLibrary({ sort: 'popular', limit: 60, page: 1 }),
-          api.fetchLibrary({ sort: 'popular', limit: 60, page: 2 }),
-          api.fetchLibrary({ sort: 'rating', limit: 60, page: 1 }),
-          api.fetchLibrary({ sort: 'newest', limit: 60, page: 1 }),
-          api.fetchLibrary({ sort: 'title', limit: 60, page: deepPage }),
-        ])
-        if (ignore) return
-        // popularityScore from the API is an unreliable raw float; the server's
-        // `popular` sort order (batches 0–1, in rank order) is the real signal.
-        // Synthesize a big descending score from it so percentiles line up.
-        const seen = new Set<string>()
-        const pool: LibGame[] = []
-        let popRank = 0
-        batches.forEach((b, bi) => {
-          if (b.status !== 'fulfilled') return
-          for (const g of b.value.games || []) {
-            if (seen.has(g.slug)) continue
-            seen.add(g.slug)
-            const entry = { ...(g as LibGame) }
-            if (bi <= 1) entry.popularityScore = 100000 - popRank++
-            pool.push(entry)
-          }
-        })
-        if (pool.length) setAll(normalize(pool))
-      } catch {
-        /* keep fallback */
-      }
+      // The library endpoint caps limit at 60, so build the pool from several
+      // slices: the heavy hitters (popular/rating/newest) plus one random deep-
+      // catalog page that rotates fresh titles in on every visit.
+      const deepPage = Math.floor(Math.random() * 70) + 1
+      const batches = await Promise.allSettled([
+        api.fetchLibrary({ sort: 'popular', limit: 60, page: 1 }),
+        api.fetchLibrary({ sort: 'popular', limit: 60, page: 2 }),
+        api.fetchLibrary({ sort: 'rating', limit: 60, page: 1 }),
+        api.fetchLibrary({ sort: 'newest', limit: 60, page: 1 }),
+        api.fetchLibrary({ sort: 'title', limit: 60, page: deepPage }),
+      ])
+      if (ignore) return
+      // popularityScore from the API is an unreliable raw float; the server's
+      // `popular` sort order (batches 0–1, in rank order) is the real signal.
+      // Synthesize a big descending score from it so percentiles line up.
+      const seen = new Set<string>()
+      const loaded: LibGame[] = []
+      let popRank = 0
+      batches.forEach((b, bi) => {
+        if (b.status !== 'fulfilled') return
+        for (const g of b.value.games || []) {
+          if (seen.has(g.slug)) continue
+          seen.add(g.slug)
+          const entry = { ...(g as LibGame) }
+          if (bi <= 1) entry.popularityScore = 100000 - popRank++
+          loaded.push(entry)
+        }
+      })
+      const firstPage = batches.find((b) => b.status === 'fulfilled')
+      setPool((prev) => mergeGames(loaded, prev))
+      setTotal(firstPage?.value.pagination.total ?? 0)
+      setLoadState(firstPage ? 'ready' : 'failed')
     })()
     return () => { ignore = true }
   }, [])
 
+  // the header search box lands here with ?q=, also when this page is already open
+  useEffect(() => { setQuery(params.get('q') || '') }, [params])
+
+  // the pool above is only a slice of the library, so a search has to ask the server
+  const term = query.trim()
+  useEffect(() => {
+    if (!term) return
+    let ignore = false
+    const id = window.setTimeout(() => {
+      void api.fetchLibrary({ q: term, sort: 'popular', limit: 60 })
+        .then((found) => { if (!ignore) setPool((prev) => mergeGames(prev, found.games)) })
+        .catch(() => {})
+        .finally(() => { if (!ignore) setSearchedFor(term) })
+    }, 250)
+    return () => { ignore = true; window.clearTimeout(id) }
+  }, [term])
+
+  const all = useMemo(() => normalize(pool), [pool])
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
     return all.filter((g) => (!q || g.title.toLowerCase().includes(q)) && (plat === 'All' || matchesPlatform(g, plat)))
@@ -200,9 +213,9 @@ export default function GamesBrowsePage() {
 
   return (
     <div ref={open} style={{ maxWidth: 1340, margin: '0 auto', padding: '40px 26px 0' }}>
-      <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontFamily: 'var(--fm)', fontSize: 12, fontWeight: 700, letterSpacing: '.14em', color: 'var(--vio)' }}><span style={{ width: 18, height: 2, background: 'var(--vio)' }} />ALL GAMES · {filtered.length} TITLES</div>
+      <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontFamily: 'var(--fm)', fontSize: 12, fontWeight: 700, letterSpacing: '.14em', color: 'var(--vio)' }}><span style={{ width: 18, height: 2, background: 'var(--vio)' }} />ALL GAMES{total > 0 && ` · ${(term || plat !== 'All' ? filtered.length : total).toLocaleString('en-US')} TITLES`}</div>
       <h1 style={{ fontFamily: 'var(--fd)', fontSize: 'clamp(34px,5vw,64px)', lineHeight: 0.95, fontWeight: 800, letterSpacing: '-.04em', margin: '12px 0 0' }}>Don't just scroll.<br /><span style={{ display: 'inline-block', background: 'var(--lime)', color: '#0b0a12', padding: '0 .12em', marginTop: '.08em', border: '3px solid var(--bd)', boxShadow: '6px 6px 0 var(--hard)', transform: 'rotate(-1.4deg)' }}>explore.</span></h1>
-      <p style={{ fontSize: 'clamp(15px,1.6vw,18px)', color: 'var(--tx2,#aaa3c6)', maxWidth: '58ch', margin: '18px 0 0', lineHeight: 1.55 }}>The whole library, mapped by <b style={{ color: 'var(--tx)' }}>rating</b> &amp; <b style={{ color: 'var(--tx)' }}>popularity</b> — then charted and stacked. Hunt the <b style={{ color: 'var(--lime)' }}>hidden gems</b>, scan the chart, dive the tiers.</p>
+      <p style={{ fontSize: 'clamp(15px,1.6vw,18px)', color: 'var(--tx2,#aaa3c6)', maxWidth: '58ch', margin: '18px 0 0', lineHeight: 1.55 }}>The most popular, best rated and newest games, mapped by <b style={{ color: 'var(--tx)' }}>rating</b> &amp; <b style={{ color: 'var(--tx)' }}>popularity</b>. Hunt the <b style={{ color: 'var(--lime)' }}>hidden gems</b>, scan the chart, or search the whole library.</p>
 
       {/* ── CONSTELLATION MAP ── */}
       <div style={{ position: 'relative', height: 460, ...card, borderRadius: 20, boxShadow: '7px 7px 0 var(--hard)', overflow: 'hidden', padding: '14px 14px 30px 34px', marginTop: 26 }}>
@@ -259,12 +272,12 @@ export default function GamesBrowsePage() {
       </div>
 
       {/* ── THE CHART ── */}
-      {spotlight && (
+      {filtered.length > 0 && (
         <div style={{ marginTop: 30 }}>
           <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', gap: 14, marginBottom: 18 }}>
             <div>
               <div style={{ fontFamily: 'var(--fm)', fontSize: 12, fontWeight: 700, letterSpacing: '.12em', color: 'var(--pink)' }}>THE CHART</div>
-              <h2 style={{ fontFamily: 'var(--fd)', fontSize: 'clamp(24px,3.4vw,40px)', fontWeight: 800, letterSpacing: '-.03em', margin: '6px 0 0' }}>Most played</h2>
+              <h2 style={{ fontFamily: 'var(--fd)', fontSize: 'clamp(24px,3.4vw,40px)', fontWeight: 800, letterSpacing: '-.03em', margin: '6px 0 0' }}>Most popular</h2>
             </div>
             <div style={{ display: 'inline-flex', gap: 5, ...card, borderRadius: 13, padding: 5, boxShadow: '4px 4px 0 var(--hard)' }}>
               {CHART_WINDOWS.map(([k, lbl]) => {
@@ -273,15 +286,15 @@ export default function GamesBrowsePage() {
               })}
             </div>
           </div>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 18 }}>
+          {!spotlight ? <p style={{ fontSize: 14, color: 'var(--tx2,#aaa3c6)', margin: 0 }}>Nothing from the last two years matches.</p> : <div style={{ display: 'flex', flexWrap: 'wrap', gap: 18 }}>
             {/* spotlight #1 */}
             <div style={{ flex: '1 1 360px', minWidth: 300, display: 'flex', gap: 18, ...card, borderRadius: 20, boxShadow: '9px 9px 0 var(--lime)', padding: 18 }}>
-              <div onClick={() => go(spotlight.slug)} style={{ flex: '0 0 150px', minWidth: 130, position: 'relative', borderRadius: 14, border: '3px solid var(--bd,#f6f4ff)', boxShadow: '5px 5px 0 var(--hard)', overflow: 'hidden', cursor: 'pointer', transform: 'rotate(-1.5deg)', ...coverStyle(spotlight) }}>
+              <div {...clickable(() => go(spotlight.slug))} style={{ flex: '0 0 150px', minWidth: 130, position: 'relative', borderRadius: 14, border: '3px solid var(--bd,#f6f4ff)', boxShadow: '5px 5px 0 var(--hard)', overflow: 'hidden', cursor: 'pointer', transform: 'rotate(-1.5deg)', ...coverStyle(spotlight) }}>
                 {!spotlight.image && <div style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', padding: 12 }}><span style={{ fontFamily: 'var(--fd)', fontWeight: 900, fontSize: 20, color: 'rgba(255,255,255,.96)', textAlign: 'center', lineHeight: 0.95, textShadow: '2px 2px 0 rgba(0,0,0,.35)' }}>{spotlight.title}</span></div>}
                 <span style={{ position: 'absolute', top: 8, left: 8, fontFamily: 'var(--fd)', fontWeight: 900, fontSize: 22, color: '#0b0a12', background: 'var(--lime)', border: '2px solid var(--bd,#f6f4ff)', borderRadius: 9, padding: '2px 9px', boxShadow: '2px 2px 0 rgba(0,0,0,.35)' }}>#1</span>
               </div>
               <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-                <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, alignSelf: 'flex-start', fontFamily: 'var(--fm)', fontSize: 10, fontWeight: 700, letterSpacing: '.1em', color: '#0b0a12', background: 'var(--lime)', border: '2px solid var(--bd,#f6f4ff)', borderRadius: 100, padding: '4px 11px', transform: 'rotate(-1deg)' }}>★ MOST PLAYED · {(CHART_WINDOWS.find(([k]) => k === chartWin)?.[1] || 'All-time').toUpperCase()}</div>
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, alignSelf: 'flex-start', fontFamily: 'var(--fm)', fontSize: 10, fontWeight: 700, letterSpacing: '.1em', color: '#0b0a12', background: 'var(--lime)', border: '2px solid var(--bd,#f6f4ff)', borderRadius: 100, padding: '4px 11px', transform: 'rotate(-1deg)' }}>★ MOST POPULAR · {(CHART_WINDOWS.find(([k]) => k === chartWin)?.[1] || 'All-time').toUpperCase()}</div>
                 <h3 style={{ fontFamily: 'var(--fd)', fontSize: 'clamp(22px,2.6vw,30px)', fontWeight: 800, letterSpacing: '-.02em', margin: '10px 0 0', lineHeight: 1 }}>{spotlight.title}</h3>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 12 }}>
                   <Ring score={spotlight.score} color="var(--lime)" />
@@ -304,13 +317,12 @@ export default function GamesBrowsePage() {
                       <div style={{ fontWeight: 700, fontSize: 14, letterSpacing: '-.01em', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{g.title}</div>
                       <div style={{ fontFamily: 'var(--fm)', fontSize: 10.5, color: 'var(--tx3,#736c92)', marginTop: 2 }}>{g.genres[0]}{g.year ? ` · ${g.year}` : ''}</div>
                     </div>
-                    <Move slug={g.slug} />
                     <span style={{ fontFamily: 'var(--fm)', fontSize: 13, fontWeight: 700, color: g.score >= 9 ? 'var(--lime)' : g.score >= 8 ? 'var(--cyan)' : 'var(--tx2,#aaa3c6)' }}>{g.score.toFixed(1)}</span>
                   </div>
                 )
               })}
             </div>
-          </div>
+          </div>}
         </div>
       )}
 
@@ -366,9 +378,10 @@ export default function GamesBrowsePage() {
               </section>
             )
           })}
-          {filtered.length === 0 && (
+          {pool.length === 0 && <LoadNotice state={loadState} what="games" />}
+          {pool.length > 0 && filtered.length === 0 && (
             <div style={{ textAlign: 'center', padding: '60px 22px', ...card, border: '2.5px dashed var(--line2,#3a3460)', borderRadius: 18 }}>
-              <div style={{ fontFamily: 'var(--fd)', fontSize: 21, fontWeight: 800, letterSpacing: '-.02em' }}>No games match</div>
+              <div style={{ fontFamily: 'var(--fd)', fontSize: 21, fontWeight: 800, letterSpacing: '-.02em' }}>{term && term !== searchedFor ? 'Searching…' : 'No games match'}</div>
               <div style={{ fontSize: 14, color: 'var(--tx2,#aaa3c6)', marginTop: 9 }}>Try a different search or platform.</div>
             </div>
           )}

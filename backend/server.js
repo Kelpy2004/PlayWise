@@ -1,6 +1,7 @@
 require('dotenv').config()
 
 const { createApp } = require('./app')
+const { connectWithRetry } = require('./lib/connectWithRetry')
 const { env } = require('./lib/env')
 const { logger } = require('./lib/logger')
 const { connectPrisma } = require('./lib/prisma')
@@ -27,7 +28,7 @@ async function connectDatabase() {
     return
   }
 
-  await connectPrisma()
+  await connectWithRetry(connectPrisma)
 
   try {
     await ensureGamesSeeded()

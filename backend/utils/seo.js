@@ -63,7 +63,39 @@ function buildRobotsTxt(req) {
   ].join('\n')
 }
 
+// chat apps and social sites don't run javascript, so they get the tags as plain html
+function buildGamePreviewHtml(req, game) {
+  const origin = buildSiteOrigin(req)
+  const title = escapeXml(`${game.title} | PlayWise`)
+  const description = escapeXml(game.description || game.heroTag || `Prices, reviews and system requirements for ${game.title}.`)
+  const image = escapeXml(game.banner || game.image || `${origin}/og-image.png`)
+  const url = escapeXml(`${origin}/games/${game.slug}`)
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>${title}</title>
+  <meta name="description" content="${description}" />
+  <link rel="canonical" href="${url}" />
+  <meta property="og:site_name" content="PlayWise" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="${title}" />
+  <meta property="og:description" content="${description}" />
+  <meta property="og:image" content="${image}" />
+  <meta property="og:url" content="${url}" />
+  <meta name="twitter:card" content="summary_large_image" />
+</head>
+<body>
+  <h1>${title}</h1>
+  <p>${description}</p>
+</body>
+</html>
+`
+}
+
 module.exports = {
+  buildGamePreviewHtml,
   buildSitemapXml,
   buildRobotsTxt
 }

@@ -5,6 +5,7 @@ const { getPriceSnapshot } = require('../utils/priceTracker')
 const { loadGames } = require('../utils/gameCatalog')
 const { searchGames } = require('../utils/gameSearch')
 const { resolveGameIdentity } = require('../utils/gameResolver')
+const { buildGamePreviewHtml } = require('../utils/seo')
 const { ApiError, HOUR, allowCdnCopy, asyncHandler } = require('../lib/http')
 const { getPrisma, isDatabaseReady } = require('../lib/prisma')
 const { optionalAuth, requireAuth } = require('../middleware/auth')
@@ -366,6 +367,16 @@ router.get(
 
     if (snapshot.supported && req.query.refresh !== '1') allowCdnCopy(res, { fresh: 300, stale: 6 * HOUR })
     res.json(snapshot)
+  })
+)
+
+router.get(
+  '/:slug/preview',
+  asyncHandler(async (req, res) => {
+    const { game } = await resolveGameIdentity(req.params.slug)
+    if (!game) throw new ApiError(404, 'Game not found.')
+
+    res.type('html').send(buildGamePreviewHtml(req, game))
   })
 )
 

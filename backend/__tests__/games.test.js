@@ -101,6 +101,24 @@ describe('GET /api/games/titles', () => {
   })
 })
 
+describe('GET /api/games/search', () => {
+  it('finds a mistyped title and says the match is only close', async () => {
+    const res = await request(app).get('/api/games/search?q=asassin')
+
+    expect(res.status).toBe(200)
+    expect(res.body.match).toBe('close')
+    expect(res.body.games.map((game) => game.slug)).toEqual(['test-game-beta'])
+    expect(res.body.games[0].platforms).toEqual(['PC', 'Xbox'])
+  })
+
+  it('always answers with games', async () => {
+    const res = await request(app).get('/api/games/search?q=zzzzqqqq')
+
+    expect(res.body.match).toBe('popular')
+    expect(res.body.games).toHaveLength(2)
+  })
+})
+
 describe('GET /api/games/:slug', () => {
   it('returns a game when slug exists', async () => {
     const res = await request(app).get('/api/games/test-game-alpha')

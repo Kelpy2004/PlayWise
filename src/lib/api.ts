@@ -26,6 +26,7 @@ import type {
   TelemetryEventPayload
 } from '../types/api'
 import type { GameRecord } from '../types/catalog'
+import type { LibGame } from './gamesData'
 
 const LIVE_API_BASE = 'https://playwise-cda1.onrender.com/api' // live backend
 
@@ -117,6 +118,8 @@ async function request<T>(
 
   return payload as T
 }
+
+export type SearchMatch = 'found' | 'close' | 'popular'
 
 export const api = {
   fetchGameTitles: () => request<Array<{ slug: string; title: string }>>('/games/titles'),
@@ -327,14 +330,15 @@ export const api = {
   fetchStats: () =>
     request<{ gameCount: number; dealCount: number; freeCount: number; storeCount: number; stores: string[]; tournamentCount: number }>('/stats'),
 
+  searchGames: (q: string) => request<{ match: SearchMatch; games: LibGame[] }>(`/games/search?q=${encodeURIComponent(q)}`),
+
   // Game library (paginated, server-side filtering)
   fetchLibrary: (params?: {
-    page?: number; limit?: number; q?: string; store?: string; genre?: string; sort?: string
+    page?: number; limit?: number; store?: string; genre?: string; sort?: string
   }) => {
     const search = new URLSearchParams()
     if (params?.page) search.set('page', String(params.page))
     if (params?.limit) search.set('limit', String(params.limit))
-    if (params?.q) search.set('q', params.q)
     if (params?.store) search.set('store', params.store)
     if (params?.genre) search.set('genre', params.genre)
     if (params?.sort) search.set('sort', params.sort || 'title')

@@ -565,6 +565,29 @@ async function getTopRatedGameBySlug(slug) {
   return game
 }
 
+async function searchIgdb(text) {
+  const games = await queryIgdb('games', `
+    search "${text.replace(/["\\]/g, ' ')}";
+    fields ${buildGameFields()};
+    where version_parent = null & cover != null;
+    limit 50;
+  `)
+  return games
+    .sort((a, b) => (b.total_rating_count || 0) - (a.total_rating_count || 0))
+    .map((game) => transformIgdbGame(game))
+}
+
+async function findIgdbGamesNamed(words) {
+  const games = await queryIgdb('games', `
+    fields ${buildGameFields()};
+    where version_parent = null & cover != null & total_rating_count != null
+      & (${words.map((word) => `name ~ *"${word.replace(/["\\]/g, '')}"*`).join(' | ')});
+    sort total_rating_count desc;
+    limit 100;
+  `)
+  return games.map((game) => transformIgdbGame(game))
+}
+
 async function getCoversBySlug(slugs) {
   if (!isIgdbEnabled()) return new Map()
 
@@ -583,9 +606,11 @@ async function getCoversBySlug(slugs) {
 }
 
 module.exports = {
+  findIgdbGamesNamed,
   getCoversBySlug,
   getTopRatedGameBySlug,
   getTopRatedGames,
   isIgdbEnabled,
+  searchIgdb,
   transformIgdbGame
 }

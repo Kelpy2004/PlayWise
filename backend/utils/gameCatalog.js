@@ -133,6 +133,8 @@ function mapDbGameToCatalog(row) {
     platform: row.platforms?.length ? row.platforms : payload.platform || payload.supportedPlatforms || [],
     supportedPlatforms: row.supportedPlatforms?.length ? row.supportedPlatforms : payload.supportedPlatforms || payload.platform || [],
     averageRating: row.averageRating ?? payload.averageRating ?? null,
+    stores: row.stores?.length ? row.stores : payload.stores || [],
+    imdbPopularityRank: row.imdbPopularityRank ?? null,
     image: row.image || payload.image || null,
     banner: row.banner || payload.banner || null
   }

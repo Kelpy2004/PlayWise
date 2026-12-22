@@ -1,5 +1,7 @@
 import { Link } from 'react-router-dom'
 
+import Seo from '../components/Seo'
+
 const quickLinks: Array<{ to: string; label: string; accent: string }> = [
   { to: '/games', label: 'All Games', accent: 'var(--vio)' },
   { to: '/deals', label: 'Deals', accent: 'var(--lime)' },
@@ -10,6 +12,7 @@ const quickLinks: Array<{ to: string; label: string; accent: string }> = [
 export default function NotFoundPage() {
   return (
     <section style={{ maxWidth: 1320, margin: '0 auto', padding: '72px 26px 40px', display: 'grid', placeItems: 'center' }}>
+      <Seo title="Page not found | PlayWise" noIndex />
       <div
         className="rise"
         style={{
@@ -51,7 +54,7 @@ export default function NotFoundPage() {
         </h1>
 
         <p style={{ fontSize: 'clamp(14px,1.7vw,16px)', color: 'var(--tx2,#aaa3c6)', maxWidth: '42ch', margin: '0 auto', lineHeight: 1.55 }}>
-          This page doesn't exist — or it respawned somewhere else. Let's get you back in the action.
+          This page doesn't exist, or it respawned somewhere else. Let's get you back in the action.
         </p>
 
         <Link

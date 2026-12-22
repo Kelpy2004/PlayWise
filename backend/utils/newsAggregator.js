@@ -14,6 +14,7 @@
  */
 
 const { logger } = require('../lib/logger')
+const { epicStoreUrl } = require('./epicStore')
 
 const NEWS_CACHE_TTL_MS = 30 * 60 * 1000 // 30 minutes
 const FETCH_TIMEOUT_MS = 15 * 1000 // 15 seconds per provider
@@ -413,10 +414,7 @@ async function fetchEpicNews() {
 
       if (!isFree) continue
 
-      const productSlug = el?.productSlug || el?.urlSlug || el?.catalogNs?.mappings?.[0]?.pageSlug || ''
-      const url = productSlug
-        ? `https://store.epicgames.com/en-US/p/${productSlug.replace(/\/.*$/, '')}`
-        : 'https://store.epicgames.com/en-US/free-games'
+      const url = epicStoreUrl(el)
 
       const image = pickEpicImage(el?.keyImages)
       const startsAt = startDate ? new Date(startDate) : null

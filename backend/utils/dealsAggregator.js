@@ -1,6 +1,7 @@
 const { env } = require('../lib/env')
 const { logger } = require('../lib/logger')
 const { getPrisma, isDatabaseReady } = require('../lib/prisma')
+const { epicStoreUrl } = require('./epicStore')
 const { needsSave } = require('./needsSave')
 const { getRuntimeDeals, upsertRuntimeDeal } = require('./runtimeStore')
 
@@ -174,12 +175,6 @@ async function fetchEpicDeals() {
         || images.find((i) => i.type === 'OfferImageTall')
         || images[0]
 
-      const mapping = (el?.catalogNs?.mappings || []).find((m) => m.pageSlug) || {}
-      const productSlug = el?.productSlug || el?.urlSlug || mapping.pageSlug || ''
-      const storeUrl = productSlug
-        ? `https://store.epicgames.com/en-US/p/${productSlug}`
-        : 'https://store.epicgames.com'
-
       let startsAt = null
       let endsAt = null
       if (hasActivePromo && promos[0]?.promotionalOffers?.[0]) {
@@ -202,7 +197,7 @@ async function fetchEpicDeals() {
         dealPrice: isFree ? 0 : currentPrice,
         discountPct,
         currency: price?.currencyCode || 'USD',
-        url: storeUrl,
+        url: epicStoreUrl(el),
         imageUrl: wideImg?.url || null,
         startsAt,
         endsAt,

@@ -664,7 +664,7 @@ export default function GamePage() {
               radial-gradient(ellipse 70% 50% at 25% 30%, rgba(0,212,255,0.12), transparent),
               radial-gradient(ellipse 60% 40% at 75% 60%, rgba(59,167,255,0.08), transparent),
               radial-gradient(ellipse 50% 50% at 50% 90%, rgba(255,45,120,0.05), transparent),
-              linear-gradient(180deg, #06060f 0%, #080818 40%, #0a0a20 70%, var(--deep) 100%)
+              linear-gradient(180deg, #06060f 0%, #080818 40%, #0a0a20 90%, var(--deep) 100%)
             `,
           }} />
 
@@ -701,7 +701,8 @@ export default function GamePage() {
           }} />
 
           {/* Hero content — vertically centered */}
-          <div style={{
+          <div data-theme="dark" style={{
+            color: 'var(--ds-text)',
             position: 'relative', zIndex: 10, margin: 'auto 0',
             padding: '6rem clamp(1.5rem, 5vw, 5rem) 5rem',
             maxWidth: 1400, width: '100%', marginInline: 'auto',

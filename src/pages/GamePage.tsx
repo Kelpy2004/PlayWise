@@ -16,6 +16,8 @@ import { useAuth } from '../context/AuthContext'
 import { useWishlist } from '../hooks/useWishlist'
 import { api } from '../lib/api'
 import { getGameBySlug, getRelatedGames } from '../lib/catalog'
+import { buildGameSeo } from '../lib/gamePageHtml'
+import { getServedGame } from '../lib/servedGame'
 import { trackEvent } from '../lib/telemetry'
 import Seo from '../components/Seo'
 import CoverImage from '../components/CoverImage'
@@ -237,8 +239,9 @@ export default function GamePage() {
   const { slug } = useParams()
   const { user, token } = useAuth()
   const localGame = getGameBySlug(slug)
-  const [game, setGame] = useState<GameRecord | null>(localGame)
-  const [gameLoading, setGameLoading] = useState(!localGame && Boolean(slug))
+  const servedGame = getServedGame(slug)
+  const [game, setGame] = useState<GameRecord | null>(servedGame || localGame)
+  const [gameLoading, setGameLoading] = useState(!servedGame && !localGame && Boolean(slug))
   const [relatedGames, setRelatedGames] = useState<GameRecord[]>([])
 
   /* ── state ── */
@@ -297,10 +300,10 @@ export default function GamePage() {
   /*  ALL DATA EFFECTS (unchanged business logic)                           */
   /* ═══════════════════════════════════════════════════════════════════════ */
 
-  useEffect(() => { setGame(localGame); setGameLoading(!localGame && Boolean(slug)) }, [localGame, slug])
+  useEffect(() => { setGame(servedGame || localGame); setGameLoading(!servedGame && !localGame && Boolean(slug)) }, [localGame, servedGame, slug])
 
   useEffect(() => {
-    if (!slug) return undefined
+    if (!slug || servedGame) return undefined
     let ignore = false
     async function loadGameDetails() {
       setGameLoading(true)
@@ -314,7 +317,7 @@ export default function GamePage() {
     }
     void loadGameDetails()
     return () => { ignore = true }
-  }, [localGame, slug])
+  }, [localGame, servedGame, slug])
 
   const similarSlugs = game?.similarGames
   useEffect(() => {
@@ -573,17 +576,6 @@ export default function GamePage() {
   /* ═══════════════════════════════════════════════════════════════════════ */
 
   const currentGame = game as GameRecord
-  const origin = typeof window !== 'undefined' ? window.location.origin : ''
-  const seoTitle = currentGame?.title ? `${currentGame.title} | PlayWise` : 'Game Details | PlayWise'
-  const seoDescription = currentGame?.description || currentGame?.heroTag || 'Compare price history and recommendations for this game on PlayWise.'
-  const seoImage = currentGame?.image || currentGame?.banner || null
-  const seoUrl = origin && currentGame?.slug ? `${origin}/games/${currentGame.slug}` : undefined
-  const seoJsonLd = currentGame ? {
-    '@context': 'https://schema.org', '@type': 'VideoGame', name: currentGame.title, description: seoDescription,
-    image: seoImage || undefined, genre: (currentGame.genre || currentGame.genres || []).filter(Boolean),
-    operatingSystem: (currentGame.supportedPlatforms || currentGame.platform || []).filter(Boolean),
-    aggregateRating: currentGame.averageRating && currentGame.externalRatingCount ? { '@type': 'AggregateRating', ratingValue: currentGame.averageRating, bestRating: 10, ratingCount: currentGame.externalRatingCount } : undefined
-  } : undefined
 
   const heroImage = currentGame.banner || currentGame.image || ''
   const platformLabels = (currentGame.supportedPlatforms?.length ? currentGame.supportedPlatforms : currentGame.platform || []).slice(0, 4)
@@ -626,7 +618,7 @@ export default function GamePage() {
 
   return (
     <>
-      <Seo title={seoTitle} description={seoDescription} image={seoImage} url={seoUrl} type="article" jsonLd={seoJsonLd} />
+      <Seo {...buildGameSeo(currentGame, window.location.origin)} />
 
       <div style={{ background: 'var(--deep)', minHeight: '100vh', fontFamily: "'Outfit', system-ui, sans-serif", color: 'var(--ds-text)', overflowX: 'hidden' }}>
 
@@ -803,7 +795,9 @@ export default function GamePage() {
                     boxShadow: '0 30px 70px rgba(0,0,0,0.5), 0 0 50px rgba(0,212,255,0.08)',
                     background: 'var(--card)',
                   }}>
-                  <div style={{ height: 220, background: heroImage ? `url('${heroImage}') center/cover` : 'var(--panel)' }} />
+                  {heroImage
+                    ? <img src={heroImage} alt="" style={{ display: 'block', width: '100%', height: 220, objectFit: 'cover' }} />
+                    : <div style={{ height: 220, background: 'var(--panel)' }} />}
                   <div style={{ padding: '20px 22px' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
                       <span style={{ fontSize: 9, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.16em', color: 'var(--cyan-tx)' }}>Best Deal</span>

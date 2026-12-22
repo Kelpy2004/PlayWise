@@ -13,7 +13,10 @@ import { initSentry } from './lib/sentry'
 
 initSentry()
 
-ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
+// a game page arrives with its text already in it, so keep that on screen until the app can draw the same page
+const pageReady = document.getElementById('served-game') ? import('./pages/GamePage').catch(() => {}) : Promise.resolve()
+
+void pageReady.then(() => ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
   <React.StrictMode>
     <HelmetProvider>
       <BrowserRouter>
@@ -27,4 +30,4 @@ ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
       </BrowserRouter>
     </HelmetProvider>
   </React.StrictMode>
-)
+))

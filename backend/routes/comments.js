@@ -5,6 +5,7 @@ const { ApiError, asyncHandler } = require('../lib/http')
 const { getPrisma, isDatabaseReady } = require('../lib/prisma')
 const { optionalAuth, requireAuth } = require('../middleware/auth')
 const { validateBody } = require('../middleware/validate')
+const { findUserByUsername } = require('../services/userAccounts')
 const { resolveGameIdentity } = require('../utils/gameResolver')
 const {
   addRuntimeComment,
@@ -15,7 +16,7 @@ const {
 const router = express.Router()
 
 const commentSchema = z.object({
-  username: z.string().trim().optional(),
+  username: z.string().trim().max(24).optional(),
   message: z.string().trim().min(1).max(600)
 })
 
@@ -180,6 +181,10 @@ router.post(
 
     if (!username) {
       throw new ApiError(400, 'Username is required for guest comments.')
+    }
+
+    if (!req.user && (await findUserByUsername(username))) {
+      throw new ApiError(409, 'That name belongs to a registered player. Log in to post as them, or pick another name.')
     }
 
     const commentPayload = {

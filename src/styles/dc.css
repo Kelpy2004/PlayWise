@@ -104,6 +104,16 @@ html[data-theme="light"] .pw {
 .pw .adminlink:hover { color:var(--cyan)!important; }
 .pw .admindanger:hover { color:var(--pink)!important; }
 
+/* ---- Privacy, terms and cookie pages --------------------------------------*/
+.pw .policy { max-width:760px; margin:0 auto; padding:46px 26px 0; line-height:1.65; color:var(--tx2); }
+.pw .policy h1 { font-family:var(--fd); font-size:clamp(34px,5vw,54px); line-height:1.05; font-weight:800; letter-spacing:-.04em; color:var(--tx); margin:0; }
+.pw .policy h2 { font-family:var(--fd); font-size:20px; font-weight:800; letter-spacing:-.02em; color:var(--tx); margin:38px 0 12px; }
+.pw .policy p { margin:0 0 12px; }
+.pw .policy ul { list-style:disc; margin:0; padding-left:22px; }
+.pw .policy li { margin-bottom:8px; }
+.pw .policy .policy-date { font-family:var(--fm); font-size:12px; margin:16px 0 22px; }
+.pw .policy .policy-intro { font-size:17px; color:var(--tx); }
+
 /* small screens, !important because the layout is set inline */
 @media (max-width: 1080px) {
   .pw .shell-header { position:relative!important; flex-wrap:wrap; gap:10px!important; padding:12px 16px 14px!important; }

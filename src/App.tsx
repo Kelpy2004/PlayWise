@@ -12,6 +12,7 @@ const GamesBrowsePage = lazy(() => import('./pages/GamesBrowsePage'))
 const HomePage = lazy(() => import('./pages/HomePage'))
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'))
 const OpenSourcePage = lazy(() => import('./pages/OpenSourcePage'))
+const PolicyPage = lazy(() => import('./pages/PolicyPage'))
 const TournamentsPage = lazy(() => import('./pages/TournamentsPage'))
 const DealsPage = lazy(() => import('./pages/DealsPage'))
 const NewsPage = lazy(() => import('./pages/NewsPage'))
@@ -75,6 +76,9 @@ export default function App() {
             <Route path="/tournaments" element={<TournamentsPage />} />
             <Route path="/deals" element={<DealsPage />} />
             <Route path="/news" element={<NewsPage />} />
+            <Route path="/privacy" element={<PolicyPage policy="privacy" />} />
+            <Route path="/terms" element={<PolicyPage policy="terms" />} />
+            <Route path="/cookies" element={<PolicyPage policy="cookies" />} />
             <Route path="/open-source.html" element={<LegacySimpleRedirect to="/open-source" />} />
             <Route path="/login" element={<AuthPage mode="login" />} />
             <Route path="/login.html" element={<LegacySimpleRedirect to="/login" />} />

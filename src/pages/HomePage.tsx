@@ -170,7 +170,7 @@ function TournCard({ t, onClick }: { t: TournVM; onClick: () => void }) {
 }
 
 const FEATURES = [
-  { color: 'var(--lime-tx)', ink: '#0b0a12', title: '7 stores, 1 screen', body: 'Steam, Epic, Xbox, GOG, EA, Ubisoft & GeForce NOW — unified.', icon: <><rect x="3" y="4" width="7" height="7" rx="1.5" /><rect x="14" y="4" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></> },
+  { color: 'var(--lime-tx)', ink: '#0b0a12', title: '4 stores, 1 screen', body: 'Deals from Steam, Epic, Xbox and Ubisoft in one place.', icon: <><rect x="3" y="4" width="7" height="7" rx="1.5" /><rect x="14" y="4" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></> },
   { color: 'var(--cyan-tx)', ink: '#0b0a12', title: 'Price-drop radar', body: 'Track any game and get pinged the moment it hits your price.', icon: <><path d="M3 17l5-5 4 3 8-9" /><path d="M21 6v5h-5" /></> },
   { color: 'var(--amber-tx)', ink: '#0b0a12', title: 'Never miss free', body: 'Every free game across stores, surfaced the day it drops.', icon: <path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9 6.8 19.2l1-5.8L3.5 9.2l5.9-.9z" /> },
   { color: 'var(--pink)', ink: '#fff', title: 'Live esports', body: 'Tournaments flagged LIVE the second the match goes on air.', icon: <><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" /><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" /><path d="M6 3h12v6a6 6 0 0 1-12 0z" /><path d="M9 21h6M12 15v6" /></> },
@@ -239,14 +239,14 @@ export default function HomePage() {
       <section id="top" style={{ maxWidth: 1280, margin: '0 auto', padding: '62px 26px 26px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 46 }}>
         <div style={{ flex: '1 1 460px', minWidth: 'min(100%,330px)' }}>
           <div className="rise" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontFamily: 'var(--fm)', fontSize: 12, fontWeight: 700, letterSpacing: '.1em', color: 'var(--tx)', background: 'var(--card,#1a1630)', border: '2px solid var(--bd,#f6f4ff)', borderRadius: 100, padding: '7px 14px', boxShadow: '3px 3px 0 var(--cyan)', transform: 'rotate(-1.5deg)' }}>
-            <span style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--lime)' }} />7 STORES · ONE SCREEN
+            <span style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--lime)' }} />4 STORES · ONE SCREEN
           </div>
           <h1 className="rise" style={{ fontFamily: 'var(--fd)', fontSize: 'clamp(46px,7vw,92px)', lineHeight: 0.92, fontWeight: 800, letterSpacing: '-.04em', margin: '22px 0 0', transitionDelay: '.05s' }}>
             STOP<br />
             <span style={{ display: 'inline-block', background: 'var(--lime)', color: '#0b0a12', padding: '0 .1em', marginTop: '.08em', border: '3px solid var(--bd)', boxShadow: '6px 6px 0 var(--hard)', transform: 'rotate(-1.5deg)' }}>SITE-HOPPING.</span>
           </h1>
           <p className="rise" style={{ fontSize: 'clamp(16px,1.8vw,19px)', color: 'var(--tx2,#aaa3c6)', maxWidth: '46ch', margin: '30px 0 0', lineHeight: 1.55, transitionDelay: '.1s' }}>
-            Every deal, free game, tournament and news drop — from Steam, Epic, Xbox &amp; 4 more stores, tracked live on one screen.
+            Deals and free games from Steam, Epic, Xbox and Ubisoft, with live tournaments and gaming news on the same screen.
           </p>
           <div className="rise" style={{ marginTop: 30, maxWidth: 540, transitionDelay: '.15s' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, background: 'var(--card,#1a1630)', border: '2.5px solid var(--bd,#f6f4ff)', borderRadius: 15, padding: '7px 7px 7px 16px', boxShadow: '6px 6px 0 var(--hard)' }}>

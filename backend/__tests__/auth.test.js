@@ -1,6 +1,6 @@
 const request = require('supertest')
 const { createTestApp, mountRoutes } = require('./helpers/setup')
-const { resetRuntimeStoreForTests, getDemoUsers } = require('../utils/runtimeStore')
+const { resetRuntimeStoreForTests } = require('../utils/runtimeStore')
 
 const TS = String(Date.now()).slice(-6)
 const unique = (base) => `${base}${TS}`
@@ -9,7 +9,6 @@ let app
 
 beforeAll(() => {
   resetRuntimeStoreForTests()
-  console.log('[auth.test] users after reset:', getDemoUsers().length)
   app = createTestApp()
   const authRoutes = require('../routes/auth')
   mountRoutes(app, { '/api/auth': authRoutes })
@@ -24,12 +23,6 @@ describe('POST /api/auth/register', () => {
         email: `test_${TS}@playwise.dev`,
         password: 'Str0ng!Pass'
       })
-
-    if (res.status !== 201) {
-      console.log('[auth.test] register failed:', res.status, JSON.stringify(res.body))
-      console.log('[auth.test] users at failure:', getDemoUsers().length, getDemoUsers().map(u => u.username))
-      console.log('[auth.test] DATABASE_URL:', JSON.stringify(process.env.DATABASE_URL))
-    }
 
     expect(res.status).toBe(201)
     expect(res.body).toHaveProperty('token')

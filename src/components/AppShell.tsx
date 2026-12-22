@@ -13,17 +13,6 @@ import AskPlayWise from './shell/AskPlayWise'
 
 const INTRO_FLAG = 'pw.intro.played'
 
-// Fallback strip shown until the live deals/tournaments/news load (or if offline).
-const TICKER_ITEMS: TickerItem[] = [
-  { label: '−85%', color: 'var(--lime)', text: 'Cyberpunk 2077 · Steam' },
-  { label: 'FREE', color: 'var(--cyan)', text: 'Fall Guys · Epic' },
-  { label: '−40%', color: 'var(--amber)', text: 'Elden Ring · GOG' },
-  { label: 'LIVE', color: 'var(--pink)', text: 'Valorant Champions' },
-  { label: '−60%', color: 'var(--lime)', text: "Baldur's Gate 3 · GOG" },
-  { label: '−75%', color: 'var(--cyan)', text: 'Hades II · Steam' },
-  { label: 'NEW', color: 'var(--amber)', text: 'NVIDIA driver 566' },
-]
-
 function DecorBg() {
   return (
     <div aria-hidden style={{ position: 'fixed', inset: 0, zIndex: 0, pointerEvents: 'none', overflow: 'hidden' }}>
@@ -137,9 +126,8 @@ function Header() {
 }
 
 function LiveTicker() {
-  // Cache-first: last-seen real strip shows instantly; hardcoded list is only the
-  // very-first-visit fallback.
-  const [items, setItems] = useState<TickerItem[]>(() => readCache<TickerItem[]>('ticker') ?? TICKER_ITEMS)
+  // Cache-first: last-seen real strip shows instantly.
+  const [items, setItems] = useState<TickerItem[]>(() => readCache<TickerItem[]>('ticker') ?? [])
   useEffect(() => {
     let ignore = false
     void (async () => {
@@ -154,10 +142,11 @@ function LiveTicker() {
         t.status === 'fulfilled' ? t.value : [],
         n.status === 'fulfilled' ? n.value : []
       )
-      if (built.length >= 4) { setItems(built); writeCache('ticker', built) }
+      if (built.length) { setItems(built); writeCache('ticker', built) }
     })()
     return () => { ignore = true }
   }, [])
+  if (!items.length) return null
   const row = [...items, ...items]
   return (
     <div style={{ position: 'relative', zIndex: 5, display: 'flex', alignItems: 'stretch', borderTop: '2px solid var(--line)', borderBottom: '2px solid var(--line)', background: 'var(--panel,#120f1f)', overflow: 'hidden' }}>

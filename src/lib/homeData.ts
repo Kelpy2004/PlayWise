@@ -1,6 +1,5 @@
-// Data helpers for the new PlayWise homepage (ported from the Claude Design VM
-// logic). Maps real API records to the view-model the design markup expects, and
-// supplies representative fallback data when the API is empty/unreachable.
+// Data helpers for the PlayWise homepage (ported from the design prototype's view
+// logic). Maps real API records to the view-model the design markup expects.
 
 import type { DealRecord, NewsItem, TournamentRecord } from '../types/api'
 import type { GameRecord } from '../types/catalog'
@@ -56,6 +55,18 @@ function humanize(slug?: string | null): string {
     .filter(Boolean)
     .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
     .join(' ')
+}
+
+export function fmtMoney(amount: number, currency: string): string {
+  try {
+    return new Intl.NumberFormat('en', {
+      style: 'currency',
+      currency: currency || 'USD',
+      maximumFractionDigits: amount >= 100 ? 0 : 2,
+    }).format(amount)
+  } catch {
+    return `$${amount.toFixed(2)}`
+  }
 }
 
 // ---- relative-time helpers -------------------------------------------------
@@ -140,8 +151,8 @@ export function mapDeals(deals: DealRecord[], covers: CoverMap = {}): DealVM[] {
       storeColor: storeColor(d.store),
       badge: isFree ? 'FREE' : `−${d.discountPct ?? 0}%`,
       badgeColor: isFree ? '#1fd7ff' : '#caff3f',
-      priceText: isFree ? 'Free' : `$${deal.toFixed(2)}`,
-      origText: orig ? `$${orig.toFixed(2)}` : '',
+      priceText: isFree ? 'Free' : fmtMoney(deal, d.currency),
+      origText: orig ? fmtMoney(orig, d.currency) : '',
       url: d.url,
       gameSlug: d.gameSlug,
     }
@@ -243,88 +254,6 @@ export function mapNews(news: NewsItem[], now = Date.now()): NewsVM[] {
   }))
 }
 
-// ---- representative fallback (used only when the API returns nothing) -------
-export function fallbackDeals(): DealVM[] {
-  const raw = [
-    { title: 'Cyberpunk 2077', store: 'Steam', dealPrice: 8.99, originalPrice: 59.99, discountPct: 85, isFree: false },
-    { title: "Baldur's Gate 3", store: 'GOG', dealPrice: 35.99, originalPrice: 59.99, discountPct: 40, isFree: false },
-    { title: 'Elden Ring', store: 'Steam', dealPrice: 29.99, originalPrice: 59.99, discountPct: 50, isFree: false },
-    { title: 'Red Dead Redemption 2', store: 'Steam', dealPrice: 19.79, originalPrice: 59.99, discountPct: 67, isFree: false },
-    { title: 'Fall Guys', store: 'Epic', dealPrice: 0, originalPrice: 19.99, discountPct: 100, isFree: true },
-    { title: 'Forza Horizon 5', store: 'Xbox', dealPrice: 23.09, originalPrice: 59.99, discountPct: 61, isFree: false },
-    { title: 'Hades II', store: 'Steam', dealPrice: 24.49, originalPrice: 29.99, discountPct: 18, isFree: false },
-    { title: 'It Takes Two', store: 'EA', dealPrice: 9.99, originalPrice: 39.99, discountPct: 75, isFree: false },
-    { title: 'Star Wars Outlaws', store: 'Ubisoft', dealPrice: 35.99, originalPrice: 59.99, discountPct: 40, isFree: false },
-    { title: 'Control Ultimate Edition', store: 'Epic', dealPrice: 0, originalPrice: 29.99, discountPct: 100, isFree: true },
-    { title: 'Hollow Knight', store: 'GOG', dealPrice: 3.74, originalPrice: 14.99, discountPct: 75, isFree: false },
-    { title: 'Phantom Liberty', store: 'GOG', dealPrice: 20.99, originalPrice: 29.99, discountPct: 30, isFree: false },
-  ]
-  return raw.map((d, i) => ({
-    title: d.title,
-    cover: coverFor(i),
-    store: d.store,
-    storeColor: storeColor(d.store),
-    badge: d.isFree ? 'FREE' : `−${d.discountPct}%`,
-    badgeColor: d.isFree ? '#1fd7ff' : '#caff3f',
-    priceText: d.isFree ? 'Free' : `$${d.dealPrice.toFixed(2)}`,
-    origText: `$${d.originalPrice.toFixed(2)}`,
-  }))
-}
-
-export function fallbackTourns(now = Date.now()): TournVM[] {
-  const H = 3600000
-  const raw = [
-    { title: 'Valorant Champions 2026', game: 'Valorant', offset: -1 * H, status: 'LIVE_NOW' },
-    { title: 'CS2 Major Playoffs', game: 'Counter-Strike 2', offset: 0.5 * H, status: 'LIVE_NOW' },
-    { title: 'Apex Pro League Finals', game: 'Apex Legends', offset: 30 * H, status: 'UPCOMING' },
-    { title: 'Rocket League RLCS', game: 'Rocket League', offset: 52 * H, status: 'UPCOMING' },
-    { title: 'Street Fighter 6 Capcom Cup', game: 'Street Fighter 6', offset: 22 * H, status: 'UPCOMING' },
-    { title: 'Fortnite FNCS Grand Finals', game: 'Fortnite', offset: 76 * H, status: 'UPCOMING' },
-    { title: 'Dota 2 Riyadh Masters', game: 'Dota 2', offset: 120 * H, status: 'UPCOMING' },
-    { title: 'League Worlds Qualifier', game: 'League of Legends', offset: 168 * H, status: 'UPCOMING' },
-  ]
-  return raw.map((t, i) => {
-    const live = t.status === 'LIVE_NOW'
-    const startsAt = new Date(now + t.offset).toISOString()
-    return {
-      title: t.title,
-      game: t.game,
-      cover: coverFor(i, 2),
-      live,
-      when: live ? 'LIVE NOW' : fmtDM(startsAt),
-      rel: live ? 'On air now' : relFuture(startsAt, now),
-      statusColor: live ? '#ff2e6e' : 'rgba(0,0,0,.55)',
-      statusLabel: live ? 'LIVE' : 'UPCOMING',
-      startsAt,
-    }
-  })
-}
-
-export function fallbackNews(now = Date.now()): NewsVM[] {
-  const H = 3600000
-  const raw = [
-    { title: 'Steam Summer Sale goes live with record discounts', source: 'Steam', offset: 3 * H },
-    { title: 'Epic gives away Control plus two indies this week', source: 'Epic', offset: 6 * H },
-    { title: 'NVIDIA launches DLSS 4 with multi-frame generation', source: 'NVIDIA', offset: 20 * H },
-    { title: 'Xbox Game Pass adds six day-one titles in July', source: 'Xbox', offset: 25 * H },
-    { title: "Ubisoft reveals the next Assassin's Creed chapter", source: 'Ubisoft', offset: 47 * H },
-    { title: 'EA Play drops three sports titles into the vault', source: 'EA', offset: 50 * H },
-    { title: 'GeForce NOW adds 25 games and an Ultimate upgrade', source: 'NVIDIA', offset: 74 * H },
-    { title: 'Steam Deck OLED gets a surprise summer price cut', source: 'Steam', offset: 100 * H },
-  ]
-  return raw.map((n, i) => {
-    const publishedAt = new Date(now - n.offset).toISOString()
-    return {
-      title: n.title,
-      source: n.source,
-      cover: coverFor(i, 4),
-      srcColor: storeColor(n.source),
-      time: relPast(publishedAt, now),
-      publishedAt,
-    }
-  })
-}
-
 // Seeded sample of n items — fresh per visit but stable within it.
 export function seededPick<T>(arr: T[], seed: number, n: number): T[] {
   const a = [...arr]
@@ -336,15 +265,3 @@ export function seededPick<T>(arr: T[], seed: number, n: number): T[] {
   }
   return a.slice(0, n)
 }
-
-// ---- Time Machine (representative price history) ----------------------------
-export const TM_MONTHS = ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun']
-
-export const PRICE_HISTORY: Record<string, number[]> = {
-  'Cyberpunk 2077': [59.99, 59.99, 49.99, 49.99, 39.99, 29.99, 29.99, 24.99, 19.99, 14.99, 11.99, 8.99],
-  'Elden Ring': [59.99, 59.99, 59.99, 49.99, 49.99, 47.99, 41.99, 41.99, 35.99, 35.99, 29.99, 29.99],
-  "Baldur's Gate 3": [59.99, 59.99, 59.99, 59.99, 53.99, 53.99, 47.99, 47.99, 41.99, 41.99, 38.99, 35.99],
-  'Red Dead Redemption 2': [59.99, 49.99, 44.99, 39.99, 33.99, 29.99, 29.99, 24.99, 23.99, 21.99, 19.79, 19.79],
-}
-
-export const TM_GAMES = Object.keys(PRICE_HISTORY)

@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 
 import { api } from '../../lib/api'
 import {
-  PRICE_HISTORY,
+  fmtMoney,
   mapNews,
   mapTourns,
   relPast,
@@ -31,33 +31,8 @@ interface TMGame {
   regular: number | null
 }
 
-function fmtMoney(amount: number, currency: string): string {
-  try {
-    return new Intl.NumberFormat('en', {
-      style: 'currency',
-      currency: currency || 'USD',
-      maximumFractionDigits: amount >= 100 ? 0 : 2,
-    }).format(amount)
-  } catch {
-    return `$${amount.toFixed(2)}`
-  }
-}
-
 function shortDate(t: number): string {
   return new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
-}
-
-// Dev fallback: turn the representative PRICE_HISTORY table into TMGame shapes.
-function fallbackTMGames(): TMGame[] {
-  const now = Date.now()
-  return Object.entries(PRICE_HISTORY).map(([title, data]) => ({
-    slug: title.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
-    title,
-    image: null,
-    currency: 'USD',
-    regular: data[0],
-    points: data.map((amount, i) => ({ t: now - (data.length - 1 - i) * 30 * DAY, amount })),
-  }))
 }
 
 export default function TimeMachine() {
@@ -147,17 +122,8 @@ export default function TimeMachine() {
             setProbing(false) // first game is enough to render
           }
         }
-        if (!ignore && collected.length < 2) {
-          const fb = fallbackTMGames()
-          setGames(fb)
-          setSel((cur) => cur || fb[0]?.slug || '')
-        }
       } catch {
-        if (!ignore) {
-          const fb = fallbackTMGames()
-          setGames(fb)
-          setSel((cur) => cur || fb[0]?.slug || '')
-        }
+        // without price history the picker shows its empty message
       } finally {
         if (!ignore) setProbing(false)
       }
@@ -451,7 +417,7 @@ export default function TimeMachine() {
                 <span style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--vio)', animation: 'pw-blink 1s ease-in-out infinite' }} />finding games with price history…
               </span>
             ) : (
-              games.map(gameChip)
+              games.length ? games.map(gameChip) : <span style={{ fontFamily: 'var(--fm)', fontSize: 12, color: 'var(--tx3,#736c92)', padding: '7px 4px 22px' }}>Price history isn't available right now. Try again in a few minutes.</span>
             )}
           </div>
 
@@ -480,7 +446,7 @@ export default function TimeMachine() {
           {game && tab === 'tournaments' && (
             <div style={{ padding: '18px 24px 24px' }}>
               {gameTourns === null ? loadingTab : gameTourns.length === 0 ? (
-                emptyTab(`No open brackets for ${game.title} right now — we watch start.gg, FACEIT, Battlefy & Discord around the clock.`, 'Browse all tournaments →', '/tournaments')
+                emptyTab(`No events for ${game.title} right now. We check start.gg, FACEIT and PandaScore.`, 'Browse all tournaments →', '/tournaments')
               ) : (
                 <div style={{ display: 'flex', flexWrap: 'wrap-reverse', gap: 26, alignItems: 'center' }}>
                   <div style={{ flex: '1 1 320px', minWidth: 280, background: 'var(--card2,#221c3c)', border: '2.5px solid var(--bd,#f6f4ff)', borderRadius: 18, padding: 20, boxShadow: '5px 5px 0 var(--hard)' }}>

@@ -1,9 +1,9 @@
 // Tiny stale-while-revalidate cache for API view-data.
 //
 // Returning visitors read the last-seen *real* value instantly (so first paint
-// shows real numbers/games/covers, not a mock), then the caller refreshes in the
+// shows real numbers/games/covers), then the caller refreshes in the
 // background and writes the fresh value back. Fails safe: any storage/parse error
-// just returns null, so the caller falls back to its representative mock.
+// just returns null, and the caller shows its loading state.
 
 const PREFIX = 'pw.cache.'
 

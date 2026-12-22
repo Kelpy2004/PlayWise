@@ -23,6 +23,7 @@ interface DealItem {
   price: number
   pop: number
   cover: string
+  image: string | null
   badge: string
   badgeColor: string
   priceText: string
@@ -81,6 +82,7 @@ function toItem(d: DealRecord, i: number): DealItem {
     price,
     pop,
     cover: GRADS[i % GRADS.length],
+    image: d.imageUrl || null,
     badge: isFree ? 'FREE' : `−${discountPct}%`,
     badgeColor: isFree ? '#1fd7ff' : '#caff3f',
     priceText: isFree ? 'Free' : fmtMoney(price, d.currency),
@@ -483,10 +485,16 @@ export default function DealsPage() {
               {sec.deals.map((item) => (
                 <div key={item.id} className="dealc" style={withVar({ display: 'flex', flexDirection: 'column', ...card, borderRadius: 16, overflow: 'hidden', boxShadow: '4px 5px 0 var(--hard)' }, '--sc', item.accent)}>
                   <div style={{ position: 'relative', height: 150, background: item.cover, overflow: 'hidden', borderBottom: '2.5px solid var(--bd,#f6f4ff)' }}>
-                    <div style={{ position: 'absolute', inset: 0, backgroundImage: 'radial-gradient(rgba(0,0,0,.22) 1.4px,transparent 1.5px)', backgroundSize: '11px 11px' }} />
-                    <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 14, textAlign: 'center' }}>
-                      <span style={{ fontFamily: 'var(--fd)', fontWeight: 800, fontSize: 19, lineHeight: 1, color: 'rgba(255,255,255,.96)', letterSpacing: '-.01em', textShadow: '2px 2px 0 rgba(0,0,0,.3)', maxHeight: '100%', overflow: 'hidden' }}>{item.title}</span>
-                    </div>
+                    {item.image ? (
+                      <img src={item.image} alt="" loading="lazy" decoding="async" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
+                    ) : (
+                      <>
+                        <div style={{ position: 'absolute', inset: 0, backgroundImage: 'radial-gradient(rgba(0,0,0,.22) 1.4px,transparent 1.5px)', backgroundSize: '11px 11px' }} />
+                        <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 14, textAlign: 'center' }}>
+                          <span style={{ fontFamily: 'var(--fd)', fontWeight: 800, fontSize: 19, lineHeight: 1, color: 'rgba(255,255,255,.96)', letterSpacing: '-.01em', textShadow: '2px 2px 0 rgba(0,0,0,.3)', maxHeight: '100%', overflow: 'hidden' }}>{item.title}</span>
+                        </div>
+                      </>
+                    )}
                     <span style={{ position: 'absolute', top: 9, right: 9, fontFamily: 'var(--fd)', fontWeight: 800, fontSize: 12.5, color: '#0b0a12', background: item.badgeColor, border: '2px solid var(--bd,#f6f4ff)', borderRadius: 8, padding: '3px 8px', boxShadow: '2px 2px 0 rgba(0,0,0,.35)', transform: 'rotate(3deg)' }}>{item.badge}</span>
                     {item.leavingSoon && (
                       <span style={{ position: 'absolute', top: 9, left: 9, display: 'inline-flex', alignItems: 'center', gap: 5, fontFamily: 'var(--fm)', fontWeight: 700, fontSize: 9.5, letterSpacing: '.04em', color: '#fff', background: 'var(--pink)', border: '2px solid var(--bd,#f6f4ff)', borderRadius: 7, padding: '3px 7px' }}>

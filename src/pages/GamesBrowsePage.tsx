@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 
 import LoadNotice, { type LoadState } from '../components/LoadNotice'
 import { api } from '../lib/api'
+import { clickable } from '../lib/clickable'
 import { coverHasBakedTitle } from '../lib/coverTitles'
 import { useShell } from '../context/ShellContext'
 import {
@@ -91,7 +92,7 @@ function StackCard({ g, accent, onClick }: { g: Game; accent: string; onClick: (
   const nameInArt = Boolean(g.image) && coverHasBakedTitle(g.slug)
   return (
     <div style={{ flex: '0 0 196px' }}>
-      <div className="gcard" onClick={onClick} aria-label={g.title} title={g.title} style={{ height: '100%', ...card, borderRadius: 16, overflow: 'hidden', boxShadow: '4px 5px 0 var(--hard)' }}>
+      <div className="gcard" {...clickable(onClick)} aria-label={g.title} title={g.title} style={{ height: '100%', ...card, borderRadius: 16, overflow: 'hidden', boxShadow: '4px 5px 0 var(--hard)' }}>
         <div style={{ position: 'relative', height: 150, overflow: 'hidden', borderBottom: '2.5px solid var(--bd,#f6f4ff)', ...coverStyle(g) }}>
           {/* Never paint the title over real cover art — only use it as the placeholder when there's no image. */}
           {!g.image && (
@@ -288,7 +289,7 @@ export default function GamesBrowsePage() {
           {!spotlight ? <p style={{ fontSize: 14, color: 'var(--tx2,#aaa3c6)', margin: 0 }}>Nothing from the last two years matches.</p> : <div style={{ display: 'flex', flexWrap: 'wrap', gap: 18 }}>
             {/* spotlight #1 */}
             <div style={{ flex: '1 1 360px', minWidth: 300, display: 'flex', gap: 18, ...card, borderRadius: 20, boxShadow: '9px 9px 0 var(--lime)', padding: 18 }}>
-              <div onClick={() => go(spotlight.slug)} style={{ flex: '0 0 150px', minWidth: 130, position: 'relative', borderRadius: 14, border: '3px solid var(--bd,#f6f4ff)', boxShadow: '5px 5px 0 var(--hard)', overflow: 'hidden', cursor: 'pointer', transform: 'rotate(-1.5deg)', ...coverStyle(spotlight) }}>
+              <div {...clickable(() => go(spotlight.slug))} style={{ flex: '0 0 150px', minWidth: 130, position: 'relative', borderRadius: 14, border: '3px solid var(--bd,#f6f4ff)', boxShadow: '5px 5px 0 var(--hard)', overflow: 'hidden', cursor: 'pointer', transform: 'rotate(-1.5deg)', ...coverStyle(spotlight) }}>
                 {!spotlight.image && <div style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', padding: 12 }}><span style={{ fontFamily: 'var(--fd)', fontWeight: 900, fontSize: 20, color: 'rgba(255,255,255,.96)', textAlign: 'center', lineHeight: 0.95, textShadow: '2px 2px 0 rgba(0,0,0,.35)' }}>{spotlight.title}</span></div>}
                 <span style={{ position: 'absolute', top: 8, left: 8, fontFamily: 'var(--fd)', fontWeight: 900, fontSize: 22, color: '#0b0a12', background: 'var(--lime)', border: '2px solid var(--bd,#f6f4ff)', borderRadius: 9, padding: '2px 9px', boxShadow: '2px 2px 0 rgba(0,0,0,.35)' }}>#1</span>
               </div>

@@ -5,6 +5,7 @@ const { ApiError, asyncHandler } = require('../lib/http')
 const { getPrisma, isDatabaseReady } = require('../lib/prisma')
 const { requireAuth } = require('../middleware/auth')
 const { validateBody } = require('../middleware/validate')
+const { deleteAccount, exportAccount, loadAccountOverview } = require('../services/accountData')
 const { resolveGameIdentity } = require('../utils/gameResolver')
 const {
   addRuntimeFavorite,
@@ -53,9 +54,46 @@ const tournamentSubscriptionUpdateSchema = z.object({
   isActive: z.boolean().optional()
 })
 
+const deleteAccountSchema = z.object({ username: z.string() })
+
 function normalizeEmail(email) {
   return String(email || '').trim().toLowerCase()
 }
+
+function requireDatabase(_req, _res, next) {
+  next(isDatabaseReady() ? undefined : new ApiError(503, 'This needs the database, which is not available right now.'))
+}
+
+router.get(
+  '/me/overview',
+  requireAuth,
+  asyncHandler(async (req, res) => {
+    res.json(await loadAccountOverview(req.user.id))
+  })
+)
+
+router.get(
+  '/me/export',
+  requireAuth,
+  requireDatabase,
+  asyncHandler(async (req, res) => {
+    res.json(await exportAccount(req.user.id))
+  })
+)
+
+router.delete(
+  '/me',
+  requireAuth,
+  requireDatabase,
+  validateBody(deleteAccountSchema),
+  asyncHandler(async (req, res) => {
+    if (req.validatedBody.username !== req.user.username) {
+      throw new ApiError(400, 'That is not your username, so nothing was deleted.')
+    }
+    await deleteAccount(req.user.id)
+    res.json({ ok: true })
+  })
+)
 
 router.get(
   '/me/favorites',

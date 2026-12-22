@@ -117,8 +117,8 @@ function Header() {
 
       {user ? (
         <>
-          <span className="wide-only" style={{ font: 'inherit', fontSize: 13.5, fontWeight: 700, color: 'var(--tx,#f6f4ff)', background: 'var(--card,#1a1630)', border: '2px solid var(--line2,#3a3460)', borderRadius: 11, padding: '9px 15px' }}>{user.username}</span>
-          <button className="press" onClick={() => { void trackEvent({ category: 'auth', action: 'logout', label: user.username }, token); logout() }} style={{ font: 'inherit', fontSize: 13.5, fontWeight: 700, color: 'var(--tx,#f6f4ff)', background: 'var(--card,#1a1630)', border: '2px solid var(--bd,#f6f4ff)', borderRadius: 11, padding: '9px 15px', cursor: 'pointer', boxShadow: '2px 2px 0 var(--hard)', transition: 'transform .1s,box-shadow .1s' }}>Log out</button>
+          <Link to="/account" className="chip" aria-label={`Your account, ${user.username}`} style={{ fontSize: 13.5, fontWeight: 700, color: 'var(--tx,#f6f4ff)', background: 'var(--card,#1a1630)', border: '2px solid var(--line2,#3a3460)', borderRadius: 11, padding: '9px 15px', textDecoration: 'none', maxWidth: 150, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{user.username}</Link>
+          <button className="press wide-only" onClick={() => { void trackEvent({ category: 'auth', action: 'logout', label: user.username }, token); logout() }} style={{ font: 'inherit', fontSize: 13.5, fontWeight: 700, color: 'var(--tx,#f6f4ff)', background: 'var(--card,#1a1630)', border: '2px solid var(--bd,#f6f4ff)', borderRadius: 11, padding: '9px 15px', cursor: 'pointer', boxShadow: '2px 2px 0 var(--hard)', transition: 'transform .1s,box-shadow .1s' }}>Log out</button>
         </>
       ) : (
         <>

@@ -31,7 +31,7 @@ The API runs on a free plan, so the first load can be slow if the server was asl
 - Collects deals and free games from Steam, Epic, Xbox and Ubisoft.
 - Lists live and upcoming tournaments from start.gg, FACEIT and PandaScore, with email reminders before they start.
 - Pulls gaming news from Steam, Xbox, NVIDIA, Epic, Ubisoft and EA into one feed.
-- Lets you search about 7,000 games, keep a wishlist, react to games and comment on game pages.
+- Lets you search about 7,000 games, keep a wishlist, react to games and comment on game pages. An account page lists the wishlist and alerts, and lets people download or delete their data.
 - Answers questions about games through an assistant backed by Gemini, with built-in replies when no key is set.
 - Supports email and password sign-in, plus Google, Microsoft and Apple once their keys are added.
 

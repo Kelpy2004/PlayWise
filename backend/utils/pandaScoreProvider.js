@@ -1,5 +1,6 @@
 const { env } = require('../lib/env')
 const { logger } = require('../lib/logger')
+const { inferTournamentStatus } = require('./tournamentStatus')
 
 const PANDASCORE_API_BASE = 'https://api.pandascore.co'
 
@@ -62,17 +63,6 @@ const PANDASCORE_TO_SLUG = {
   'ea-sports-fc-online': 'ea-sports-fc'
 }
 
-function inferStatus(beginAt, endAt) {
-  const now = Date.now()
-  const start = beginAt ? new Date(beginAt).getTime() : NaN
-  const end = endAt ? new Date(endAt).getTime() : NaN
-
-  if (Number.isFinite(start) && start > now) return 'UPCOMING'
-  if (Number.isFinite(start) && start <= now && (!Number.isFinite(end) || end > now)) return 'LIVE_NOW'
-  if (Number.isFinite(end) && end <= now) return 'ENDED'
-  return 'UPCOMING'
-}
-
 function mapPandaScoreTournament(item) {
   const videogameSlug = String(item?.videogame?.slug || '').toLowerCase()
   const gameSlug = PANDASCORE_TO_SLUG[videogameSlug] || videogameSlug || null
@@ -91,8 +81,8 @@ function mapPandaScoreTournament(item) {
     slug: `pandascore-${item?.id || ''}`,
     title: title.trim(),
     gameSlug,
-    status: inferStatus(beginAt, endAt),
-    startsAt: beginAt || new Date().toISOString(),
+    status: inferTournamentStatus({ startsAt: beginAt, endsAt: endAt }),
+    startsAt: beginAt,
     endsAt: endAt,
     metadata: {
       provider: 'pandascore',

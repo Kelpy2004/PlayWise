@@ -4,21 +4,10 @@ const { logger } = require('../lib/logger')
 const { loadProviderTournaments } = require('./tournamentProvider')
 const { loadFaceitTournaments } = require('./faceitProvider')
 const { loadPandaScoreTournaments } = require('./pandaScoreProvider')
+const { OPEN_ENDED_MS, inferTournamentStatus } = require('./tournamentStatus')
 
-function inferTournamentStatus(tournament, now = new Date()) {
-  const start = new Date(tournament.startsAt)
-  const end = tournament.endsAt ? new Date(tournament.endsAt) : null
-
-  if (!Number.isNaN(start.getTime()) && start <= now && (!end || end > now)) {
-    return 'LIVE_NOW'
-  }
-
-  if (end && !Number.isNaN(end.getTime()) && end <= now) {
-    return 'ENDED'
-  }
-
-  return 'UPCOMING'
-}
+const PROVIDER_CACHE_MS = 2 * 60 * 1000
+const providerCache = new Map()
 
 function normalizeQuery(value) {
   return String(value || '')
@@ -28,10 +17,10 @@ function normalizeQuery(value) {
     .replace(/^-+|-+$/g, '')
 }
 
-function formatTournamentRow(row, inferredStatus) {
+function formatTournamentRow(row, now) {
   return {
     ...row,
-    status: inferredStatus,
+    status: inferTournamentStatus(row, now),
     startsAt: row.startsAt.toISOString(),
     endsAt: row.endsAt ? row.endsAt.toISOString() : null,
     createdAt: row.createdAt.toISOString(),
@@ -39,154 +28,120 @@ function formatTournamentRow(row, inferredStatus) {
   }
 }
 
-async function syncProviderTournaments(prisma, providerTournaments) {
-  if (!providerTournaments.length) return
-  await Promise.all(
-    providerTournaments.map((entry) =>
-      prisma.tournament.upsert({
-        where: { slug: entry.slug },
-        update: {
-          title: entry.title,
-          gameSlug: entry.gameSlug || null,
-          status: entry.status,
-          startsAt: new Date(entry.startsAt),
-          endsAt: entry.endsAt ? new Date(entry.endsAt) : null,
-          metadata: entry.metadata || null
-        },
-        create: {
-          slug: entry.slug,
-          title: entry.title,
-          gameSlug: entry.gameSlug || null,
-          status: entry.status,
-          startsAt: new Date(entry.startsAt),
-          endsAt: entry.endsAt ? new Date(entry.endsAt) : null,
-          metadata: entry.metadata || null
-        }
-      })
-    )
-  )
+function mergeTournaments(...lists) {
+  const bySlug = new Map()
+  for (const entry of lists.flat()) {
+    if (entry.slug && !bySlug.has(entry.slug)) bySlug.set(entry.slug, entry)
+  }
+  return [...bySlug.values()]
 }
 
-async function loadAllProviderTournaments(options = {}) {
-  const providerOpts = { gameQuery: options.gameQuery || null, limit: options.limit }
+async function syncProviderTournaments(prisma, providerTournaments) {
+  const results = await Promise.allSettled(
+    providerTournaments.map((entry) => {
+      const fields = {
+        title: entry.title,
+        gameSlug: entry.gameSlug || null,
+        status: entry.status,
+        startsAt: new Date(entry.startsAt),
+        endsAt: entry.endsAt ? new Date(entry.endsAt) : null,
+        metadata: entry.metadata || undefined
+      }
+      return prisma.tournament.upsert({
+        where: { slug: entry.slug },
+        update: fields,
+        create: { slug: entry.slug, ...fields }
+      })
+    })
+  )
 
-  const [startgg, faceit, pandascore] = await Promise.allSettled([
-    loadProviderTournaments(providerOpts),
-    loadFaceitTournaments(providerOpts),
-    loadPandaScoreTournaments(providerOpts)
+  const failed = results.filter((result) => result.status === 'rejected')
+  if (failed.length) {
+    logger.warn({ error: failed[0].reason, count: failed.length }, 'Some tournaments could not be saved')
+  }
+}
+
+async function fetchProviderTournaments(gameQuery) {
+  // each loader logs its own failure and returns an empty list
+  const batches = await Promise.all([
+    loadProviderTournaments({ gameQuery }),
+    loadFaceitTournaments({ gameQuery }),
+    loadPandaScoreTournaments({ gameQuery })
   ])
+  const tournaments = mergeTournaments(...batches).filter((entry) => entry.startsAt && entry.status !== 'ENDED')
 
-  const all = []
-  if (startgg.status === 'fulfilled') all.push(...startgg.value)
-  else logger.debug({ error: startgg.reason }, 'start.gg provider failed')
+  if (isDatabaseReady()) await syncProviderTournaments(getPrisma(), tournaments)
+  return tournaments
+}
 
-  if (faceit.status === 'fulfilled') all.push(...faceit.value)
-  else logger.debug({ error: faceit.reason }, 'FACEIT provider failed')
+// one page view asks for tournaments several times, and start.gg limits calls per minute
+function getProviderTournaments(gameQuery) {
+  const now = Date.now()
+  for (const [key, entry] of providerCache) {
+    if (entry.expiresAt <= now) providerCache.delete(key)
+  }
 
-  if (pandascore.status === 'fulfilled') all.push(...pandascore.value)
-  else logger.debug({ error: pandascore.reason }, 'PandaScore provider failed')
+  const key = gameQuery.toLowerCase()
+  if (!providerCache.has(key)) {
+    providerCache.set(key, { result: fetchProviderTournaments(gameQuery), expiresAt: now + PROVIDER_CACHE_MS })
+  }
+  return providerCache.get(key).result
+}
 
-  // Deduplicate by slug
-  const seen = new Set()
-  return all.filter((t) => {
-    const key = t.slug
-    if (!key || seen.has(key)) return false
-    seen.add(key)
-    return true
-  })
+function loadWithoutDatabase(providerTournaments, normalizedQuery, limit) {
+  const seeds = seedTournaments
+    .map((entry) => ({ ...entry, status: inferTournamentStatus(entry) }))
+    .filter((entry) => entry.status !== 'ENDED')
+    .filter((entry) =>
+      normalizeQuery(entry.title).includes(normalizedQuery) || normalizeQuery(entry.gameSlug).includes(normalizedQuery)
+    )
+
+  return mergeTournaments(providerTournaments, seeds)
+    .sort((a, b) => new Date(a.startsAt) - new Date(b.startsAt))
+    .slice(0, limit)
 }
 
 async function loadTournaments(options = {}) {
   const queryText = String(options.gameQuery || '').trim()
   const normalizedQuery = normalizeQuery(queryText)
-  const providerTournaments = await loadAllProviderTournaments({
-    gameQuery: queryText || null,
-    limit: options.limit
-  })
+  const limit = Math.min(300, Number(options.limit) || 80)
+  const providerTournaments = await getProviderTournaments(queryText)
 
-  const localFallback = () => {
-    const localTournaments = seedTournaments
-      .map((entry) => ({
-        ...entry,
-        status: inferTournamentStatus(entry)
-      }))
-      .filter((entry) => {
-        if (!normalizedQuery) return true
-        const title = normalizeQuery(entry.title)
-        const gameSlug = normalizeQuery(entry.gameSlug)
-        return title.includes(normalizedQuery) || gameSlug.includes(normalizedQuery)
-      })
-    return mergeTournaments(providerTournaments, localTournaments)
+  if (!isDatabaseReady()) return loadWithoutDatabase(providerTournaments, normalizedQuery, limit)
+
+  const now = new Date()
+  const notOver = {
+    OR: [{ endsAt: { gt: now } }, { endsAt: null, startsAt: { gt: new Date(now.getTime() - OPEN_ENDED_MS) } }]
   }
-
-  if (!isDatabaseReady()) {
-    return localFallback()
+  const matchesQuery = {
+    OR: [
+      { title: { contains: queryText, mode: 'insensitive' } },
+      { gameSlug: { contains: normalizedQuery, mode: 'insensitive' } },
+      { slug: { in: providerTournaments.map((entry) => entry.slug) } }
+    ]
   }
 
   try {
-    const prisma = getPrisma()
-    await syncProviderTournaments(prisma, providerTournaments)
-    const providerSlugs = providerTournaments.map((entry) => entry.slug).filter(Boolean)
-
-    const rows = await prisma.tournament.findMany({
-      where: normalizedQuery
-        ? {
-            OR: [
-              { title: { contains: queryText, mode: 'insensitive' } },
-              { gameSlug: { contains: normalizedQuery, mode: 'insensitive' } },
-              { gameSlug: { contains: queryText, mode: 'insensitive' } },
-              ...(providerSlugs.length ? [{ slug: { in: providerSlugs } }] : [])
-            ]
-          }
-        : undefined,
-      orderBy: [{ startsAt: 'desc' }],
-      take: Math.max(10, Math.min(300, Number(options.limit) || 80))
-    })
-
-    const now = new Date()
-    const updates = []
-    const tournaments = rows.map((row) => {
-      const inferred = inferTournamentStatus(row, now)
-      if (row.status !== inferred) {
-        updates.push(
-          prisma.tournament.update({
-            where: { id: row.id },
-            data: { status: inferred }
-          })
-        )
-      }
-      return formatTournamentRow(row, inferred)
-    })
-
-    if (updates.length) {
-      await prisma.$transaction(updates)
-    }
-
-    const STATUS_PRIORITY = { LIVE_NOW: 0, UPCOMING: 1, ENDED: 2 }
-    tournaments.sort((a, b) => {
-      const pa = STATUS_PRIORITY[a.status] ?? 2
-      const pb = STATUS_PRIORITY[b.status] ?? 2
-      if (pa !== pb) return pa - pb
-      return new Date(a.startsAt) - new Date(b.startsAt)
-    })
-
-    const requestedLimit = Number(options.limit) || 80
-    return tournaments.slice(0, requestedLimit)
+    const conditions = normalizedQuery ? [notOver, matchesQuery] : [notOver]
+    const { tournament } = getPrisma()
+    // newest start first for live ones, or leagues that run all year would bury tonight's matches
+    const [live, upcoming] = await Promise.all([
+      tournament.findMany({
+        where: { AND: [...conditions, { startsAt: { lte: now } }] },
+        orderBy: { startsAt: 'desc' },
+        take: limit
+      }),
+      tournament.findMany({
+        where: { AND: [...conditions, { startsAt: { gt: now } }] },
+        orderBy: { startsAt: 'asc' },
+        take: limit
+      })
+    ])
+    return [...live, ...upcoming].slice(0, limit).map((row) => formatTournamentRow(row, now))
   } catch (error) {
-    logger.warn({ error: error.message }, 'Tournament DB query failed, falling back to providers + seed data')
-    return localFallback()
+    logger.warn({ error }, 'Tournament DB query failed, falling back to providers + seed data')
+    return loadWithoutDatabase(providerTournaments, normalizedQuery, limit)
   }
-}
-
-function mergeTournaments(primary, fallback) {
-  const merged = [...primary, ...fallback]
-  const seen = new Set()
-  return merged.filter((entry) => {
-    const key = String(entry.slug || entry.id || '').trim()
-    if (!key || seen.has(key)) return false
-    seen.add(key)
-    return true
-  })
 }
 
 async function ensureTournamentsSeeded() {
@@ -212,6 +167,6 @@ async function ensureTournamentsSeeded() {
 
 module.exports = {
   ensureTournamentsSeeded,
-  inferTournamentStatus,
-  loadTournaments
+  loadTournaments,
+  syncProviderTournaments
 }

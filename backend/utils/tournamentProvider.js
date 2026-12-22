@@ -1,5 +1,6 @@
 const { env } = require('../lib/env')
 const { logger } = require('../lib/logger')
+const { inferTournamentStatus } = require('./tournamentStatus')
 
 const STARTGG_GRAPHQL_URL = 'https://api.start.gg/gql/alpha'
 
@@ -50,17 +51,6 @@ function normalizeGameSlugFromName(value) {
   return GAME_SLUG_ALIASES[normalized] || normalized
 }
 
-function inferStatus(startsAt, endsAt) {
-  const now = Date.now()
-  const start = startsAt ? new Date(startsAt).getTime() : Number.NaN
-  const end = endsAt ? new Date(endsAt).getTime() : Number.NaN
-
-  if (Number.isFinite(start) && start > now) return 'UPCOMING'
-  if (Number.isFinite(start) && start <= now && (!Number.isFinite(end) || end > now)) return 'LIVE_NOW'
-  if (Number.isFinite(end) && end <= now) return 'ENDED'
-  return 'UPCOMING'
-}
-
 function buildStartGgUrl(slug) {
   const clean = String(slug || '').trim().replace(/^\/+|\/+$/g, '')
   if (!clean) return null
@@ -98,7 +88,7 @@ function extractVideogameNames(node) {
 }
 
 function mapTournamentNode(node) {
-  const startAt = node?.startAt ? new Date(Number(node.startAt) * 1000).toISOString() : new Date().toISOString()
+  const startAt = node?.startAt ? new Date(Number(node.startAt) * 1000).toISOString() : null
   const endAt = node?.endAt ? new Date(Number(node.endAt) * 1000).toISOString() : null
   const slug = String(node?.slug || '').trim()
   const siteUrl = buildStartGgUrl(slug)
@@ -110,7 +100,7 @@ function mapTournamentNode(node) {
     slug: `startgg-${String(node?.id || '').trim()}`,
     title: String(node?.name || 'Tournament').trim(),
     gameSlug: extractGameSlug(node),
-    status: inferStatus(startAt, endAt),
+    status: inferTournamentStatus({ startsAt: startAt, endsAt: endAt }),
     startsAt: startAt,
     endsAt: endAt,
     metadata: {

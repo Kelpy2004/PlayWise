@@ -134,7 +134,7 @@ export default function DevelopersPage() {
           <>
             <p style={{ fontSize: 17, lineHeight: 1.55, color: 'var(--tx2,#aaa3c6)', maxWidth: '60ch', margin: '18px 0 0' }}>{spec.info.description}</p>
             <p style={{ fontSize: 15, lineHeight: 1.55, color: 'var(--tx2,#aaa3c6)', maxWidth: '60ch', margin: '12px 0 26px' }}>
-              Browsers block calls from other websites, so call it from a server or a script. The same list is available as an <a href="/openapi.json" style={{ color: 'var(--cyan-tx)' }}>OpenAPI file</a> for tools like Postman.
+              Browsers block calls from other websites, so call it from a server or a script. The same list is available as an <a href="/openapi.json" style={{ color: 'var(--cyan-tx)', textDecoration: 'underline' }}>OpenAPI file</a> for tools like Postman.
             </p>
             <div style={{ display: 'grid', gap: 20 }}>
               {Object.entries(spec.paths).map(([path, { get }]) => <Endpoint key={path} base={spec.servers[0].url} path={path} operation={get} />)}

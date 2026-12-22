@@ -10,6 +10,7 @@ The Express backend serves a REST API under `/api`. Each route module in `backen
 | `GET /api/health/ready` | public | Returns 503 when the database does not answer, for monitoring. |
 | `GET /api/health/integrations` | admin | Shows which integrations are configured, without secrets. |
 | `GET /api/stats` | public | Site counters for the home page. |
+| `GET /api/games/:slug/preview` | public | Title, description and image as plain HTML, for link previews. |
 | `GET /sitemap.xml` | public | Sitemap for public pages and game pages. |
 | `GET /robots.txt` | public | Crawler rules. |
 

@@ -3,6 +3,17 @@
   "buildCommand": "vite build",
   "outputDirectory": "dist",
   "rewrites": [
+    {
+      "source": "/games/:slug",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(facebookexternalhit|Twitterbot|LinkedInBot|WhatsApp|Slackbot|Discordbot|TelegramBot|redditbot|Pinterestbot).*"
+        }
+      ],
+      "destination": "https://playwise-cda1.onrender.com/api/games/:slug/preview"
+    },
     { "source": "/sitemap.xml", "destination": "https://playwise-cda1.onrender.com/sitemap.xml" },
     { "source": "/robots.txt", "destination": "https://playwise-cda1.onrender.com/robots.txt" },
     { "source": "/api/(.*)", "destination": "https://playwise-cda1.onrender.com/api/$1" },

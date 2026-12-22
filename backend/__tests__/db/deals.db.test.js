@@ -1,3 +1,6 @@
+const request = require('supertest')
+
+const { createApp } = require('../../app')
 const { connectPrisma, disconnectPrisma, getPrisma } = require('../../lib/prisma')
 const { expireOldDeals, loadActiveDeals } = require('../../utils/dealsAggregator')
 const { resetDatabase } = require('./helpers')
@@ -47,5 +50,22 @@ describe('expired deals', () => {
     const active = await getPrisma().deal.findMany({ where: { isActive: true } })
 
     expect(active.map((row) => row.title).sort()).toEqual(['fresh', 'picked'])
+  })
+})
+
+describe('deal emails', () => {
+  it('can be turned on and off by a signed-in player', async () => {
+    const app = createApp()
+    const { body } = await request(app)
+      .post('/api/auth/register')
+      .send({ username: 'dealfan', email: 'dealfan@playwise.dev', password: 'Str0ng!Pass' })
+    const auth = { Authorization: `Bearer ${body.token}` }
+    const countActive = async () => (await request(app).get('/api/deals/subscribe').set(auth)).body.subscriptions.length
+
+    await request(app).post('/api/deals/subscribe').set(auth).send({ email: 'dealfan@playwise.dev' })
+    expect(await countActive()).toBe(1)
+
+    await request(app).delete('/api/deals/subscribe').set(auth).send({ email: 'dealfan@playwise.dev' })
+    expect(await countActive()).toBe(0)
   })
 })

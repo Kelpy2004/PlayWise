@@ -19,7 +19,7 @@ The Express backend serves a REST API under `/api`. Each route module in `backen
 | Prefix | Module | Responsibility |
 | --- | --- | --- |
 | `/api/auth` | `auth.js` | Registration, login, OAuth, password reset, session check. |
-| `/api/games` | `games.js` | Catalog, game details, prices, reactions. |
+| `/api/games` | `games.js` | Catalog, search, game details, prices, reactions. |
 | `/api/comments` | `comments.js` | Game comments and comment reactions. |
 | `/api/users` | `users.js` | Wishlist, price alerts and tournament subscriptions for the signed-in user. |
 | `/api/deals` | `deals.js` | Deals, free games, deal subscriptions and price alerts. |

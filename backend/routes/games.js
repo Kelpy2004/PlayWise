@@ -3,6 +3,7 @@ const { z } = require('zod')
 
 const { getPriceSnapshot } = require('../utils/priceTracker')
 const { loadGames } = require('../utils/gameCatalog')
+const { searchGames } = require('../utils/gameSearch')
 const { resolveGameIdentity } = require('../utils/gameResolver')
 const { buildGamePreviewHtml } = require('../utils/seo')
 const { ApiError, HOUR, allowCdnCopy, asyncHandler } = require('../lib/http')
@@ -162,11 +163,28 @@ router.get(
   })
 )
 
+function toLibraryCard(g) {
+  return {
+    slug: g.slug,
+    title: g.title,
+    year: g.year || null,
+    heroTag: g.heroTag || null,
+    genres: Array.isArray(g.genres) ? g.genres : (Array.isArray(g.genre) ? g.genre : []),
+    stores: Array.isArray(g.stores) ? g.stores : [],
+    platforms: Array.isArray(g.supportedPlatforms) ? g.supportedPlatforms : (Array.isArray(g.platform) ? g.platform : []),
+    averageRating: g.averageRating || null,
+    popularityScore: g.popularityScore || null,
+    image: g.image || null,
+    banner: g.banner || null,
+    catalogBuckets: Array.isArray(g.catalogBuckets) ? g.catalogBuckets : [],
+    releaseTimestamp: g.releaseTimestamp || null,
+    publisher: g.publisher || null
+  }
+}
+
 /* ── In-memory library fallback (no DB) ── */
-function libraryFromMemory(allGames, { q, store, genre, sort, page, limit }) {
-  const qLower = q.toLowerCase()
+function libraryFromMemory(allGames, { store, genre, sort, page, limit }) {
   let filtered = allGames.filter((g) => {
-    if (qLower && !buildSearchText(g).includes(qLower)) return false
     const stores = Array.isArray(g.stores) ? g.stores : []
     if (store && !stores.some((s) => s.toLowerCase() === store.toLowerCase())) return false
     const genres = Array.isArray(g.genres) ? g.genres : (Array.isArray(g.genre) ? g.genre : [])
@@ -208,22 +226,7 @@ function libraryFromMemory(allGames, { q, store, genre, sort, page, limit }) {
   }
 
   return {
-    games: paged.map((g) => ({
-      slug: g.slug,
-      title: g.title,
-      year: g.year || null,
-      heroTag: g.heroTag || null,
-      genres: Array.isArray(g.genres) ? g.genres : (Array.isArray(g.genre) ? g.genre : []),
-      stores: Array.isArray(g.stores) ? g.stores : [],
-      platforms: Array.isArray(g.supportedPlatforms) ? g.supportedPlatforms : (Array.isArray(g.platform) ? g.platform : []),
-      averageRating: g.averageRating || null,
-      popularityScore: g.popularityScore || null,
-      image: g.image || null,
-      banner: g.banner || null,
-      catalogBuckets: Array.isArray(g.catalogBuckets) ? g.catalogBuckets : [],
-      releaseTimestamp: g.releaseTimestamp || null,
-      publisher: g.publisher || null
-    })),
+    games: paged.map(toLibraryCard),
     pagination: { page, limit, total, totalPages: Math.ceil(total / limit) },
     filters: {
       genres: [...genreSet].sort(),
@@ -245,19 +248,27 @@ router.get(
 )
 
 router.get(
+  '/search',
+  asyncHandler(async (req, res) => {
+    const { match, games } = await searchGames(String(req.query.q || '').trim().slice(0, 80))
+    if (match !== 'popular') allowCdnCopy(res, { fresh: 600, stale: 24 * HOUR })
+    res.json({ match, games: games.map(toLibraryCard) })
+  })
+)
+
+router.get(
   '/library',
   asyncHandler(async (req, res) => {
     const page = Math.max(1, parseInt(req.query.page) || 1)
     const limit = Math.min(60, Math.max(1, parseInt(req.query.limit) || 36))
     const skip = (page - 1) * limit
-    const q = String(req.query.q || '').trim()
     const store = String(req.query.store || '').trim()
     const genre = String(req.query.genre || '').trim()
     const sort = String(req.query.sort || 'title').trim()
 
     if (!isDatabaseReady()) {
       const allGames = await loadGames()
-      const result = libraryFromMemory(allGames, { q, store, genre, sort, page, limit })
+      const result = libraryFromMemory(allGames, { store, genre, sort, page, limit })
       res.set('Cache-Control', 'public, max-age=30')
       return res.json(result)
     }
@@ -267,10 +278,6 @@ router.get(
     const filterParams = []
     const conditions = ['TRUE']
 
-    if (q) {
-      filterParams.push(`%${q}%`)
-      conditions.push(`title ILIKE $${filterParams.length}`)
-    }
     if (store) {
       filterParams.push(store)
       conditions.push(`$${filterParams.length} = ANY(stores)`)

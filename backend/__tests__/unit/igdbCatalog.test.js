@@ -1,5 +1,5 @@
 const { env } = require('../../lib/env')
-const { getCoversBySlug, getTopRatedGameBySlug, transformIgdbGame } = require('../../utils/igdbCatalog')
+const { getCoversBySlug, getTopRatedGameBySlug, searchIgdb, transformIgdbGame } = require('../../utils/igdbCatalog')
 
 const twitch = { url: 'https://www.twitch.tv/directory/game/Hollow%20Knight', type: 6 }
 
@@ -76,6 +76,23 @@ describe('looking up games by slug', () => {
 
     expect(await getTopRatedGameBySlug('not-a-real-game')).toBeNull()
     expect(queries).toHaveLength(1)
+  })
+
+  it('keeps quotes in a search from changing the query', async () => {
+    const queries = mockIgdb([])
+
+    await searchIgdb('mario"; limit 500; "')
+
+    expect(queries[0]).toContain('search "mario ; limit 500;  ";')
+  })
+
+  it('puts the best known search results first', async () => {
+    mockIgdb([
+      { id: 1, name: 'Mario Kart Tour: Tokyo Tour', slug: 'tokyo-tour' },
+      { id: 2, name: 'Mario Kart 8', slug: 'mario-kart-8', total_rating_count: 900 }
+    ])
+
+    expect((await searchIgdb('mario kart')).map((game) => game.slug)).toEqual(['mario-kart-8', 'tokyo-tour'])
   })
 
   it('gets many covers with one request and remembers which games have none', async () => {

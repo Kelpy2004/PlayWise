@@ -38,6 +38,21 @@ The schema is managed by Prisma migrations in `backend/prisma/migrations`. Most 
 
 Prices are stored as floats. They come from third-party APIs as display values and are never summed or charged, so the rounding a float can introduce has no effect.
 
+## Price signal
+
+The buy, wait or watch call on a game page comes from a set of rules in `backend/utils/priceIntelligence.js`. They look at how close the price is to its lowest, how often the game goes on sale and how long ago the last sale was.
+
+`npm --prefix backend run prices:backtest` replays the stored price history week by week and checks each call against what happened in the next 30 days. A drop counts when the lowest price falls by at least 10%. On 2026-12-22, over 92 games and 367 checks:
+
+| Call | A lower price followed |
+| --- | --- |
+| Buy now | 11% of 108 checks |
+| Wait for a drop | 79% of 160 checks |
+| Watch closely | 56% of 89 checks |
+| Fair price | 50% of 10 checks |
+
+The same script trains a small logistic regression on the same history. On later dates it had not seen, it was right 80% of the time and the rules 77%. That is too close to call with 128 checks, so the site keeps the rules, which can also explain themselves. The checks overlap in time and cover about ten months, so the numbers are a guide and will move as more history comes in.
+
 ## Demo mode
 
 When `DATABASE_URL` is empty, routes fall back to an in-memory store in `backend/utils/runtimeStore.js`, which is saved to `backend/data/runtime-store.json` between restarts. This lets anyone run the app without a database. Alert emails and unsubscribing are the parts that need one. Tests use the same store, with disk persistence turned off.

@@ -95,6 +95,7 @@ export interface PriceTimingInsight {
   confidence: number
   dropProbability: number
   forecastWindowDays?: number | null
+  trackRecord?: { rightPercent: number; checks: number } | null
   summary: string
   reasons: string[]
   stats: {

@@ -2,7 +2,7 @@ const PRICE_CATALOG = require('../data/priceCatalog')
 const { env } = require('../lib/env')
 const { getPrisma, isDatabaseReady } = require('../lib/prisma')
 const { getCheapSharkSnapshot } = require('./cheapShark')
-const { buildTimingInsight, compressHistory, normalizeHistory } = require('./priceIntelligence')
+const { TRACK_RECORD, buildTimingInsight, compressHistory, normalizeHistory } = require('./priceIntelligence')
 
 const CACHE_TTL_MS = env.PRICE_CACHE_MS
 const COUNTRY_CODE = env.ITAD_COUNTRY.toUpperCase()
@@ -469,6 +469,7 @@ async function readPersistedPriceSignals(slug) {
             confidence: timingSnapshot.confidence,
             dropProbability: timingSnapshot.dropProbability,
             forecastWindowDays: timingSnapshot.expectedWindowDays,
+            trackRecord: TRACK_RECORD[timingSnapshot.decision] || null,
             summary: timingSnapshot.summary,
             reasons: Array.isArray(timingSnapshot.reasons) ? timingSnapshot.reasons : [],
             stats: timingSnapshot.stats || {}

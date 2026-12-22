@@ -30,14 +30,14 @@ async function buildRecommendation(game, { priceSnapshot = null } = {}) {
   if (timing?.decision === 'BUY_NOW') {
     decision = 'BUY_NOW'
     confidence = Math.max(confidence, timing.confidence || 0.86)
-    reasons.push(`Price timing model leans ${formatDecisionLabel(timing.decision)} right now.`)
+    reasons.push(`The price signal says ${formatDecisionLabel(timing.decision)}.`)
   } else if (timing?.decision === 'WAIT_FOR_DROP') {
     decision = 'WAIT_FOR_SALE'
     confidence = Math.max(confidence, timing.confidence || 0.78)
     reasons.push(
       timing.forecastWindowDays
-        ? `Price timing model sees a likely drop window within roughly ${timing.forecastWindowDays} days.`
-        : 'Price timing model thinks a stronger discount is still more likely than not.'
+        ? `The price signal expects a drop within roughly ${timing.forecastWindowDays} days.`
+        : 'The price signal expects a bigger discount.'
     )
   } else if (timing?.decision === 'FAIR_PRICE' && decision === 'WAIT_FOR_SALE') {
     confidence = Math.max(confidence, 0.72)

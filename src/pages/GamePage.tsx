@@ -471,7 +471,7 @@ export default function GamePage() {
     try {
       const response = await api.previewRecommendation({ gameSlug: game!.slug, priceSnapshot: prices }, token)
       setRecommendation(response)
-      setRecommendationStatus({ loading: false, tone: 'success', message: 'AI recommendation updated.' })
+      setRecommendationStatus({ loading: false, tone: 'success', message: 'Signal updated.' })
       void trackEvent({ category: 'recommendation', action: 'recommendation_preview_generated', label: game!.slug, meta: { decision: response.decision, confidence: response.confidence } }, token)
     } catch (error) {
       setRecommendation(null)
@@ -617,6 +617,8 @@ export default function GamePage() {
   const bestDealPrice = prices?.bestDeal?.currentPrice || (currentGame.downloadUrl ? 'Free' : null)
   // a refreshed recommendation replaces the price-history signal until the price changes
   const signal = recommendation ?? prices?.timing
+  // it also weighs quality, so the price track record does not apply to it
+  const trackRecord = recommendation ? null : prices?.timing?.trackRecord
 
   /* ═══════════════════════════════════════════════════════════════════════ */
   /*  RENDER                                                                */
@@ -883,7 +885,7 @@ export default function GamePage() {
 
             {/* ── PRICING ── */}
             <motion.section id="pricing" variants={sectionV} initial="hidden" whileInView="show" viewport={{ once: true, margin: '-50px' }}>
-              <SectionHead accent="var(--cyan-tx)" label="Price Intelligence" title={currentGame.downloadUrl ? 'Official Free Sources' : 'Price & Buying Analysis'} sub="Live store data, price history, and AI timing signals." />
+              <SectionHead accent="var(--cyan-tx)" label="Price Intelligence" title={currentGame.downloadUrl ? 'Official Free Sources' : 'Price & Buying Analysis'} sub="Live store prices, price history and a signal on when to buy." />
 
               {currentGame.downloadUrl ? (
                 <motion.div variants={cardV} style={{ borderRadius: 16, background: 'var(--card-bg)', border: '1px solid var(--card-border)', padding: 40, textAlign: 'center' }}>
@@ -945,14 +947,11 @@ export default function GamePage() {
                     )}
                   </motion.div>
 
-                  {/* AI Signal */}
+                  {/* Price signal */}
                   <motion.div variants={cardV} style={{ borderRadius: 16, background: 'var(--card-bg)', border: '1px solid var(--card-border)', padding: 20, display: 'flex', flexDirection: 'column' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                        <Icon name="wand_stars" size={14} style={{ color: 'var(--cyan-tx)' }} />
-                        <span style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.15em', color: 'var(--cyan-tx)' }}>AI Signal</span>
-                      </div>
-                      <span style={{ fontSize: 9, fontWeight: 700, padding: '2px 8px', borderRadius: 6, background: 'var(--cyan-dim)', color: 'var(--cyan-tx)' }}>AI</span>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 16 }}>
+                      <Icon name="wand_stars" size={14} style={{ color: 'var(--cyan-tx)' }} />
+                      <span style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.15em', color: 'var(--cyan-tx)' }}>Price Signal</span>
                     </div>
                     <div style={{ padding: 14, borderRadius: 12, background: tint(timingBadgeAccent(signal?.decision), 7), border: `1px solid ${tint(timingBadgeAccent(signal?.decision), 19)}`, display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
                       <div>
@@ -961,21 +960,24 @@ export default function GamePage() {
                       </div>
                       <Icon name="shopping_cart_checkout" size={22} fill style={{ color: timingBadgeAccent(signal?.decision) }} />
                     </div>
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 12 }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: trackRecord ? '1fr 1fr' : '1fr', gap: 8, marginBottom: 12 }}>
                       <div style={{ padding: 10, borderRadius: 8, background: 'var(--metric-bg)', textAlign: 'center' }}>
-                        <p style={{ fontSize: 8, fontWeight: 700, textTransform: 'uppercase', color: 'var(--muted-solid)' }}>Confidence</p>
-                        <p style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 15, fontWeight: 900, color: 'var(--cyan-tx)' }}>{Math.round((signal?.confidence || 0) * 100)}%</p>
-                      </div>
-                      <div style={{ padding: 10, borderRadius: 8, background: 'var(--metric-bg)', textAlign: 'center' }}>
-                        <p style={{ fontSize: 8, fontWeight: 700, textTransform: 'uppercase', color: 'var(--muted-solid)' }}>Drop Prob.</p>
+                        <p style={{ fontSize: 8, fontWeight: 700, textTransform: 'uppercase', color: 'var(--muted-solid)' }}>Lower in 30 days</p>
                         <p style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 15, fontWeight: 900, color: 'var(--cyan-tx)' }}>{Math.round((prices.timing?.dropProbability || 0) * 100)}%</p>
                       </div>
+                      {trackRecord && (
+                        <div style={{ padding: 10, borderRadius: 8, background: 'var(--metric-bg)', textAlign: 'center' }}>
+                          <p style={{ fontSize: 8, fontWeight: 700, textTransform: 'uppercase', color: 'var(--muted-solid)' }}>Past accuracy</p>
+                          <p style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 15, fontWeight: 900, color: 'var(--cyan-tx)' }}>{trackRecord.rightPercent}%</p>
+                        </div>
+                      )}
                     </div>
+                    {trackRecord && <p style={{ fontSize: 10, color: 'var(--muted-solid)', marginBottom: 8 }}>Checked against our past prices, this call held for the next 30 days in {trackRecord.rightPercent}% of {trackRecord.checks} cases.</p>}
                     <p style={{ fontSize: 10, color: 'var(--ds-muted)', marginBottom: 14, flex: 1 }}>{signal?.summary || 'PlayWise uses price history to decide if now is the right time to buy.'}</p>
                     {recommendationStatus.message && <p style={{ fontSize: 10, color: recommendationStatus.tone === 'error' ? '#ff7351' : 'var(--cyan-tx)', marginBottom: 8 }}>{recommendationStatus.message}</p>}
                     <motion.button whileHover={{ y: -2 }} whileTap={{ scale: 0.97 }} onClick={() => void handleGenerateRecommendation()} disabled={recommendationStatus.loading}
                       style={{ width: '100%', padding: '10px 0', borderRadius: 12, border: '1px solid var(--card-border)', background: 'var(--metric-bg)', color: 'var(--ds-text)', fontFamily: "'Outfit', sans-serif", fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', cursor: 'pointer' }}>
-                      {recommendationStatus.loading ? 'Updating...' : 'Refresh AI Signal'}
+                      {recommendationStatus.loading ? 'Updating...' : 'Refresh Signal'}
                     </motion.button>
                   </motion.div>
                 </motion.div>

@@ -74,7 +74,7 @@ This creates/updates:
   - `TournamentSubscription.lastSoonNotifiedAt`
   - `TournamentSubscription.lastLiveNotifiedAt`
 - All sends are logged in `NotificationDelivery`.
-- Account verification links are stored as hashed tokens in `EmailVerificationToken`.
+- New accounts no longer get a verification email. `EmailVerificationToken` stays so links sent by older versions still work.
 
 ## 5. Verification Checklist
 
@@ -117,7 +117,7 @@ GET /api/health
   - Center popup for tournament alerts with close (`X`)
 - Home page:
   - Newsletter subscribe section
-- Admin page:
+- Admin page (`/admin/notifications`):
   - Notification overview counters
   - Recent price alerts
   - Newsletter subscribers

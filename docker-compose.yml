@@ -16,17 +16,6 @@ services:
       timeout: 3s
       retries: 5
 
-  redis:
-    image: redis:7-alpine
-    restart: unless-stopped
-    ports:
-      - "6379:6379"
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 5s
-      timeout: 3s
-      retries: 5
-
   api:
     build:
       context: ./backend
@@ -40,6 +29,7 @@ services:
     environment:
       NODE_ENV: production
       PORT: 4000
+      APP_ORIGIN: http://localhost:4000
       DATABASE_URL: postgresql://playwise:playwise_local@db:5432/playwise
       JWT_SECRET: ${JWT_SECRET:-change-me-in-production}
     volumes:

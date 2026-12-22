@@ -1,96 +1,101 @@
 <div align="center">
 
-# 🎮 PlayWise
+# PlayWise
 
-**One tab for everything you check before buying a game — live prices, deal history, "will it run?", wishlist, and tournaments.**
+One place to check a game before you buy it: live prices, price history, deals, free games, tournaments and news.
 
-[![Live Demo](https://img.shields.io/badge/▶_Live-playwise--production.vercel.app-00C853?style=for-the-badge)](https://playwise-production.vercel.app/)
-&nbsp;
+[![Live Demo](https://img.shields.io/badge/Live-playwise--production.vercel.app-00C853?style=for-the-badge)](https://playwise-production.vercel.app/)
+[![CI](https://github.com/Kelpy2004/PlayWise/actions/workflows/ci.yml/badge.svg)](https://github.com/Kelpy2004/PlayWise/actions/workflows/ci.yml)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat&logo=typescript&logoColor=white)
 ![React](https://img.shields.io/badge/React-20232A?style=flat&logo=react&logoColor=61DAFB)
 ![Express](https://img.shields.io/badge/Express_5-000000?style=flat&logo=express&logoColor=white)
-![Prisma](https://img.shields.io/badge/Prisma-2D3748?style=flat&logo=prisma&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=flat&logo=postgresql&logoColor=white)
 
 </div>
 
-<!-- ⬇️ Record a 10-second screen capture of a game page (price → "will it run?" → add to wishlist), save it as docs/demo.gif, and uncomment the line below. A demo GIF at the top is the single biggest upgrade this README can get. -->
-<!-- ![PlayWise demo](docs/demo.gif) -->
+## Why I built it
 
-## Why it exists
-
-Buying a game means tab-hopping: *Is it on sale? Was it ever cheaper? Will it run on my laptop? Is there a tournament for it?* You end up with a store page, a specs page, two deal trackers, and an events site open at once.
-
-**PlayWise answers all of that on one page**, so you can decide in seconds instead of minutes.
+Buying a game usually means a store page, two deal trackers and an esports site open at once. You want to know if it's on sale, whether it was ever cheaper, and if anything is happening around it. PlayWise puts those answers on one page.
 
 ## What it does
 
-- 💸 **Price tracking + history** — current price plus how it's moved over time, so you know whether to buy now or wait.
-- 🔔 **Price & deal alerts** — set a target, get an email the moment a game drops.
-- 🖥️ **"Will it run?"** — check a game against your laptop or custom-rig specs before you spend.
-- 🏆 **Tournament finder** — surfaces registration for games you follow and links to the official sign-up (start.gg).
-- ❤️ **Wishlist + community** — save games, react, and leave comments on game pages.
-- 📬 **Notifications** — account, price, tournament, and newsletter emails, handled server-side.
+- Tracks the current price across stores and shows how it has moved, with a buy-now or wait signal based on that history.
+- Emails you when a game drops to a price you set.
+- Collects deals and free games from Steam, Epic, Xbox and Ubisoft.
+- Lists upcoming tournaments from start.gg, FACEIT and PandaScore, with email reminders before they start.
+- Pulls gaming news into one feed.
+- Lets you keep a wishlist, react to games and comment on game pages.
+- Answers questions about games through an assistant backed by Gemini, with built-in replies when no key is set.
+- Supports email and password sign-in plus Google, Microsoft and Apple.
 
 ## Tech stack
 
 | Layer | Tools |
 |---|---|
-| **Frontend** | React 18 · TypeScript · Vite · React Router · Tailwind · Framer Motion · Sentry |
-| **Backend** | Node · Express 5 · Prisma · PostgreSQL · JWT + Google OAuth · Zod · Nodemailer · Helmet · rate-limiting · pino |
-| **Data & services** | IGDB / RAWG-style catalog · CheapShark / ITAD-style pricing · start.gg tournaments · Gemini assistant · Sentry monitoring |
-| **Deploy** | Vercel (web) · Node host (API) · Docker Compose for local full-stack |
+| Frontend | React 18, TypeScript, Vite, React Router, Tailwind, Framer Motion, Sentry |
+| Backend | Node 22, Express 5, Prisma, PostgreSQL, Zod, JWT, Nodemailer, Helmet, pino |
+| Data sources | IGDB catalog, IsThereAnyDeal and CheapShark prices, store feeds, tournament APIs, Gemini |
+| Testing | Vitest and Supertest |
+| Deploy | Vercel for the frontend, Render for the API, Supabase Postgres |
 
 ## Run it locally
 
-**Prerequisites:** Node 20+ and PostgreSQL (or just `docker compose up -d`).
+You need Node 22. A database is optional.
 
 ```bash
-# 1 — install
 npm install
 npm --prefix backend install
-
-# 2 — configure the backend
-cp backend/.env.example backend/.env      # Windows: copy backend\.env.example backend\.env
-
-# 3 — set up the database
-npm --prefix backend run db:push
-
-# 4 — run everything (build + API)
+cp backend/.env.example backend/.env    # Windows: copy backend\.env.example backend\.env
 npm start
 ```
 
-Prefer running the two halves separately in dev:
+Open http://localhost:4000. With `DATABASE_URL` left empty the API runs in demo mode on an in-memory store, which is enough to click through every page.
+
+To run against Postgres, set `DATABASE_URL` in `backend/.env` and create the tables:
 
 ```bash
-npm run dev:frontend      # Vite dev server
-npm run dev:backend       # Express API with nodemon
+npm --prefix backend run db:push
 ```
+
+For frontend work with hot reload, run the two halves separately:
+
+```bash
+npm run dev:frontend
+npm run dev:backend
+```
+
+## Tests
+
+```bash
+npm --prefix backend test
+```
+
+The API tests run on the demo store and never touch the network.
 
 ## Project structure
 
 ```text
 .
-├── src/                 # React + TypeScript frontend
+├── src/                    React frontend
 ├── backend/
-│   ├── prisma/          # Prisma schema + models
-│   ├── routes/          # Express route modules
-│   ├── utils/           # catalog, pricing, notifications, email, auth
-│   └── server.js        # API entry point
-├── docs/                # architecture, API overview, environment
-└── docker-compose.yml   # local Postgres + full stack
+│   ├── app.js              Express app, middleware and routes
+│   ├── server.js           startup: database, jobs, listen
+│   ├── routes/             one module per API area
+│   ├── services/           user accounts, OAuth, email verification
+│   ├── lib/                env, tokens, logging, database clients
+│   ├── utils/              catalog, pricing, deals, news, tournaments, email
+│   └── prisma/             database schema
+└── docs/                   architecture, API and environment notes
 ```
 
 ## Docs
 
-[Architecture](docs/ARCHITECTURE.md) · [API overview](docs/API_OVERVIEW.md) · [Environment](docs/ENVIRONMENT.md)
-
-## Status
-
-Live and actively built. Bugs, ideas, and feature requests welcome — [open an issue](https://github.com/Kelpy2004/PlayWise/issues).
+- [Architecture](docs/ARCHITECTURE.md)
+- [API overview](docs/API_OVERVIEW.md)
+- [Environment and deployment](docs/ENVIRONMENT.md)
 
 ---
 
 <div align="center">
-<sub>Built by <a href="https://github.com/Kelpy2004">Aryan Katiyar</a> · <a href="https://playwise-production.vercel.app/">Try it live →</a></sub>
+<sub>Built by <a href="https://github.com/Kelpy2004">Aryan Katiyar</a></sub>
 </div>

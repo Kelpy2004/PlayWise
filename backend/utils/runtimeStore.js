@@ -162,10 +162,6 @@ function updateDemoUser(userId, updates) {
   return store.users[index]
 }
 
-function countDemoAdmins() {
-  return store.users.filter((user) => String(user.role || '').toLowerCase() === 'admin').length
-}
-
 function findDemoUserByUsernameOrEmail(usernameOrEmail) {
   const needle = String(usernameOrEmail || '').trim().toLowerCase()
   return (
@@ -448,26 +444,6 @@ function getRuntimeNewsletterSubscribers() {
   return store.newsletterSubscribers
 }
 
-function upsertRuntimeEmailVerificationToken(tokenRecord) {
-  store.emailVerificationTokens = store.emailVerificationTokens.filter(
-    (entry) =>
-      String(entry.userId || '') !== String(tokenRecord.userId || '') &&
-      String(entry.email || '').toLowerCase() !== String(tokenRecord.email || '').toLowerCase()
-  )
-
-  const next = {
-    id: tokenRecord.id || `verify-${Date.now()}`,
-    createdAt: tokenRecord.createdAt || new Date().toISOString(),
-    usedAt: tokenRecord.usedAt || null,
-    ...tokenRecord
-  }
-
-  store.emailVerificationTokens.unshift(next)
-  store.emailVerificationTokens = store.emailVerificationTokens.slice(0, 2000)
-  saveRuntimeStore()
-  return next
-}
-
 function findRuntimeEmailVerificationTokenByHash(tokenHash) {
   return store.emailVerificationTokens.find((entry) => String(entry.tokenHash || '') === String(tokenHash || '')) || null
 }
@@ -587,7 +563,6 @@ module.exports = {
   addRuntimeFavorite,
   addTelemetryEvent,
   addRecommendationSnapshot,
-  countDemoAdmins,
   findDemoUserByUsernameOrEmail,
   findRuntimeEmailVerificationTokenByHash,
   getDemoUsers,
@@ -613,7 +588,6 @@ module.exports = {
   setRuntimeCommentReaction,
   setRuntimeGameReaction,
   updateDemoUser,
-  upsertRuntimeEmailVerificationToken,
   upsertRuntimeNewsletterSubscriber,
   upsertRuntimePriceAlert,
   upsertRuntimeTournamentSubscription,

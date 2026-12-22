@@ -1,17 +1,9 @@
-const jwt = require('jsonwebtoken')
-
-const { env } = require('../lib/env')
-
-const JWT_SECRET = env.JWT_SECRET
+const { verifySessionToken } = require('../lib/tokens')
 
 function getTokenFromRequest(req) {
   const authHeader = req.headers.authorization || ''
   if (!authHeader.startsWith('Bearer ')) return null
   return authHeader.slice(7).trim()
-}
-
-function decodeToken(token) {
-  return jwt.verify(token, JWT_SECRET)
 }
 
 function optionalAuth(req, _res, next) {
@@ -22,7 +14,7 @@ function optionalAuth(req, _res, next) {
   }
 
   try {
-    req.user = decodeToken(token)
+    req.user = verifySessionToken(token)
   } catch {
     req.user = null
   }
@@ -37,7 +29,7 @@ function requireAuth(req, res, next) {
   }
 
   try {
-    req.user = decodeToken(token)
+    req.user = verifySessionToken(token)
     next()
   } catch {
     res.status(401).json({ message: 'Invalid or expired session.' })
@@ -53,8 +45,6 @@ function requireAdmin(req, res, next) {
 }
 
 module.exports = {
-  JWT_SECRET,
-  decodeToken,
   optionalAuth,
   requireAuth,
   requireAdmin

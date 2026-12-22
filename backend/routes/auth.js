@@ -307,10 +307,16 @@ router.get(
   })
 )
 
-router.get('/session', requireAuth, (req, res) => {
-  const { id, username, email, role } = req.user
-  res.json({ user: { id, username, email, role } })
-})
+router.get(
+  '/session',
+  requireAuth,
+  asyncHandler(async (req, res) => {
+    // a token outlives a deleted account
+    const user = await findUserById(req.user.id)
+    if (!user) throw new ApiError(401, 'This account no longer exists.')
+    res.json({ user: serializeUser(user) })
+  })
+)
 
 router.post(
   '/forgot-password',

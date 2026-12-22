@@ -1,5 +1,6 @@
 const STORES_URL = 'https://www.cheapshark.com/api/1.0/stores'
 const SEARCH_URL = 'https://www.cheapshark.com/api/1.0/games'
+const BACKUP_SOURCE = 'CheapShark API'
 
 let storesCache = { expiresAt: 0, stores: new Map() }
 
@@ -106,7 +107,7 @@ async function getCheapSharkSnapshot(title) {
   return {
     supported: true,
     live: Boolean(bestDeal),
-    source: 'CheapShark API',
+    source: BACKUP_SOURCE,
     message: bestDeal
       ? 'PlayWise pulled the live deal list from CheapShark as a fallback price source.'
       : 'CheapShark matched this title, but there were no current live deals in the response.',
@@ -134,5 +135,6 @@ async function getCheapSharkSnapshot(title) {
 }
 
 module.exports = {
+  BACKUP_SOURCE,
   getCheapSharkSnapshot
 }

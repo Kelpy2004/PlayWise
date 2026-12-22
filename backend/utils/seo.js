@@ -2,7 +2,7 @@ const { env } = require('../lib/env')
 const { loadGames } = require('./gameCatalog')
 
 const CACHE_TTL_MS = 10 * 60 * 1000
-const STATIC_PATHS = ['/', '/games', '/open-source', '/tournaments']
+const STATIC_PATHS = ['/', '/games', '/deals', '/tournaments', '/news', '/open-source']
 
 let cachedSitemap = null
 let cachedAt = 0
@@ -33,7 +33,6 @@ async function buildSitemapXml(req) {
     ...games.map((game) => `${origin}/games/${game.slug}`)
   ]
 
-  const now = new Date().toISOString()
   const xml = [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
@@ -42,7 +41,6 @@ async function buildSitemapXml(req) {
   for (const url of urls) {
     xml.push('  <url>')
     xml.push(`    <loc>${escapeXml(url)}</loc>`)
-    xml.push(`    <lastmod>${now}</lastmod>`)
     xml.push('  </url>')
   }
 

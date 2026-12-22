@@ -33,9 +33,9 @@ export default tseslint.config(
     }
   },
 
-  // Node utility scripts (e.g. the cover-title OCR detector) run under Node, not the browser.
+  // Node utility scripts and the test server run under Node, not the browser.
   {
-    files: ['scripts/**/*.{js,mjs,cjs}'],
+    files: ['scripts/**/*.{js,mjs,cjs}', 'e2e/**/*.mjs'],
     languageOptions: {
       globals: nodeGlobals
     }

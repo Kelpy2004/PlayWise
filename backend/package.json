@@ -12,6 +12,7 @@
     "prices:backtest": "node scripts/backtestPriceSignal.js",
     "postinstall": "prisma generate",
     "start": "node server.js",
+    "start:e2e": "node ../e2e/server.mjs",
     "dev": "nodemon server.js",
     "test": "vitest run",
     "test:db": "vitest run --config vitest.db.config.js",

@@ -6,9 +6,6 @@ import { readCache, writeCache } from '../lib/cache'
 import { useShell } from '../context/ShellContext'
 import {
   buildCoverMap,
-  fallbackDeals,
-  fallbackNews,
-  fallbackTourns,
   mapDeals,
   mapNews,
   mapTourns,
@@ -16,10 +13,11 @@ import {
   type NewsVM,
   type TournVM,
 } from '../lib/homeData'
+import LoadNotice, { type LoadState } from '../components/LoadNotice'
 import TimeMachine from '../components/home/TimeMachine'
 
 // ---- animated count-up (fires once the intro is done) ----------------------
-function StatCounter({ target, suffix = '' }: { target: number; suffix?: string }) {
+function StatCounter({ target }: { target: number }) {
   const { ready } = useShell()
   const [val, setVal] = useState(0)
   useEffect(() => {
@@ -36,14 +34,14 @@ function StatCounter({ target, suffix = '' }: { target: number; suffix?: string 
     raf = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(raf)
   }, [ready, target])
-  return <>{val.toLocaleString('en-US')}{suffix}</>
+  return <>{target ? val.toLocaleString('en-US') : '…'}</>
 }
 
 // ---- auto-scrolling rail ----------------------------------------------------
 function Rail({ vel, children }: { vel: number; children: ReactNode }) {
   const { velFactor } = useShell()
   const velRef = useRef(velFactor)
-  velRef.current = velFactor
+  useEffect(() => { velRef.current = velFactor }, [velFactor])
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const el = ref.current
@@ -179,14 +177,12 @@ const FEATURES = [
 export default function HomePage() {
   const navigate = useNavigate()
   const heroSearchRef = useRef<HTMLInputElement>(null)
-  // Cache-first: show last-seen real data instantly on repeat visits; the
-  // representative mock is only used on a first-ever visit (empty cache).
-  const [deals, setDeals] = useState<DealVM[]>(() => readCache<DealVM[]>('home.deals') ?? fallbackDeals())
-  const [tourns, setTourns] = useState<TournVM[]>(() => readCache<TournVM[]>('home.tourns') ?? fallbackTourns())
-  const [news, setNews] = useState<NewsVM[]>(() => readCache<NewsVM[]>('home.news') ?? fallbackNews())
-  const [stats, setStats] = useState<{ games: number; stores: number; deals: number }>(
-    () => readCache<{ games: number; stores: number; deals: number }>('home.stats') ?? { games: 5600, stores: 7, deals: 248 }
-  )
+  // Cache-first: returning visitors see the last real data while the new load runs.
+  const [deals, setDeals] = useState<DealVM[]>(() => readCache<DealVM[]>('home.deals') ?? [])
+  const [tourns, setTourns] = useState<TournVM[]>(() => readCache<TournVM[]>('home.tourns') ?? [])
+  const [news, setNews] = useState<NewsVM[]>(() => readCache<NewsVM[]>('home.news') ?? [])
+  const [stats, setStats] = useState(() => readCache<{ games: number; stores: number; deals: number }>('home.stats') ?? { games: 0, stores: 0, deals: 0 })
+  const [loadState, setLoadState] = useState<Record<'deals' | 'tourns' | 'news', LoadState>>({ deals: 'loading', tourns: 'loading', news: 'loading' })
 
   useEffect(() => {
     let ignore = false
@@ -198,10 +194,12 @@ export default function HomePage() {
         api.fetchStats(),
       ])
       if (ignore) return
-      if (d.status === 'fulfilled' && d.value.length) { const v = mapDeals(d.value.slice(0, 12)); setDeals(v); writeCache('home.deals', v) }
-      if (t.status === 'fulfilled' && t.value.length) { const v = mapTourns(t.value.slice(0, 8)); setTourns(v); writeCache('home.tourns', v) }
-      if (n.status === 'fulfilled' && n.value.length) { const v = mapNews(n.value.slice(0, 8)); setNews(v); writeCache('home.news', v) }
-      if (s.status === 'fulfilled') { const v = { games: s.value.gameCount || 5600, stores: s.value.storeCount || 7, deals: s.value.dealCount || 248 }; setStats(v); writeCache('home.stats', v) }
+      const stateOf = (result: PromiseSettledResult<unknown>): LoadState => (result.status === 'fulfilled' ? 'ready' : 'failed')
+      setLoadState({ deals: stateOf(d), tourns: stateOf(t), news: stateOf(n) })
+      if (d.status === 'fulfilled') { const v = mapDeals(d.value.slice(0, 12)); setDeals(v); writeCache('home.deals', v) }
+      if (t.status === 'fulfilled') { const v = mapTourns(t.value.slice(0, 8)); setTourns(v); writeCache('home.tourns', v) }
+      if (n.status === 'fulfilled') { const v = mapNews(n.value.slice(0, 8)); setNews(v); writeCache('home.news', v) }
+      if (s.status === 'fulfilled') { const v = { games: s.value.gameCount, stores: s.value.storeCount, deals: s.value.dealCount }; setStats(v); writeCache('home.stats', v) }
 
       // second pass: resolve real cover art for the tournaments' games
       if (t.status === 'fulfilled' && t.value.length) {
@@ -245,11 +243,12 @@ export default function HomePage() {
           <div className="rise" style={{ marginTop: 30, maxWidth: 540, transitionDelay: '.15s' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, background: 'var(--card,#1a1630)', border: '2.5px solid var(--bd,#f6f4ff)', borderRadius: 15, padding: '7px 7px 7px 16px', boxShadow: '6px 6px 0 var(--hard)' }}>
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--tx3,#736c92)" strokeWidth="2.4"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.2-3.2" /></svg>
-              <input ref={heroSearchRef} onKeyDown={(e) => { if (e.key === 'Enter') search((e.target as HTMLInputElement).value) }} placeholder="Search 5,600+ games…" style={{ flex: 1, background: 'none', border: 'none', outline: 'none', color: 'var(--tx,#f6f4ff)', font: 'inherit', fontSize: 16 }} />
+              <input ref={heroSearchRef} onKeyDown={(e) => { if (e.key === 'Enter') search((e.target as HTMLInputElement).value) }} placeholder={stats.games ? `Search ${stats.games.toLocaleString('en-US')} games…` : 'Search games…'} style={{ flex: 1, background: 'none', border: 'none', outline: 'none', color: 'var(--tx,#f6f4ff)', font: 'inherit', fontSize: 16 }} />
               <button className="press" onClick={() => search(heroSearchRef.current?.value || '')} style={{ fontFamily: 'var(--fd)', fontSize: 14, fontWeight: 700, color: '#0b0a12', background: 'var(--cyan)', border: '2px solid var(--bd,#f6f4ff)', borderRadius: 10, padding: '11px 20px', cursor: 'pointer', boxShadow: '3px 3px 0 var(--hard)', transition: 'transform .1s,box-shadow .1s' }}>GO</button>
             </div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 15, alignItems: 'center' }}>
               <span style={{ fontFamily: 'var(--fm)', fontSize: 11, color: 'var(--tx3,#736c92)', letterSpacing: '.08em' }}>TRENDING</span>
+              {trending.length === 0 && <span style={{ fontSize: 12.5, color: 'var(--tx3,#736c92)' }}>loading</span>}
               {trending.map((c) => (
                 <button key={c} className="chip" onClick={() => search(c)} style={{ font: 'inherit', fontSize: 12.5, fontWeight: 600, color: 'var(--tx2,#aaa3c6)', background: 'var(--card,#1a1630)', border: '2px solid var(--line2,#3a3460)', borderRadius: 100, padding: '6px 13px', cursor: 'pointer', transition: 'transform .15s,border-color .15s,color .15s' }}>{c}</button>
               ))}
@@ -279,7 +278,7 @@ export default function HomePage() {
                 </div>
                 <div style={{ padding: '16px 17px 18px' }}>
                   <div style={{ fontWeight: 700, fontSize: 16.5, letterSpacing: '-.01em' }}>{dod.title}</div>
-                  <div style={{ fontSize: 13, color: 'var(--tx3,#736c92)', marginTop: 3 }}>Best price across {stats.stores} stores</div>
+                  <div style={{ fontSize: 13, color: 'var(--tx3,#736c92)', marginTop: 3 }}>One of today's biggest savings</div>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 14 }}>
                     <div style={{ display: 'flex', alignItems: 'baseline', gap: 9 }}>
                       <span style={{ fontFamily: 'var(--fm)', fontWeight: 700, fontSize: 23, color: 'var(--lime)' }}>{dod.priceText}</span>
@@ -298,7 +297,7 @@ export default function HomePage() {
       <section style={{ maxWidth: 1100, margin: '30px auto 0', padding: '0 26px' }}>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 16 }}>
           <div style={{ background: 'var(--card,#1a1630)', border: '2.5px solid var(--bd,#f6f4ff)', borderRadius: 17, padding: '22px 18px', boxShadow: '5px 5px 0 var(--pink)' }}>
-            <div style={{ fontFamily: 'var(--fm)', fontSize: 'clamp(30px,4.4vw,46px)', fontWeight: 700, letterSpacing: '-.02em', lineHeight: 1 }}><StatCounter target={stats.games} suffix="+" /></div>
+            <div style={{ fontFamily: 'var(--fm)', fontSize: 'clamp(30px,4.4vw,46px)', fontWeight: 700, letterSpacing: '-.02em', lineHeight: 1 }}><StatCounter target={stats.games} /></div>
             <div style={{ fontFamily: 'var(--fm)', fontSize: 12, fontWeight: 500, letterSpacing: '.04em', color: 'var(--tx2,#aaa3c6)', marginTop: 8, textTransform: 'uppercase' }}>Games tracked</div>
           </div>
           <div style={{ background: 'var(--card,#1a1630)', border: '2.5px solid var(--bd,#f6f4ff)', borderRadius: 17, padding: '22px 18px', boxShadow: '5px 5px 0 var(--cyan)' }}>
@@ -318,6 +317,7 @@ export default function HomePage() {
       {/* DEALS RAIL */}
       <section id="deals" style={{ maxWidth: 1320, margin: '0 auto', padding: '78px 0 0' }}>
         <SectionHead kicker="HOT DEALS" kickerColor="var(--pink)" title="Deals" action="View all deals →" onAction={() => navigate('/deals')} />
+        {deals.length === 0 && <div style={{ padding: '0 26px' }}><LoadNotice state={loadState.deals} what="deals" /></div>}
         <Rail vel={0.5}>
           {dealsLoop.map((d, i) => <DealCard key={`${d.title}-${i}`} d={d} onClick={() => openDeal(d)} />)}
         </Rail>
@@ -326,6 +326,7 @@ export default function HomePage() {
       {/* TOURNAMENTS RAIL */}
       <section id="tournaments" style={{ maxWidth: 1320, margin: '0 auto', padding: '78px 0 0' }}>
         <SectionHead kicker="LIVE & UPCOMING" kickerColor="var(--cyan)" title="Tournaments" action="View all tournaments →" onAction={() => navigate('/tournaments')} />
+        {tourns.length === 0 && <div style={{ padding: '0 26px' }}><LoadNotice state={loadState.tourns} what="tournaments" /></div>}
         <Rail vel={0.45}>
           {tournLoop.map((t, i) => <TournCard key={`${t.title}-${i}`} t={t} onClick={() => navigate('/tournaments')} />)}
         </Rail>
@@ -338,11 +339,12 @@ export default function HomePage() {
           <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
             <h2 style={{ fontFamily: 'var(--fd)', fontSize: 'clamp(28px,4.2vw,48px)', fontWeight: 800, letterSpacing: '-.03em', margin: '7px 0 0' }}>Latest News</h2>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontFamily: 'var(--fm)', fontSize: 12, color: 'var(--tx2,#aaa3c6)', paddingBottom: 6 }}>
-              <span style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--pink)', boxShadow: '0 0 8px var(--pink)', animation: 'pw-blink 1.3s ease-in-out infinite' }} />Updated live · {stats.stores} sources
+              <span style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--pink)', boxShadow: '0 0 8px var(--pink)', animation: 'pw-blink 1.3s ease-in-out infinite' }} />From the stores' own feeds
             </div>
           </div>
         </div>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 20, padding: '0 26px' }}>
+          {news.length === 0 && <LoadNotice state={loadState.news} what="news" />}
           {newsLead && (
             <div className="leadcard" onClick={() => openNews(newsLead)} style={{ flex: '1 1 440px', minWidth: 300, display: 'flex', flexDirection: 'column', background: 'var(--card,#1a1630)', border: '3px solid var(--bd,#f6f4ff)', borderRadius: 20, overflow: 'hidden', boxShadow: '7px 7px 0 var(--hard)', cursor: 'pointer' }}>
               <div style={{ position: 'relative', height: 'clamp(220px,28vw,310px)', overflow: 'hidden', borderBottom: '3px solid var(--bd,#f6f4ff)' }}>

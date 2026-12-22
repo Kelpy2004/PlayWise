@@ -17,16 +17,17 @@ const EMAIL = 'player@example.com'
 let root: Root
 let changes: string[]
 
-function openDealsPage({ dealEmailsOn = false, priceAlerts = [] as string[] } = {}) {
+function openDealsPage({ dealEmailsOn = false, priceAlerts = [] as string[], titlesReady = Promise.resolve() } = {}) {
   const replies: Array<[string, unknown]> = [
     ['/auth/session', { user: { id: '1', username: 'player', email: EMAIL, role: 'user' } }],
     ['/users/me/price-alerts', priceAlerts.map((gameSlug) => ({ id: gameSlug, gameSlug, isActive: true }))],
     ['/deals/subscribe', { ok: true, subscriptions: dealEmailsOn ? [{ id: 's1', email: EMAIL, isActive: true }] : [] }],
     ['/deals', { ok: true, count: 0, deals: [] }],
-    ['/games', [{ slug: 'hades', title: 'Hades' }]]
+    ['/games/titles', [{ slug: 'hades', title: 'Hades' }]]
   ]
   vi.stubGlobal('fetch', vi.fn(async (url: string, options?: RequestInit) => {
     const method = options?.method || 'GET'
+    if (String(url).includes('/games/titles')) await titlesReady
     if (method !== 'GET') changes.push(`${method} ${String(url).replace(/^.*\/api/, '')}`)
     return Response.json(replies.find(([path]) => String(url).includes(path))?.[1] ?? [])
   }))
@@ -61,7 +62,9 @@ function getDealEmailsBox() {
 }
 
 async function saveAlerts() {
-  ;(await findButton('Save alerts')).click()
+  const button = await findButton('Save alerts')
+  await vi.waitFor(() => expect(button.disabled).toBe(false))
+  button.click()
   await vi.waitFor(() => expect(document.querySelector('[role="dialog"]')).toBeNull())
 }
 
@@ -78,6 +81,30 @@ afterEach(() => {
   root.unmount()
   window.localStorage.clear()
   vi.unstubAllGlobals()
+})
+
+test('the game list is only downloaded once the alert window opens', async () => {
+  openDealsPage()
+  await findButton('Set alert for deals')
+  const countGameRequests = () => vi.mocked(fetch).mock.calls.filter(([url]) => String(url).includes('/games')).length
+  await vi.waitFor(() => expect(fetch).toHaveBeenCalled())
+  expect(countGameRequests()).toBe(0)
+
+  await openAlerts()
+
+  await vi.waitFor(() => expect(countGameRequests()).toBe(1))
+})
+
+test('saving waits for the game list, so a picked game is never dropped', async () => {
+  let finishLoading = () => {}
+  openDealsPage({ titlesReady: new Promise((resolve) => { finishLoading = resolve }) })
+  await openAlerts()
+  const saveButton = await findButton('Save alerts')
+  await vi.waitFor(() => expect(saveButton.disabled).toBe(true))
+
+  finishLoading()
+
+  await vi.waitFor(() => expect(saveButton.disabled).toBe(false))
 })
 
 test('saving a price alert does not turn on deal emails', async () => {

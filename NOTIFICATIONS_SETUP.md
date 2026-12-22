@@ -48,7 +48,7 @@ npm --prefix backend run db:generate
 From project root:
 
 ```bash
-npm --prefix backend run db:push
+npm --prefix backend run db:migrate
 ```
 
 This creates/updates:

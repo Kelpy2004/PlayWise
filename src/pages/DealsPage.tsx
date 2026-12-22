@@ -7,7 +7,7 @@ import { api } from '../lib/api'
 import { sizedImage } from '../lib/sizedImage'
 import { useAuth } from '../context/AuthContext'
 import { useShell } from '../context/ShellContext'
-import Seo from '../components/Seo'
+import PageSeo from '../components/PageSeo'
 import { GRADS, fmtMoney, storeColor } from '../lib/homeData'
 import type { DealRecord } from '../types/api'
 
@@ -361,12 +361,7 @@ export default function DealsPage() {
 
   return (
     <div ref={rootRef} id="top">
-      <Seo
-        title="Game Deals and Free Games | PlayWise"
-        description="Current discounts and free games from the major PC stores, sorted by how much you save."
-        image={`${window.location.origin}/og-image.png`}
-        url={`${window.location.origin}/deals`}
-      />
+      <PageSeo path="/deals" />
       {/* Header block */}
       <section style={{ maxWidth: 1320, margin: '0 auto', padding: '46px 26px 0', display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', gap: 28 }}>
         <div style={{ minWidth: 300, flex: '1 1 480px' }}>

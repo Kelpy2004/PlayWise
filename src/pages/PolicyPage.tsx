@@ -1,11 +1,10 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 
-import Seo from '../components/Seo'
+import PageSeo from '../components/PageSeo'
 
 type Policy = {
   title: string
-  description: string
   intro: string
   sections: Array<{ heading: string; body: ReactNode }>
 }
@@ -21,7 +20,6 @@ const contact = (
 const POLICIES = {
   privacy: {
     title: 'Privacy',
-    description: 'What PlayWise stores about you, why, and which services handle it.',
     intro: 'PlayWise is a free personal project. This page explains what it stores about you and where that goes.',
     sections: [
       {
@@ -73,7 +71,6 @@ const POLICIES = {
   },
   terms: {
     title: 'Terms',
-    description: 'What to expect from PlayWise, and what it asks of you.',
     intro: 'PlayWise is a free personal project. By using it, you agree to the points below.',
     sections: [
       {
@@ -101,7 +98,6 @@ const POLICIES = {
   },
   cookies: {
     title: 'Cookie Policy',
-    description: 'PlayWise sets no cookies. This page lists what it saves in your browser.',
     intro: "PlayWise doesn't set any cookies. It saves a few things in your browser's own storage so the site works.",
     sections: [
       {
@@ -131,11 +127,11 @@ const POLICIES = {
 } satisfies Record<string, Policy>
 
 export default function PolicyPage({ policy }: { policy: keyof typeof POLICIES }) {
-  const { title, description, intro, sections } = POLICIES[policy]
+  const { title, intro, sections } = POLICIES[policy]
 
   return (
     <>
-      <Seo title={`${title} | PlayWise`} description={description} />
+      <PageSeo path={`/${policy}`} />
 
       <article className="policy">
         <h1>{title}</h1>

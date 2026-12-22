@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState, type CSSProperties } from 'react'
 import { api } from '../lib/api'
 import { sizedImage } from '../lib/sizedImage'
 import type { NewsItem, NewsSource, NewsSourceSlug } from '../types/api'
-import Seo from '../components/Seo'
+import PageSeo from '../components/PageSeo'
 
 /* ─────────────────── Source palette (brand identity accents) ─────────────────── */
 const SOURCE_STYLE: Record<NewsSourceSlug, { name: string; accent: string }> = {
@@ -214,10 +214,7 @@ export default function NewsPage() {
 
   return (
     <>
-      <Seo
-        title="Gaming News | Steam, Xbox, NVIDIA, Epic, Ubisoft & EA | PlayWise"
-        description="Latest gaming news, patch notes, free games, and updates from Steam, Xbox, NVIDIA, Epic Games, Ubisoft, and EA, all in one feed."
-      />
+      <PageSeo path="/news" />
 
       <div style={{ maxWidth: 1320, margin: '0 auto', padding: '46px 26px 0' }}>
         {/* Header */}

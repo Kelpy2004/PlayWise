@@ -6,7 +6,7 @@ import { api, type SearchMatch } from '../lib/api'
 import { clickable } from '../lib/clickable'
 import { coverHasBakedTitle } from '../lib/coverTitles'
 import { useShell } from '../context/ShellContext'
-import Seo from '../components/Seo'
+import PageSeo from '../components/PageSeo'
 import {
   CHART_WINDOWS,
   PLATFORMS,
@@ -230,12 +230,7 @@ export default function GamesBrowsePage() {
 
   return (
     <div ref={open} style={{ maxWidth: 1340, margin: '0 auto', padding: '40px 26px 0' }}>
-      <Seo
-        title="All Games | PlayWise"
-        description="Search and filter PC games by genre, store and platform, then compare prices and reviews before you download."
-        image={`${window.location.origin}/og-image.png`}
-        url={`${window.location.origin}/games`}
-      />
+      <PageSeo path="/games" />
       <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontFamily: 'var(--fm)', fontSize: 12, fontWeight: 700, letterSpacing: '.14em', color: 'var(--vio-tx)' }}><span style={{ width: 18, height: 2, background: 'var(--vio)' }} />ALL GAMES{total > 0 && ` · ${(term ? results.length : plat !== 'All' ? filtered.length : total).toLocaleString('en-US')} TITLES`}</div>
       <h1 style={{ fontFamily: 'var(--fd)', fontSize: 'clamp(34px,5vw,64px)', lineHeight: 0.95, fontWeight: 800, letterSpacing: '-.04em', margin: '12px 0 0' }}>Don't just scroll.<br /><span style={{ display: 'inline-block', background: 'var(--lime)', color: '#0b0a12', padding: '0 .12em', marginTop: '.08em', border: '3px solid var(--bd)', boxShadow: '6px 6px 0 var(--hard)', transform: 'rotate(-1.4deg)' }}>explore.</span></h1>
       {!term && <p style={{ fontSize: 'clamp(15px,1.6vw,18px)', color: 'var(--tx2,#aaa3c6)', maxWidth: '58ch', margin: '18px 0 0', lineHeight: 1.55 }}>The most popular, best rated and newest games, mapped by <b style={{ color: 'var(--tx)' }}>rating</b> &amp; <b style={{ color: 'var(--tx)' }}>popularity</b>. Hunt the <b style={{ color: 'var(--lime-tx)' }}>hidden gems</b>, scan the chart, or search the whole library.</p>}

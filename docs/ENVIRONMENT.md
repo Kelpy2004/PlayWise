@@ -1,20 +1,29 @@
-# Environment And Deployment Guide
+# Environment and deployment
 
-PlayWise uses environment variables for all credentials, provider settings, scheduler timing, and deployment-specific values. Keep real values in `backend/.env` locally and in the hosting provider's environment variable dashboard for production.
+All credentials and settings come from environment variables. Locally they live in `backend/.env`, which `backend/.env.example` documents in full. In production they are set in the hosting dashboard. Never commit a real `.env` file.
 
-Do not commit real `.env` files.
+## Minimum to run
 
-## Required Local Values
+Nothing is required for a local run. With an empty `DATABASE_URL` the API starts in demo mode on an in-memory store.
+
+Production needs at least:
 
 ```text
-PORT=4000
-APP_ORIGIN=http://localhost:4000
-DATABASE_URL=postgresql://USER:PASSWORD@HOST:PORT/DATABASE?schema=public
-JWT_SECRET=replace-with-a-long-random-secret
-JWT_EXPIRES=7d
+NODE_ENV=production
+DATABASE_URL=postgresql://USER:PASSWORD@HOST:PORT/DATABASE
+APP_ORIGIN=https://your-site.example
+JWT_SECRET=at-least-32-random-characters
 ```
 
-## Database Settings
+Always set `JWT_SECRET` in production. One way to make one:
+
+```bash
+node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
+```
+
+Changing `JWT_SECRET` signs everyone out.
+
+## Database
 
 ```text
 DB_CONNECTION_LIMIT=5
@@ -23,97 +32,111 @@ PG_IDLE_TIMEOUT_MS=10000
 PG_CONNECTION_TIMEOUT_MS=30000
 ```
 
-Use conservative connection settings on free-tier PostgreSQL or Supabase projects to avoid connection pool exhaustion.
+Keep these low on free Postgres plans. Supabase pooler URLs on port 5432 are moved to the transaction pooler on 6543 automatically.
 
-## Auth Providers
+## Network and security
 
-Google sign-in:
+```text
+CORS_ORIGINS=
+TRUST_PROXY=1
+API_RATE_LIMIT_MAX=180
+AUTH_RATE_LIMIT_MAX=10
+ASSISTANT_RATE_LIMIT_MAX=15
+```
+
+- `CORS_ORIGINS` is a comma-separated list of extra origins allowed to call the API. `APP_ORIGIN` is always allowed.
+- `TRUST_PROXY` is the number of proxies in front of the API. It must be right for rate limits to see the real client IP. Render puts one proxy in front of the API, and requests from the Vercel site pass through Vercel's rewrite as well. Each request log line has a `clientIp` field. If it shows the same few addresses for every visitor, the value is too low.
+- `API_RATE_LIMIT_MAX` is per minute. `AUTH_RATE_LIMIT_MAX` covers login, registration and password reset per 15 minutes. `ASSISTANT_RATE_LIMIT_MAX` is per 10 minutes.
+
+## Admin access
+
+```text
+ADMIN_EMAILS=you@example.com
+ADMIN_SETUP_CODE=
+```
+
+Accounts with an email in `ADMIN_EMAILS` become admins when they sign in. `ADMIN_SETUP_CODE` lets someone register as an admin by entering the code at sign-up. Leave it empty unless you need it.
+
+## Sign-in providers
 
 ```text
 GOOGLE_CLIENT_ID=
 GOOGLE_CLIENT_SECRET=
-```
-
-Optional providers are present in the template but can remain empty until configured:
-
-```text
 MICROSOFT_CLIENT_ID=
 MICROSOFT_CLIENT_SECRET=
+MICROSOFT_TENANT_ID=common
 APPLE_CLIENT_ID=
 APPLE_TEAM_ID=
 APPLE_KEY_ID=
 APPLE_PRIVATE_KEY=
 ```
 
-## Catalog And Pricing Integrations
+Each provider shows up on the sign-in page once its keys are set. The callback URL is `APP_ORIGIN/api/auth/oauth/<provider>/callback`.
+
+## Data sources
 
 ```text
 IGDB_CLIENT_ID=
 IGDB_CLIENT_SECRET=
-IGDB_CACHE_MS=21600000
-IGDB_TOP_GAMES_LIMIT=500
-
 ITAD_API_KEY=
 ITAD_COUNTRY=IN
-PRICE_CACHE_MS=21600000
-```
-
-## Tournament Discovery
-
-```text
 STARTGG_API_TOKEN=
-STARTGG_TOURNAMENT_LIMIT=80
-```
-
-## Assistant
-
-```text
+FACEIT_API_KEY=
+PANDASCORE_API_TOKEN=
 GEMINI_API_KEY=
-GEMINI_MODEL=gemini-2.5-flash
+GEMINI_MODEL=gemini-3.5-flash-lite
 ```
 
-If no key is configured or the provider fails, the assistant route should fall back to built-in responses instead of breaking the site.
+All are optional. Without a key, that feature falls back to seed data or built-in replies instead of failing.
 
-## Email Delivery
+## Email
 
 ```text
-EMAIL_PROVIDER=smtp
+EMAIL_PROVIDER=brevo
 EMAIL_FROM=
 EMAIL_REPLY_TO=
+BREVO_API_KEY=
 SMTP_HOST=
 SMTP_PORT=587
 SMTP_SECURE=false
 SMTP_USER=
 SMTP_PASS=
-EMAIL_VERIFICATION_HOURS=24
 ```
 
-For Gmail SMTP, use an app password instead of the normal account password. Free email providers can have daily send limits, so keep notification batch sizes conservative.
+`EMAIL_PROVIDER` is `brevo` or `smtp`.
 
-## Notification Jobs
+- `brevo` sends over HTTPS and only needs `BREVO_API_KEY` and an `EMAIL_FROM` address verified in Brevo. Use this on Render's free plan, which blocks outgoing SMTP on ports 25, 465 and 587.
+- `smtp` uses the `SMTP_*` values. For Gmail, use an app password.
+
+Free providers cap daily sends, so keep `NOTIFICATION_BATCH_LIMIT` low.
+
+## Jobs
 
 ```text
 PRICE_ALERT_JOB_INTERVAL_MS=300000
 TOURNAMENT_JOB_INTERVAL_MS=60000
 TOURNAMENT_SOON_WINDOW_MINUTES=30
 NOTIFICATION_BATCH_LIMIT=200
+DEALS_JOB_INTERVAL_MS=300000
+DEV_LIGHT_START=false
 ```
 
-## Monitoring And Rate Limits
+Jobs run inside the API process, which assumes a single instance. `DEV_LIGHT_START=true` skips the jobs and the catalog sync for faster local restarts.
+
+## Monitoring
 
 ```text
 SENTRY_DSN=
-SENTRY_ENVIRONMENT=development
+SENTRY_ENVIRONMENT=production
 SENTRY_TRACES_SAMPLE_RATE=0.15
-API_RATE_LIMIT_MAX=180
+LOG_LEVEL=info
 ```
 
-## Deployment Checklist
+The frontend has its own `VITE_SENTRY_DSN` in the root `.env`.
 
-- Set `APP_ORIGIN` to the public site/backend origin used by OAuth callbacks.
-- Add the same OAuth callback URLs in Google Cloud Console.
-- Set PostgreSQL connection strings in the backend host.
-- Run Prisma schema setup with `npm --prefix backend run db:push` or the production migration command.
-- Configure SMTP credentials before enabling live email notifications.
-- Configure Sentry DSNs separately for frontend and backend if both are monitored.
-- Verify `/api/health`, `/api/health/integrations`, `/sitemap.xml`, and `/robots.txt` after deployment.
+## Deployment checklist
+
+- Set `NODE_ENV`, `DATABASE_URL`, `APP_ORIGIN` and a strong `JWT_SECRET` on the API host.
+- Set `TRUST_PROXY` to match the number of proxies in front of the API.
+- Add each OAuth callback URL in the provider's console.
+- Check `/api/health`, `/sitemap.xml` and `/robots.txt` after deploying.

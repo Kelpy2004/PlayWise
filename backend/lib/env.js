@@ -12,7 +12,7 @@ const envSchema = z.object({
   CORS_ORIGINS: z.string().optional(),
   // number of proxies in front of the app, see https://expressjs.com/en/guide/behind-proxies.html
   TRUST_PROXY: z.coerce.number().int().min(0).default(1),
-  JWT_SECRET: z.string().default('playwise-secret'),
+  JWT_SECRET: z.string().optional(),
   JWT_EXPIRES: z.string().default('7d'),
   ADMIN_EMAILS: z.string().optional(),
   ADMIN_SETUP_CODE: z.string().optional(),
@@ -63,8 +63,22 @@ const envSchema = z.object({
   PANDASCORE_API_TOKEN: z.string().optional()
 })
 
+const MIN_PRODUCTION_SECRET_LENGTH = 32
+const DEV_JWT_SECRET = 'playwise-dev-only-secret'
+
 function parseEnv(source) {
-  return envSchema.parse(source)
+  const parsed = envSchema.parse(source)
+
+  if (parsed.NODE_ENV !== 'production') {
+    return { ...parsed, JWT_SECRET: parsed.JWT_SECRET || DEV_JWT_SECRET }
+  }
+
+  // a guessable default would let anyone sign their own admin token
+  if (!parsed.JWT_SECRET || parsed.JWT_SECRET.length < MIN_PRODUCTION_SECRET_LENGTH) {
+    throw new Error(`JWT_SECRET must be set to at least ${MIN_PRODUCTION_SECRET_LENGTH} characters in production.`)
+  }
+
+  return parsed
 }
 
 const env = parseEnv(process.env)

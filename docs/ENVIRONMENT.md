@@ -4,7 +4,7 @@ All credentials and settings come from environment variables. Locally they live 
 
 ## Minimum to run
 
-Nothing is required for a local run. With an empty `DATABASE_URL` the API starts in demo mode on an in-memory store.
+Nothing is required for a local run. With an empty `DATABASE_URL` the API starts in demo mode on an in-memory store, and a development-only JWT secret is used.
 
 Production needs at least:
 
@@ -15,7 +15,7 @@ APP_ORIGIN=https://your-site.example
 JWT_SECRET=at-least-32-random-characters
 ```
 
-Always set `JWT_SECRET` in production. One way to make one:
+The API refuses to start in production if `JWT_SECRET` is missing or shorter than 32 characters. One way to make one:
 
 ```bash
 node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"

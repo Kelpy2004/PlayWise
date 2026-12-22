@@ -459,28 +459,8 @@ function markRuntimeEmailVerificationTokenUsed(tokenHash) {
   return store.emailVerificationTokens[index]
 }
 
-function addRuntimeNotificationDelivery(delivery) {
-  store.notificationDeliveries.unshift({
-    id: delivery.id || `notification-${Date.now()}`,
-    createdAt: new Date().toISOString(),
-    ...delivery
-  })
-  store.notificationDeliveries = store.notificationDeliveries.slice(0, 2000)
-  saveRuntimeStore()
-  return store.notificationDeliveries[0]
-}
-
 function getRuntimeNotificationDeliveries() {
   return store.notificationDeliveries
-}
-
-function getRuntimeTournaments() {
-  return store.tournaments
-}
-
-function setRuntimeTournaments(tournaments) {
-  store.tournaments = Array.isArray(tournaments) ? tournaments : []
-  saveRuntimeStore()
 }
 
 function getRuntimeDeals() {
@@ -505,10 +485,6 @@ function upsertRuntimeDeal(deal) {
 
 function getRuntimeDealSubscriptions(userId) {
   return store.dealSubscriptions.get(userId) || []
-}
-
-function getAllRuntimeDealSubscriptions() {
-  return Array.from(store.dealSubscriptions.values()).flat()
 }
 
 function upsertRuntimeDealSubscription(userId, subscription) {
@@ -575,16 +551,13 @@ module.exports = {
   getAllRuntimePriceAlerts,
   getAllRuntimeTournamentSubscriptions,
   getRuntimeTournamentSubscriptions,
-  getRuntimeTournaments,
   findRuntimeNewsletterSubscriberByEmail,
   nextDemoUserId,
-  addRuntimeNotificationDelivery,
   markRuntimeEmailVerificationTokenUsed,
   recordRuntimeError,
   removeRuntimeFavorite,
   removeRuntimePriceAlert,
   removeRuntimeTournamentSubscription,
-  setRuntimeTournaments,
   setRuntimeCommentReaction,
   setRuntimeGameReaction,
   updateDemoUser,
@@ -595,7 +568,6 @@ module.exports = {
   setRuntimeDeals,
   upsertRuntimeDeal,
   getRuntimeDealSubscriptions,
-  getAllRuntimeDealSubscriptions,
   upsertRuntimeDealSubscription,
   removeRuntimeDealSubscription,
   resetRuntimeStoreForTests

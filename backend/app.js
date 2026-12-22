@@ -8,7 +8,7 @@ const helmet = require('helmet')
 const { CONTENT_SECURITY_POLICY } = require('./lib/contentSecurityPolicy')
 const { env } = require('./lib/env')
 const { httpLogger } = require('./lib/logger')
-const { isDatabaseReady } = require('./lib/prisma')
+const { isDatabaseReady, pingDatabase } = require('./lib/prisma')
 const { requireAdmin, requireAuth } = require('./middleware/auth')
 const { errorHandler } = require('./middleware/errorHandler')
 const { getIntegrationStatus } = require('./utils/integrationStatus')
@@ -76,6 +76,12 @@ function createApp() {
 
   app.get('/api/health', (_req, res) => {
     res.json({ ok: true, databaseReady: isDatabaseReady() })
+  })
+
+  // separate from /api/health because a host may restart the app when that one fails, and a restart won't fix the database
+  app.get('/api/health/ready', async (_req, res) => {
+    const ok = await pingDatabase()
+    res.status(ok ? 200 : 503).json({ ok })
   })
 
   app.get('/api/health/integrations', requireAuth, requireAdmin, (_req, res) => {

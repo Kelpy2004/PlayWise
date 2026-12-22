@@ -139,4 +139,4 @@ The frontend has its own `VITE_SENTRY_DSN` in the root `.env`.
 - Set `NODE_ENV`, `DATABASE_URL`, `APP_ORIGIN` and a strong `JWT_SECRET` on the API host.
 - Set `TRUST_PROXY` to match the number of proxies in front of the API.
 - Add each OAuth callback URL in the provider's console.
-- Check `/api/health`, `/sitemap.xml` and `/robots.txt` after deploying.
+- Check `/api/health/ready`, `/sitemap.xml` and `/robots.txt` after deploying. The Production check workflow does this every 6 hours, and GitHub emails me when it fails.

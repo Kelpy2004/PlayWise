@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
 
 import { useAuth } from '../context/AuthContext'
 import { useTheme } from '../context/ThemeContext'
@@ -12,6 +12,11 @@ import IntroLoader from './shell/IntroLoader'
 import AskPlayWise from './shell/AskPlayWise'
 
 const INTRO_FLAG = 'pw.intro.played'
+const FOOTER_LINKS = [
+  { to: '/privacy', label: 'Privacy' },
+  { to: '/terms', label: 'Terms' },
+  { to: '/cookies', label: 'Cookie Policy' }
+]
 
 function DecorBg() {
   return (
@@ -165,8 +170,7 @@ function LiveTicker() {
 }
 
 function Footer() {
-  const { toast } = useShell()
-  const chip = { font: 'inherit', fontSize: 13, fontWeight: 600, color: 'var(--tx2,#aaa3c6)', background: 'var(--card,#1a1630)', border: '2px solid var(--line2,#3a3460)', borderRadius: 9, padding: '8px 13px', cursor: 'pointer', transition: 'transform .15s,border-color .15s,color .15s' } as const
+  const chip = { font: 'inherit', fontSize: 13, fontWeight: 600, color: 'var(--tx2,#aaa3c6)', background: 'var(--card,#1a1630)', border: '2px solid var(--line2,#3a3460)', borderRadius: 9, padding: '8px 13px', textDecoration: 'none', transition: 'transform .15s,border-color .15s,color .15s' } as const
   return (
     <footer style={{ position: 'relative', zIndex: 1, marginTop: 110, borderTop: '2px solid var(--line)', background: 'var(--panel,#120f1f)' }}>
       <div style={{ maxWidth: 1200, margin: '0 auto', padding: '44px 26px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 24, justifyContent: 'space-between' }}>
@@ -178,8 +182,8 @@ function Footer() {
           </div>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          {['Privacy', 'Terms', 'Cookie Policy'].map((l) => (
-            <button key={l} className="chip" onClick={() => toast(`${l} — coming soon`)} style={chip}>{l}</button>
+          {FOOTER_LINKS.map(({ to, label }) => (
+            <Link key={to} to={to} className="chip" style={chip}>{label}</Link>
           ))}
         </div>
       </div>

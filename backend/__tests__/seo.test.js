@@ -35,6 +35,9 @@ describe('GET /sitemap.xml', () => {
       'https://playwise.test/tournaments',
       'https://playwise.test/news',
       'https://playwise.test/open-source',
+      'https://playwise.test/privacy',
+      'https://playwise.test/terms',
+      'https://playwise.test/cookies',
       'https://playwise.test/games/hades',
       'https://playwise.test/games/tricky'
     ])

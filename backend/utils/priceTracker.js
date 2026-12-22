@@ -1,7 +1,7 @@
 const PRICE_CATALOG = require('../data/priceCatalog')
 const { env } = require('../lib/env')
 const { getPrisma, isDatabaseReady } = require('../lib/prisma')
-const { getCheapSharkSnapshot } = require('./cheapShark')
+const { BACKUP_SOURCE, getCheapSharkSnapshot } = require('./cheapShark')
 const { TRACK_RECORD, buildTimingInsight, compressHistory, normalizeHistory } = require('./priceIntelligence')
 
 const CACHE_TTL_MS = env.PRICE_CACHE_MS
@@ -537,10 +537,12 @@ async function pullLiveSnapshot(slug, options = {}) {
   let stores = configuredStores.length
     ? mergeLiveIntoConfiguredStores(configuredStores, liveDeals, overview)
     : buildLiveStoreRows(liveDeals, overview)
+  let source = 'IsThereAnyDeal API'
   if (!stores.some((store) => store.currentPrice)) {
     const cheapShark = await getCheapSharkSnapshot(meta.title).catch(() => null)
     if (cheapShark?.stores?.length) {
       stores = mergeStoreRows(stores, cheapShark.stores)
+      source = BACKUP_SOURCE
     }
   }
   const bestDeal = pickBestDeal(stores)
@@ -587,7 +589,7 @@ async function pullLiveSnapshot(slug, options = {}) {
   return {
     supported: true,
     live: currentLiveCount > 0,
-    source: 'IsThereAnyDeal API',
+    source,
     message,
     bestDeal: bestDeal ? {
       store: bestDeal.store,

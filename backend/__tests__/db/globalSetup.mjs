@@ -30,6 +30,8 @@ async function startEmbeddedPostgres() {
     user: 'postgres',
     password: 'postgres',
     persistent: false,
+    // Windows picks its own code page otherwise, which can't hold the rupee sign
+    initdbFlags: ['--encoding=UTF8', '--locale=C'],
     onLog: () => {}
   })
 

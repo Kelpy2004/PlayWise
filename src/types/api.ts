@@ -144,6 +144,19 @@ export interface FavoriteGame {
   createdAt: string
 }
 
+export interface AccountAlert {
+  id: string
+  gameSlug: string | null
+  title: string | null
+}
+
+export interface AccountOverview {
+  wishlist: Array<{ slug: string; title: string; year: number | null; image: string | null }>
+  priceAlerts: AccountAlert[]
+  tournamentAlerts: AccountAlert[]
+  dealAlerts: boolean
+}
+
 export interface PriceAlertRecord {
   id: string
   userId?: string | null

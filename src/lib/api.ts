@@ -1,4 +1,5 @@
 import type {
+  AccountOverview,
   AssistantChatMessage,
   AssistantReply,
   AuthAvailabilityResponse,
@@ -176,6 +177,10 @@ export const api = {
     body: { sessionId: string; path?: string; message: string; stack?: string; meta?: Record<string, unknown> },
     token?: string | null
   ) => request<{ ok: true }>('/telemetry/errors', { method: 'POST', body, token }),
+  fetchAccountOverview: (token: string) => request<AccountOverview>('/users/me/overview', { token }),
+  exportAccount: (token: string) => request<unknown>('/users/me/export', { token }),
+  deleteAccount: (body: { username: string }, token: string) =>
+    request<{ ok: true }>('/users/me', { method: 'DELETE', body, token }),
   fetchFavorites: (token: string) => request<FavoriteGame[]>('/users/me/favorites', { token }),
   addFavorite: (gameSlug: string, token: string) =>
     request<FavoriteGame>('/users/me/favorites', { method: 'POST', token, body: { gameSlug } }),

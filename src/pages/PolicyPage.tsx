@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { Link } from 'react-router-dom'
 
 import Seo from '../components/Seo'
 
@@ -51,7 +52,7 @@ const POLICIES = {
             <li>Vercel hosts the website and Render hosts the server.</li>
             <li>Supabase hosts the database.</li>
             <li>Brevo sends the emails.</li>
-            <li>Google handles Google sign-in, the assistant and the fonts on the site.</li>
+            <li>Google handles Google sign-in and the assistant.</li>
             <li>Sentry can receive error reports from the server.</li>
             <li>Game pictures load from other sites, such as IGDB and the stores. Those sites can see your IP address.</li>
           </ul>
@@ -61,8 +62,9 @@ const POLICIES = {
         heading: 'Removing your data',
         body: (
           <>
-            <p>You can remove favorites and price alerts while you're signed in, and stop following a game on the Tournaments page. Every alert email also has an unsubscribe link, which works without an account.</p>
-            <p>There's no button yet to delete an account or a comment. Contact me and I'll do it for you. Nothing is deleted automatically, so your data stays until it's removed.</p>
+            <p>On <Link to="/account" style={linkStyle}>your account page</Link> you can see your wishlist and alerts, download what PlayWise stores about you, and delete your account. Deleting it removes your comments, reactions, wishlist, alerts and saved activity.</p>
+            <p>Alerts you set up without signing in aren't tied to an account. Every alert email has an unsubscribe link that turns them off.</p>
+            <p>There's no button yet to delete a single comment. Contact me and I'll do it for you. Nothing is deleted automatically, so your data stays until it's removed.</p>
           </>
         )
       },

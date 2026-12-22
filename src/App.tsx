@@ -4,6 +4,7 @@ import { Navigate, Route, Routes, useLocation, useSearchParams, type Location } 
 import AppShell from './components/AppShell'
 import ProtectedRoute from './components/ProtectedRoute'
 
+const AccountPage = lazy(() => import('./pages/AccountPage'))
 const AdminPage = lazy(() => import('./pages/AdminPage'))
 const AdminDealsPage = lazy(() => import('./pages/AdminDealsPage'))
 const AuthPage = lazy(() => import('./pages/AuthPage'))
@@ -87,6 +88,7 @@ export default function App() {
             <Route path="/registration.html" element={<LegacySimpleRedirect to="/register" />} />
             <Route path="/reset-password" element={<ResetPasswordPage />} />
             <Route path="/unsubscribe" element={<UnsubscribePage />} />
+            <Route path="/account" element={<AccountPage />} />
             <Route
               path="/admin/notifications"
               element={

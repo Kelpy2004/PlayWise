@@ -16,7 +16,7 @@ const telemetrySchema = z.object({
   label: z.string().trim().optional(),
   path: z.string().trim().optional(),
   sessionId: z.string().trim().optional(),
-  meta: z.record(z.any()).optional()
+  meta: z.record(z.string(), z.any()).optional()
 })
 
 const clientErrorSchema = z.object({
@@ -24,7 +24,7 @@ const clientErrorSchema = z.object({
   stack: z.string().optional(),
   path: z.string().trim().optional(),
   sessionId: z.string().trim().optional(),
-  meta: z.record(z.any()).optional()
+  meta: z.record(z.string(), z.any()).optional()
 })
 
 async function persistTelemetryEvent(payload, fallback) {

@@ -1,4 +1,5 @@
-const { transformIgdbGame } = require('../../utils/igdbCatalog')
+const { env } = require('../../lib/env')
+const { getTopRatedGameBySlug, transformIgdbGame } = require('../../utils/igdbCatalog')
 
 const twitch = { url: 'https://www.twitch.tv/directory/game/Hollow%20Knight', type: 6 }
 
@@ -34,5 +35,46 @@ describe('transformIgdbGame links', () => {
 
   it('does not call another page the official site', () => {
     expect(transformIgdbGame({ name: 'Hollow Knight', slug: 'hollow-knight', websites: [twitch] }).officialSite).toBeNull()
+  })
+})
+
+describe('getTopRatedGameBySlug', () => {
+  const originalFetch = globalThis.fetch
+  const { IGDB_CLIENT_ID, IGDB_CLIENT_SECRET } = env
+
+  beforeEach(() => {
+    Object.assign(env, { IGDB_CLIENT_ID: 'id', IGDB_CLIENT_SECRET: 'secret' })
+  })
+
+  afterEach(() => {
+    globalThis.fetch = originalFetch
+    Object.assign(env, { IGDB_CLIENT_ID, IGDB_CLIENT_SECRET })
+  })
+
+  function mockIgdb(games) {
+    const queries = []
+    globalThis.fetch = async (url, { body }) => {
+      if (url.includes('oauth2/token')) return Response.json({ access_token: 'token', expires_in: 3600 })
+      queries.push(body)
+      return Response.json(games)
+    }
+    return queries
+  }
+
+  it('asks IGDB for the one game instead of downloading the catalog', async () => {
+    const queries = mockIgdb([{ id: 1, name: 'Tunic', slug: 'tunic' }])
+
+    const game = await getTopRatedGameBySlug('tunic')
+
+    expect(game.title).toBe('Tunic')
+    expect(queries).toHaveLength(1)
+    expect(queries[0]).toContain('slug = "tunic"')
+  })
+
+  it('gives up after one request when IGDB does not know the game', async () => {
+    const queries = mockIgdb([])
+
+    expect(await getTopRatedGameBySlug('not-a-real-game')).toBeNull()
+    expect(queries).toHaveLength(1)
   })
 })

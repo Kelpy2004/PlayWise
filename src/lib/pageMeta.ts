@@ -24,6 +24,10 @@ export const PAGE_META = {
     title: 'Free & Open-Source Games | PlayWise',
     description: 'Browse free and open-source games with PlayWise ratings and curated picks.'
   },
+  '/developers': {
+    title: 'API for Developers | PlayWise',
+    description: 'Free, read-only API for game search, prices, deals, tournaments and news. Try each call in the browser.'
+  },
   '/privacy': {
     title: 'Privacy | PlayWise',
     description: 'What PlayWise stores about you, why, and which services handle it.'

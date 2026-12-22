@@ -1,6 +1,5 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react'
 
-import { Sentry } from '../lib/sentry'
 import { reportClientError } from '../lib/telemetry'
 
 interface AppErrorBoundaryProps {
@@ -16,11 +15,6 @@ export default class AppErrorBoundary extends Component<AppErrorBoundaryProps, A
 
   override componentDidCatch(error: Error, errorInfo: ErrorInfo): void {
     this.setState({ hasError: true })
-    Sentry.captureException(error, {
-      extra: {
-        componentStack: errorInfo.componentStack
-      }
-    })
     void reportClientError(error, { componentStack: errorInfo.componentStack })
   }
 

@@ -4,6 +4,7 @@ const { z } = require('zod')
 const { asyncHandler } = require('../lib/http')
 const { getPrisma, isDatabaseReady } = require('../lib/prisma')
 const { logger } = require('../lib/logger')
+const sentry = require('../lib/sentry')
 const { optionalAuth } = require('../middleware/auth')
 const { validateBody } = require('../middleware/validate')
 const { addTelemetryEvent, recordRuntimeError } = require('../utils/runtimeStore')
@@ -64,6 +65,11 @@ router.post(
   optionalAuth,
   validateBody(clientErrorSchema),
   asyncHandler(async (req, res) => {
+    const { message, stack, path, meta } = req.validatedBody
+    const crash = Object.assign(new Error(message), { name: 'BrowserError', stack: stack || message })
+    logger.error({ error: message, path }, 'Browser error')
+    sentry.captureException(crash, { path, extra: meta })
+
     const payload = {
       category: 'client',
       action: 'error',

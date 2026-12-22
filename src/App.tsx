@@ -8,6 +8,7 @@ const AccountPage = lazy(() => import('./pages/AccountPage'))
 const AdminPage = lazy(() => import('./pages/AdminPage'))
 const AdminDealsPage = lazy(() => import('./pages/AdminDealsPage'))
 const AuthPage = lazy(() => import('./pages/AuthPage'))
+const DevelopersPage = lazy(() => import('./pages/DevelopersPage'))
 const GamePage = lazy(() => import('./pages/GamePage'))
 const GamesBrowsePage = lazy(() => import('./pages/GamesBrowsePage'))
 const HomePage = lazy(() => import('./pages/HomePage'))
@@ -78,6 +79,7 @@ export default function App() {
             <Route path="/tournaments" element={<TournamentsPage />} />
             <Route path="/deals" element={<DealsPage />} />
             <Route path="/news" element={<NewsPage />} />
+            <Route path="/developers" element={<DevelopersPage />} />
             <Route path="/privacy" element={<PolicyPage policy="privacy" />} />
             <Route path="/terms" element={<PolicyPage policy="terms" />} />
             <Route path="/cookies" element={<PolicyPage policy="cookies" />} />

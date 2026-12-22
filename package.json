@@ -11,6 +11,7 @@
     "build": "vite build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --dir src",
+    "test:e2e": "npm run build && playwright test",
     "preview": "vite preview",
     "start": "npm run build && npm --prefix backend start",
     "start:backend": "npm --prefix backend start",
@@ -24,7 +25,6 @@
     "@fontsource-variable/outfit": "^5.3.1",
     "@fontsource-variable/space-grotesk": "^5.3.1",
     "@fontsource-variable/unbounded": "^5.3.1",
-    "@sentry/react": "^10.78.2",
     "framer-motion": "^11.18.2",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
@@ -32,7 +32,9 @@
     "react-router-dom": "^7.18.8"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.1",
     "@types/node": "^22.20.8",
     "@types/react": "^18.3.18",
     "@types/react-dom": "^18.3.5",

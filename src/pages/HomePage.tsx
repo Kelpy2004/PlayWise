@@ -2,7 +2,6 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import { api } from '../lib/api'
-import { clickable } from '../lib/clickable'
 import { readCache, writeCache } from '../lib/cache'
 import { useShell } from '../context/ShellContext'
 import PageSeo from '../components/PageSeo'
@@ -14,6 +13,7 @@ import {
   type NewsVM,
   type TournVM,
 } from '../lib/homeData'
+import CardLink from '../components/CardLink'
 import LoadNotice, { type LoadState } from '../components/LoadNotice'
 import TimeMachine from '../components/home/TimeMachine'
 
@@ -88,24 +88,22 @@ function Rail({ vel, children }: { vel: number; children: ReactNode }) {
   )
 }
 
-function SectionHead({ kicker, kickerColor, title, action, onAction }: { kicker: string; kickerColor: string; title: string; action?: string; onAction?: () => void }) {
+function SectionHead({ kicker, kickerColor, title, action, to }: { kicker: string; kickerColor: string; title: string; action: string; to: string }) {
   return (
     <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', flexWrap: 'wrap', gap: 18, padding: '0 26px', marginBottom: 20 }}>
       <div>
         <div style={{ fontFamily: 'var(--fm)', fontSize: 12, fontWeight: 700, letterSpacing: '.12em', color: kickerColor }}>{kicker}</div>
         <h2 style={{ fontFamily: 'var(--fd)', fontSize: 'clamp(28px,4.2vw,48px)', fontWeight: 800, letterSpacing: '-.03em', margin: '7px 0 0' }}>{title}</h2>
       </div>
-      {action && (
-        <button className="press" onClick={onAction} style={{ fontFamily: 'var(--ff)', fontSize: 13.5, fontWeight: 700, color: 'var(--tx,#f6f4ff)', background: 'var(--card,#1a1630)', border: '2px solid var(--bd,#f6f4ff)', borderRadius: 11, padding: '10px 16px', cursor: 'pointer', boxShadow: '3px 3px 0 var(--hard)', transition: 'transform .1s,box-shadow .1s' }}>{action}</button>
-      )}
+      <CardLink to={to} className="press" style={{ fontFamily: 'var(--ff)', fontSize: 13.5, fontWeight: 700, color: 'var(--tx,#f6f4ff)', background: 'var(--card,#1a1630)', border: '2px solid var(--bd,#f6f4ff)', borderRadius: 11, padding: '10px 16px', cursor: 'pointer', boxShadow: '3px 3px 0 var(--hard)', transition: 'transform .1s,box-shadow .1s' }}>{action}</CardLink>
     </div>
   )
 }
 
-function DealCard({ d, onClick }: { d: DealVM; onClick: () => void }) {
+function DealCard({ d }: { d: DealVM }) {
   return (
     <div style={{ flex: '0 0 230px' }}>
-      <div {...clickable(onClick)} className="gcard" style={{ height: '100%', background: 'var(--card,#1a1630)', border: '2.5px solid var(--bd,#f6f4ff)', borderRadius: 17, overflow: 'hidden', boxShadow: '4px 4px 0 var(--hard)' }}>
+      <CardLink to={d.url || '/games'} className="gcard" style={{ height: '100%', background: 'var(--card,#1a1630)', border: '2.5px solid var(--bd,#f6f4ff)', borderRadius: 17, overflow: 'hidden', boxShadow: '4px 4px 0 var(--hard)' }}>
         <div style={{ position: 'relative', height: 148, background: d.cover, overflow: 'hidden', borderBottom: '2.5px solid var(--bd,#f6f4ff)' }}>
           {d.image ? (
             <img src={d.image} alt={d.title} loading="lazy" decoding="async" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
@@ -129,15 +127,15 @@ function DealCard({ d, onClick }: { d: DealVM; onClick: () => void }) {
             {d.origText && <span style={{ fontFamily: 'var(--fm)', fontSize: 12, color: 'var(--tx3,#918ab2)', textDecoration: 'line-through' }}>{d.origText}</span>}
           </div>
         </div>
-      </div>
+      </CardLink>
     </div>
   )
 }
 
-function TournCard({ t, onClick }: { t: TournVM; onClick: () => void }) {
+function TournCard({ t }: { t: TournVM }) {
   return (
     <div style={{ flex: '0 0 248px' }}>
-      <div {...clickable(onClick)} className="gcard" style={{ height: '100%', background: 'var(--card,#1a1630)', border: '2.5px solid var(--bd,#f6f4ff)', borderRadius: 17, overflow: 'hidden', boxShadow: '4px 4px 0 var(--hard)' }}>
+      <CardLink to="/tournaments" className="gcard" style={{ height: '100%', background: 'var(--card,#1a1630)', border: '2.5px solid var(--bd,#f6f4ff)', borderRadius: 17, overflow: 'hidden', boxShadow: '4px 4px 0 var(--hard)' }}>
         <div style={{ position: 'relative', height: 128, background: t.cover, overflow: 'hidden', borderBottom: '2.5px solid var(--bd,#f6f4ff)' }}>
           {t.image ? (
             <>
@@ -163,7 +161,7 @@ function TournCard({ t, onClick }: { t: TournVM; onClick: () => void }) {
             <span style={{ width: 7, height: 7, borderRadius: 2, background: 'var(--amber)' }} /><span style={{ fontWeight: 700, color: 'var(--tx,#f6f4ff)' }}>{t.when}</span><span style={{ color: 'var(--tx3,#918ab2)' }}>· {t.rel}</span>
           </div>
         </div>
-      </div>
+      </CardLink>
     </div>
   )
 }
@@ -211,8 +209,6 @@ export default function HomePage() {
   }, [])
 
   const search = (q: string) => navigate({ pathname: '/games', search: q.trim() ? `?q=${encodeURIComponent(q.trim())}` : '' })
-  const openDeal = (d: DealVM) => { if (d.url) window.open(d.url, '_blank', 'noopener,noreferrer'); else navigate('/games') }
-  const openNews = (n: NewsVM) => { if (n.url) window.open(n.url, '_blank', 'noopener,noreferrer'); else navigate('/news') }
 
   const dod = deals[0]
   const trending = deals.slice(0, 3).map((d) => d.title)
@@ -259,7 +255,7 @@ export default function HomePage() {
             <div style={{ position: 'relative', width: 300 }}>
               <div style={{ position: 'absolute', top: -22, left: -20, zIndex: 3, fontFamily: 'var(--fd)', fontWeight: 800, fontSize: 26, color: '#0b0a12', background: 'var(--lime)', border: '3px solid var(--bd,#f6f4ff)', borderRadius: 13, padding: '8px 13px', boxShadow: '4px 4px 0 var(--hard)', transform: 'rotate(-9deg)' }}>{dod.badge}</div>
               <div style={{ position: 'absolute', top: -16, right: -14, zIndex: 3, fontFamily: 'var(--fm)', fontWeight: 700, fontSize: 11, letterSpacing: '.08em', color: '#fff', background: 'var(--pink-bg)', border: '2px solid var(--bd,#f6f4ff)', borderRadius: 8, padding: '6px 10px', transform: 'rotate(6deg)' }}>DEAL OF THE DAY</div>
-              <div className="dealcard" {...clickable(() => openDeal(dod))} style={{ cursor: 'pointer', background: 'var(--card,#1a1630)', border: '3px solid var(--bd,#f6f4ff)', borderRadius: 20, boxShadow: '11px 11px 0 var(--vio)', overflow: 'hidden', transform: 'rotate(2.5deg)', transition: 'transform .35s cubic-bezier(.16,1,.3,1)' }}>
+              <CardLink to={dod.url || '/games'} className="dealcard" style={{ cursor: 'pointer', background: 'var(--card,#1a1630)', border: '3px solid var(--bd,#f6f4ff)', borderRadius: 20, boxShadow: '11px 11px 0 var(--vio)', overflow: 'hidden', transform: 'rotate(2.5deg)', transition: 'transform .35s cubic-bezier(.16,1,.3,1)' }}>
                 <div style={{ position: 'relative', height: 188, background: dod.cover, overflow: 'hidden', borderBottom: '3px solid var(--bd,#f6f4ff)' }}>
                   {dod.image ? (
                     <img src={dod.image} alt={dod.title} decoding="async" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
@@ -284,7 +280,7 @@ export default function HomePage() {
                     <span className="press" style={{ fontFamily: 'var(--fd)', fontSize: 12.5, fontWeight: 700, color: '#0b0a12', background: 'var(--cyan)', border: '2px solid var(--bd,#f6f4ff)', borderRadius: 9, padding: '8px 13px', boxShadow: '3px 3px 0 var(--hard)', transition: 'transform .1s,box-shadow .1s' }}>GET IT</span>
                   </div>
                 </div>
-              </div>
+              </CardLink>
             </div>
           </div>
         )}
@@ -313,19 +309,19 @@ export default function HomePage() {
 
       {/* DEALS RAIL */}
       <section id="deals" style={{ maxWidth: 1320, margin: '0 auto', padding: '78px 0 0' }}>
-        <SectionHead kicker="HOT DEALS" kickerColor="var(--pink-tx)" title="Deals" action="View all deals →" onAction={() => navigate('/deals')} />
+        <SectionHead kicker="HOT DEALS" kickerColor="var(--pink-tx)" title="Deals" action="View all deals →" to="/deals" />
         {deals.length === 0 && <div style={{ padding: '0 26px' }}><LoadNotice state={loadState.deals} what="deals" /></div>}
         <Rail vel={0.5}>
-          {dealsLoop.map((d, i) => <DealCard key={`${d.title}-${i}`} d={d} onClick={() => openDeal(d)} />)}
+          {dealsLoop.map((d, i) => <DealCard key={`${d.title}-${i}`} d={d} />)}
         </Rail>
       </section>
 
       {/* TOURNAMENTS RAIL */}
       <section id="tournaments" style={{ maxWidth: 1320, margin: '0 auto', padding: '78px 0 0' }}>
-        <SectionHead kicker="LIVE & UPCOMING" kickerColor="var(--cyan-tx)" title="Tournaments" action="View all tournaments →" onAction={() => navigate('/tournaments')} />
+        <SectionHead kicker="LIVE & UPCOMING" kickerColor="var(--cyan-tx)" title="Tournaments" action="View all tournaments →" to="/tournaments" />
         {tourns.length === 0 && <div style={{ padding: '0 26px' }}><LoadNotice state={loadState.tourns} what="tournaments" /></div>}
         <Rail vel={0.45}>
-          {tournLoop.map((t, i) => <TournCard key={`${t.title}-${i}`} t={t} onClick={() => navigate('/tournaments')} />)}
+          {tournLoop.map((t, i) => <TournCard key={`${t.title}-${i}`} t={t} />)}
         </Rail>
       </section>
 
@@ -343,7 +339,7 @@ export default function HomePage() {
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 20, padding: '0 26px' }}>
           {news.length === 0 && <LoadNotice state={loadState.news} what="news" />}
           {newsLead && (
-            <div className="leadcard" {...clickable(() => openNews(newsLead))} style={{ flex: '1 1 440px', minWidth: 300, display: 'flex', flexDirection: 'column', background: 'var(--card,#1a1630)', border: '3px solid var(--bd,#f6f4ff)', borderRadius: 20, overflow: 'hidden', boxShadow: '7px 7px 0 var(--hard)', cursor: 'pointer' }}>
+            <CardLink to={newsLead.url || '/news'} className="leadcard" style={{ flex: '1 1 440px', minWidth: 300, display: 'flex', flexDirection: 'column', background: 'var(--card,#1a1630)', border: '3px solid var(--bd,#f6f4ff)', borderRadius: 20, overflow: 'hidden', boxShadow: '7px 7px 0 var(--hard)', cursor: 'pointer' }}>
               <div style={{ position: 'relative', height: 'clamp(220px,28vw,310px)', overflow: 'hidden', borderBottom: '3px solid var(--bd,#f6f4ff)' }}>
                 {newsLead.image ? (
                   <div className="lead-img-zoom" style={{ position: 'absolute', inset: 0 }}>
@@ -372,12 +368,12 @@ export default function HomePage() {
                   <span className="lead-read" style={{ display: 'inline-flex', alignItems: 'center', gap: 7, fontFamily: 'var(--fd)', fontSize: 13.5, fontWeight: 700, color: 'var(--tx2,#aaa3c6)', transition: 'gap .2s,color .2s' }}>Read story <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg></span>
                 </div>
               </div>
-            </div>
+            </CardLink>
           )}
 
           <div style={{ flex: '1 1 380px', minWidth: 300, display: 'flex', flexDirection: 'column', gap: 12 }}>
             {newsRest.map((n) => (
-              <div key={n.rank} className="newsrow" {...clickable(() => openNews(n))} style={{ display: 'flex', alignItems: 'center', gap: 14, background: 'var(--card,#1a1630)', border: '2.5px solid var(--bd,#f6f4ff)', borderRadius: 15, padding: '13px 15px', boxShadow: '4px 4px 0 var(--hard)', cursor: 'pointer' }}>
+              <CardLink key={n.rank} to={n.url || '/news'} className="newsrow" style={{ display: 'flex', alignItems: 'center', gap: 14, background: 'var(--card,#1a1630)', border: '2.5px solid var(--bd,#f6f4ff)', borderRadius: 15, padding: '13px 15px', boxShadow: '4px 4px 0 var(--hard)', cursor: 'pointer' }}>
                 <span className="nrank" style={{ fontFamily: 'var(--fd)', fontSize: 25, fontWeight: 800, color: 'var(--tx3,#918ab2)', minWidth: 36, textAlign: 'center', flexShrink: 0 }}>{n.rank}</span>
                 <div style={{ minWidth: 0, flex: 1 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 9, marginBottom: 6 }}>
@@ -387,7 +383,7 @@ export default function HomePage() {
                   <div className="nrh" style={{ fontWeight: 600, fontSize: 14, letterSpacing: '-.01em', lineHeight: 1.3, color: 'var(--tx,#f6f4ff)', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', transition: 'color .2s' }}>{n.title}</div>
                 </div>
                 <svg className="nchev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--tx3,#918ab2)" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0, opacity: 0.6 }}><path d="M9 6l6 6-6 6" /></svg>
-              </div>
+              </CardLink>
             ))}
           </div>
         </div>

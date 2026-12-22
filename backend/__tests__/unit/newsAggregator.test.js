@@ -1,4 +1,4 @@
-const { fetchNvidiaNews, newestUnique } = require('../../utils/newsAggregator')
+const { fetchNvidiaNews, fetchSteamNews, newestUnique } = require('../../utils/newsAggregator')
 
 const originalFetch = globalThis.fetch
 
@@ -16,6 +16,16 @@ describe('newestUnique', () => {
     ]
 
     expect(newestUnique(items).map((item) => item.id)).toEqual(['b', 'c'])
+  })
+})
+
+describe('fetchSteamNews', () => {
+  it('skips Russian stories and still fills the list', async () => {
+    const titles = ['Для Elden Ring вышел мод', 'Patch 1.12', 'Xbox добавила Elden Ring', 'Free weekend', 'Vote in the Steam Awards', 'Older story']
+    const newsitems = titles.map((title, i) => ({ gid: String(i), title, contents: 'Some text', date: 1797000000 - i }))
+    globalThis.fetch = async (url) => Response.json({ appnews: { newsitems: newsitems.slice(0, Number(new URL(url).searchParams.get('count'))) } })
+
+    expect((await fetchSteamNews(['1245620'])).map((item) => item.title)).toEqual(['Patch 1.12', 'Free weekend', 'Vote in the Steam Awards'])
   })
 })
 

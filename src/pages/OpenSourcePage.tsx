@@ -36,7 +36,7 @@ function OSCard({
   const subtitle = subtitleOf(game)
   return (
     <div className="gcard" style={{ display: 'flex', flexDirection: 'column', ...card, borderRadius: 16, overflow: 'hidden', boxShadow: '4px 5px 0 var(--hard)' }}>
-      <Link to={`/games/${game.slug}`} aria-label={`Open ${game.title}`} style={{ display: 'block', position: 'relative', height: 158, background: cover, overflow: 'hidden', borderBottom: '2.5px solid var(--bd,#f6f4ff)', textDecoration: 'none' }}>
+      <Link to={`/games/${game.slug}`} style={{ display: 'block', position: 'relative', height: 158, background: cover, overflow: 'hidden', borderBottom: '2.5px solid var(--bd,#f6f4ff)', textDecoration: 'none' }}>
         {game.image ? (
           <img src={game.image} alt={game.title} loading="lazy" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
         ) : (

@@ -50,6 +50,7 @@ const envSchema = z.object({
   TOURNAMENT_JOB_INTERVAL_MS: z.coerce.number().default(60 * 1000),
   TOURNAMENT_SOON_WINDOW_MINUTES: z.coerce.number().default(30),
   NOTIFICATION_BATCH_LIMIT: z.coerce.number().default(200),
+  RENDER_EXTERNAL_URL: z.string().optional(),
   SENTRY_DSN: z.string().optional(),
   SENTRY_ENVIRONMENT: z.string().optional(),
   SENTRY_TRACES_SAMPLE_RATE: z.coerce.number().default(0.15),

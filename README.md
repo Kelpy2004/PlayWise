@@ -73,7 +73,7 @@ The reasons behind these are in the [architecture notes](docs/ARCHITECTURE.md).
 | Frontend | React 18, TypeScript, Vite, React Router, Tailwind, Framer Motion |
 | Backend | Node 22, Express 5, Prisma, PostgreSQL, Zod, JWT, Helmet, pino |
 | Data sources | IGDB, IsThereAnyDeal, CheapShark, store and news feeds, tournament APIs, Gemini |
-| Testing | Vitest, jsdom, Supertest and a real Postgres |
+| Testing | Vitest, Playwright, axe, Lighthouse, Supertest and a real Postgres |
 | Hosting | Vercel, Render, Supabase, Brevo, Sentry, GitHub Actions |
 
 ## Run it locally
@@ -113,11 +113,12 @@ All settings are listed in [Environment and deployment](docs/ENVIRONMENT.md).
 npm test                         # frontend tests
 npm --prefix backend test        # API tests on the demo store, no network
 npm --prefix backend run test:db # the same flows against a real Postgres
+npm run test:e2e                 # clicks through the built site in Chrome, desktop and phone
 npm run typecheck
 npm run lint
 ```
 
-`test:db` starts a throwaway Postgres on your machine and builds the schema from `prisma/migrations`. CI runs it against a Postgres service container. Every pull request has to pass all of these before it's merged.
+`test:db` starts a throwaway Postgres on your machine and builds the schema from `prisma/migrations`. CI runs it against a Postgres service container. `test:e2e` uses the same throwaway database, blocks all outside calls, and also checks every page for accessibility problems. CI then runs Lighthouse on three pages. Every pull request has to pass all of these before it's merged.
 
 ## Project structure
 

@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 
+import CardLink from '../components/CardLink'
 import LoadNotice, { type LoadState } from '../components/LoadNotice'
 import { api, type SearchMatch } from '../lib/api'
-import { clickable } from '../lib/clickable'
 import { coverHasBakedTitle } from '../lib/coverTitles'
 import { useShell } from '../context/ShellContext'
 import PageSeo from '../components/PageSeo'
@@ -86,14 +86,14 @@ function Ring({ score, color, size = 40 }: { score: number; color: string; size?
 const chipMeta: CSSProperties = { fontFamily: 'var(--fm)', fontSize: 9.5, fontWeight: 700, color: 'var(--tx2,#aaa3c6)', background: 'var(--bg,#0b0a12)', border: '1.5px solid var(--line2,#3a3460)', borderRadius: 6, padding: '2px 6px' }
 const pagerBtn = (disabled: boolean): CSSProperties => ({ fontFamily: 'var(--ff)', fontSize: 13, fontWeight: 700, color: 'var(--tx,#f6f4ff)', background: 'var(--card,#1a1630)', border: '2px solid var(--bd,#f6f4ff)', borderRadius: 10, padding: '8px 14px', cursor: disabled ? 'not-allowed' : 'pointer', opacity: disabled ? 0.4 : 1, boxShadow: '2px 2px 0 var(--hard)' })
 
-function StackCard({ g, accent, onClick }: { g: Game; accent: string; onClick: () => void }) {
+function StackCard({ g, accent }: { g: Game; accent: string }) {
   // When the cover art already carries the title (detected offline by the free
   // OCR/vision pass), drop our caption so the name isn't printed twice.
   const nameInArt = Boolean(g.image) && coverHasBakedTitle(g.slug)
   return (
     <div style={{ flex: '0 0 196px' }}>
-      <div className="gcard" {...clickable(onClick)} aria-label={g.title} title={g.title} style={{ height: '100%', ...card, borderRadius: 16, overflow: 'hidden', boxShadow: '4px 5px 0 var(--hard)' }}>
-        <div style={{ position: 'relative', height: 150, overflow: 'hidden', borderBottom: '2.5px solid var(--bd,#f6f4ff)', ...coverStyle(g) }}>
+      <CardLink to={`/games/${g.slug}`} className="gcard" title={g.title} style={{ height: '100%', ...card, borderRadius: 16, overflow: 'hidden', boxShadow: '4px 5px 0 var(--hard)' }}>
+        <div {...(nameInArt && { role: 'img', 'aria-label': g.title })} style={{ position: 'relative', height: 150, overflow: 'hidden', borderBottom: '2.5px solid var(--bd,#f6f4ff)', ...coverStyle(g) }}>
           {/* Never paint the title over real cover art — only use it as the placeholder when there's no image. */}
           {!g.image && (
             <>
@@ -111,12 +111,12 @@ function StackCard({ g, accent, onClick }: { g: Game; accent: string; onClick: (
           <div style={{ fontFamily: 'var(--fm)', fontSize: 11, color: 'var(--tx2,#aaa3c6)', marginTop: nameInArt ? 0 : 4 }}>{g.genres.slice(0, 2).join(' · ')}</div>
           <div style={{ display: 'flex', gap: 5, marginTop: 9, flexWrap: 'wrap' }}>{g.platforms.slice(0, 3).map((p) => <span key={p} style={chipMeta}>{p}</span>)}</div>
         </div>
-      </div>
+      </CardLink>
     </div>
   )
 }
 
-function SearchResults({ search, games, plat, onOpen }: { search: { term: string; match: SearchMatch | 'failed' } | null; games: Game[]; plat: string; onOpen: (slug: string) => void }) {
+function SearchResults({ search, games, plat }: { search: { term: string; match: SearchMatch | 'failed' } | null; games: Game[]; plat: string }) {
   if (!search) return <div style={{ marginTop: 30 }}><LoadNotice state="loading" what="results" /></div>
   if (search.match === 'failed') return <div style={{ marginTop: 30 }}><LoadNotice state="failed" what="results" /></div>
   const [title, note] = {
@@ -130,7 +130,7 @@ function SearchResults({ search, games, plat, onOpen }: { search: { term: string
       {note && <p style={{ fontSize: 14, color: 'var(--tx2,#aaa3c6)', margin: '8px 0 0' }}>{note}</p>}
       {games.length > 0 ? (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(min(100%,190px),1fr))', gap: 16, marginTop: 18 }}>
-          {games.map((g) => <StackCard key={g.slug} g={g} accent="var(--lime)" onClick={() => onOpen(g.slug)} />)}
+          {games.map((g) => <StackCard key={g.slug} g={g} accent="var(--lime)" />)}
         </div>
       ) : <p style={{ fontSize: 14, color: 'var(--tx2,#aaa3c6)', margin: '18px 0 0' }}>None of them are on {plat}. Pick another platform to see them.</p>}
     </section>
@@ -138,7 +138,6 @@ function SearchResults({ search, games, plat, onOpen }: { search: { term: string
 }
 
 export default function GamesBrowsePage() {
-  const navigate = useNavigate()
   const [params] = useSearchParams()
   const [pool, setPool] = useState<LibGame[]>([])
   const [total, setTotal] = useState(0)
@@ -224,7 +223,6 @@ export default function GamesBrowsePage() {
   const hoveredGame = hover ? filtered.find((g) => g.slug === hover) : null
   const isHot = (g: Game) => (sort === 'rated' ? g.score >= 8.5 : sort === 'popular' ? g.pop >= 80 : true)
 
-  const go = (slug: string) => navigate(`/games/${slug}`)
   const toggleGenre = (key: string) => setExpanded((s) => { const n = new Set(s); if (n.has(key)) n.delete(key); else { n.add(key); setPageByGenre((p) => ({ ...p, [key]: 1 })) } return n })
   const setPage = (key: string, p: number) => setPageByGenre((prev) => ({ ...prev, [key]: p }))
 
@@ -254,7 +252,7 @@ export default function GamesBrowsePage() {
                 const hot = isHot(g)
                 const isH = hover === g.slug
                 const size = 14 + (g.pop / 100) * 12
-                return <button key={g.slug} onMouseEnter={() => setHover(g.slug)} onMouseLeave={() => setHover((h) => (h === g.slug ? null : h))} onClick={() => go(g.slug)} aria-label={g.title} style={{ position: 'absolute', left: `${mapX(g.pop)}%`, top: `${mapY(g.score)}%`, transform: `translate(-50%,-50%) ${isH ? 'scale(1.5)' : 'scale(1)'}`, width: size, height: size, borderRadius: 5, background: genreColor(g.genre), border: '2px solid var(--bd,#f6f4ff)', boxShadow: isH ? '0 0 0 4px rgba(255,255,255,.12)' : '1.5px 1.5px 0 rgba(0,0,0,.4)', cursor: 'pointer', padding: 0, opacity: hot ? 1 : 0.32, transition: 'transform .15s var(--ease), opacity .2s', zIndex: isH ? 6 : hot ? 3 : 1 }} />
+                return <CardLink to={`/games/${g.slug}`} key={g.slug} onMouseEnter={() => setHover(g.slug)} onMouseLeave={() => setHover((h) => (h === g.slug ? null : h))} aria-label={g.title} style={{ position: 'absolute', left: `${mapX(g.pop)}%`, top: `${mapY(g.score)}%`, transform: `translate(-50%,-50%) ${isH ? 'scale(1.5)' : 'scale(1)'}`, width: size, height: size, borderRadius: 5, background: genreColor(g.genre), border: '2px solid var(--bd,#f6f4ff)', boxShadow: isH ? '0 0 0 4px rgba(255,255,255,.12)' : '1.5px 1.5px 0 rgba(0,0,0,.4)', cursor: 'pointer', padding: 0, opacity: hot ? 1 : 0.32, transition: 'transform .15s var(--ease), opacity .2s', zIndex: isH ? 6 : hot ? 3 : 1 }} />
               })}
               {hoveredGame && (
                 <div style={{ position: 'absolute', left: `${Math.max(16, Math.min(82, mapX(hoveredGame.pop)))}%`, top: `${mapY(hoveredGame.score)}%`, transform: 'translate(-50%,calc(-100% - 14px))', zIndex: 8, width: 210, pointerEvents: 'none', ...card, borderRadius: 14, boxShadow: '5px 5px 0 var(--hard)', padding: 12 }}>
@@ -294,7 +292,7 @@ export default function GamesBrowsePage() {
         })}
       </div>
 
-      {term ? <SearchResults search={search} games={results} plat={plat} onOpen={go} /> : (
+      {term ? <SearchResults search={search} games={results} plat={plat} /> : (
         <>
           {/* ── THE CHART ── */}
           {filtered.length > 0 && (
@@ -314,10 +312,10 @@ export default function GamesBrowsePage() {
               {!spotlight ? <p style={{ fontSize: 14, color: 'var(--tx2,#aaa3c6)', margin: 0 }}>Nothing from the last two years matches.</p> : <div style={{ display: 'flex', flexWrap: 'wrap', gap: 18 }}>
                 {/* spotlight #1 */}
                 <div style={{ flex: '1 1 360px', minWidth: 300, display: 'flex', gap: 18, ...card, borderRadius: 20, boxShadow: '9px 9px 0 var(--lime)', padding: 18 }}>
-                  <div {...clickable(() => go(spotlight.slug))} style={{ flex: '0 0 150px', minWidth: 130, position: 'relative', borderRadius: 14, border: '3px solid var(--bd,#f6f4ff)', boxShadow: '5px 5px 0 var(--hard)', overflow: 'hidden', cursor: 'pointer', transform: 'rotate(-1.5deg)', ...coverStyle(spotlight) }}>
+                  <CardLink to={`/games/${spotlight.slug}`} aria-hidden tabIndex={-1} style={{ flex: '0 0 150px', minWidth: 130, position: 'relative', borderRadius: 14, border: '3px solid var(--bd,#f6f4ff)', boxShadow: '5px 5px 0 var(--hard)', overflow: 'hidden', cursor: 'pointer', transform: 'rotate(-1.5deg)', ...coverStyle(spotlight) }}>
                     {!spotlight.image && <div style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', padding: 12 }}><span style={{ fontFamily: 'var(--fd)', fontWeight: 900, fontSize: 20, color: 'rgba(255,255,255,.96)', textAlign: 'center', lineHeight: 0.95, textShadow: '2px 2px 0 rgba(0,0,0,.35)' }}>{spotlight.title}</span></div>}
                     <span style={{ position: 'absolute', top: 8, left: 8, fontFamily: 'var(--fd)', fontWeight: 900, fontSize: 22, color: '#0b0a12', background: 'var(--lime)', border: '2px solid var(--bd,#f6f4ff)', borderRadius: 9, padding: '2px 9px', boxShadow: '2px 2px 0 rgba(0,0,0,.35)' }}>#1</span>
-                  </div>
+                  </CardLink>
                   <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
                     <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, alignSelf: 'flex-start', fontFamily: 'var(--fm)', fontSize: 10, fontWeight: 700, letterSpacing: '.1em', color: '#0b0a12', background: 'var(--lime)', border: '2px solid var(--bd,#f6f4ff)', borderRadius: 100, padding: '4px 11px', transform: 'rotate(-1deg)' }}>★ MOST POPULAR · {(CHART_WINDOWS.find(([k]) => k === chartWin)?.[1] || 'All-time').toUpperCase()}</div>
                     <h3 style={{ fontFamily: 'var(--fd)', fontSize: 'clamp(22px,2.6vw,30px)', fontWeight: 800, letterSpacing: '-.02em', margin: '10px 0 0', lineHeight: 1 }}>{spotlight.title}</h3>
@@ -327,7 +325,7 @@ export default function GamesBrowsePage() {
                         {spotlight.genres.slice(0, 3).map((x) => <span key={x} style={{ fontFamily: 'var(--fm)', fontSize: 11, fontWeight: 600, color: 'var(--tx2,#aaa3c6)', background: 'var(--bg,#0b0a12)', border: '2px solid var(--line2,#3a3460)', borderRadius: 8, padding: '4px 9px' }}>{x}</span>)}
                       </div>
                     </div>
-                    <button className="press" onClick={() => go(spotlight.slug)} style={{ alignSelf: 'flex-start', marginTop: 16, fontFamily: 'var(--fd)', fontSize: 13, fontWeight: 700, color: '#0b0a12', background: 'var(--cyan)', border: '2.5px solid var(--bd,#f6f4ff)', borderRadius: 11, padding: '10px 16px', cursor: 'pointer', boxShadow: '3px 3px 0 var(--hard)' }}>View game →</button>
+                    <CardLink to={`/games/${spotlight.slug}`} className="press" style={{ alignSelf: 'flex-start', marginTop: 16, fontFamily: 'var(--fd)', fontSize: 13, fontWeight: 700, color: '#0b0a12', background: 'var(--cyan)', border: '2.5px solid var(--bd,#f6f4ff)', borderRadius: 11, padding: '10px 16px', cursor: 'pointer', boxShadow: '3px 3px 0 var(--hard)' }}>View game →</CardLink>
                   </div>
                 </div>
                 {/* ranked 2–10 */}
@@ -335,7 +333,7 @@ export default function GamesBrowsePage() {
                   {chart.slice(1).map((g, i) => {
                     const isH = hover === g.slug
                     return (
-                      <div key={g.slug} onMouseEnter={() => setHover(g.slug)} onMouseLeave={() => setHover((h) => (h === g.slug ? null : h))} onClick={() => go(g.slug)} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '8px 12px', borderRadius: 12, cursor: 'pointer', background: isH ? 'var(--card2,#221c3c)' : 'var(--card,#1a1630)', border: `2px solid ${isH ? 'var(--bd,#f6f4ff)' : 'var(--line2,#3a3460)'}`, transition: 'background .15s,border-color .15s' }}>
+                      <CardLink to={`/games/${g.slug}`} key={g.slug} onMouseEnter={() => setHover(g.slug)} onMouseLeave={() => setHover((h) => (h === g.slug ? null : h))} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '8px 12px', borderRadius: 12, cursor: 'pointer', background: isH ? 'var(--card2,#221c3c)' : 'var(--card,#1a1630)', border: `2px solid ${isH ? 'var(--bd,#f6f4ff)' : 'var(--line2,#3a3460)'}`, transition: 'background .15s,border-color .15s' }}>
                         <span style={{ fontFamily: 'var(--fd)', fontSize: 19, fontWeight: 800, color: 'var(--tx3,#918ab2)', minWidth: 26, textAlign: 'center' }}>{i + 2}</span>
                         <span style={{ width: 40, height: 40, flexShrink: 0, borderRadius: 9, border: '2px solid var(--bd,#f6f4ff)', ...coverStyle(g) }} />
                         <div style={{ flex: 1, minWidth: 0 }}>
@@ -343,7 +341,7 @@ export default function GamesBrowsePage() {
                           <div style={{ fontFamily: 'var(--fm)', fontSize: 10.5, color: 'var(--tx3,#918ab2)', marginTop: 2 }}>{g.genres[0]}{g.year ? ` · ${g.year}` : ''}</div>
                         </div>
                         <span style={{ fontFamily: 'var(--fm)', fontSize: 13, fontWeight: 700, color: g.score >= 9 ? 'var(--lime-tx)' : g.score >= 8 ? 'var(--cyan-tx)' : 'var(--tx2,#aaa3c6)' }}>{g.score.toFixed(1)}</span>
-                      </div>
+                      </CardLink>
                     )
                   })}
                 </div>
@@ -378,7 +376,7 @@ export default function GamesBrowsePage() {
                     {isExp ? (
                       <>
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(190px,1fr))', gap: 16, margin: '18px 0 0' }}>
-                          {pageGames.map((g) => <StackCard key={g.slug} g={g} accent={sec.accent} onClick={() => go(g.slug)} />)}
+                          {pageGames.map((g) => <StackCard key={g.slug} g={g} accent={sec.accent} />)}
                         </div>
                         {pages > 1 && (
                           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap', gap: 10, marginTop: 20 }}>
@@ -397,7 +395,7 @@ export default function GamesBrowsePage() {
                       </>
                     ) : (
                       <AutoRail vel={0.4}>
-                        {sec.games.slice(0, 16).map((g) => <StackCard key={g.slug} g={g} accent={sec.accent} onClick={() => go(g.slug)} />)}
+                        {sec.games.slice(0, 16).map((g) => <StackCard key={g.slug} g={g} accent={sec.accent} />)}
                       </AutoRail>
                     )}
                   </section>

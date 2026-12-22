@@ -35,7 +35,7 @@ test('a mistyped search shows the closest games and says they are not exact', as
   searchAnswer = () => Response.json({ match: 'close', games: [eldenRing] })
   openSearch('elden rign')
 
-  await vi.waitFor(() => expect(document.querySelector('[aria-label="Elden Ring"]')).toBeTruthy())
+  await vi.waitFor(() => expect(document.querySelector('a[href="/games/elden-ring"]')).toBeTruthy())
   expect(document.body.textContent).toContain('No exact match for "elden rign"')
 })
 

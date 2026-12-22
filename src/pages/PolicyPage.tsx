@@ -51,7 +51,7 @@ const POLICIES = {
             <li>Supabase hosts the database.</li>
             <li>Brevo sends the emails.</li>
             <li>Google handles Google sign-in and the assistant.</li>
-            <li>Sentry can receive error reports from the server.</li>
+            <li>Sentry receives error reports from the server, and from your browser when a page crashes.</li>
             <li>Game pictures load from other sites, such as IGDB and the stores. Those sites can see your IP address.</li>
           </ul>
         )

@@ -1,32 +1,32 @@
-function dealQualityScore(deal) {
-  let score = 0
-  if (deal.type === 'FREE_GAME') score += 50
-  if (deal.discountPct) score += deal.discountPct / 2
-  if (deal.source === 'admin') score += 10
-  return score
-}
+const { dealQualityScore, dedupeDeals, parseSteamItem, readXboxPrice } = require('../../utils/dealsAggregator')
 
-function normTitle(t) {
-  return (t || '').toLowerCase().replace(/[^a-z0-9]/g, '')
-}
+describe('parseSteamItem', () => {
+  it('skips new releases that are not on sale', () => {
+    const fullPrice = { id: 1, name: 'Full Price', discount_percent: 0, original_price: 7500, final_price: 7500 }
+    const freeToPlay = { id: 2, name: 'Free To Play', discount_percent: 0, original_price: null, final_price: 0 }
 
-function dedupeDeals(deals) {
-  const seenIds = new Set()
-  const seenTitleStore = new Set()
+    expect(parseSteamItem(fullPrice, 1, 'new')).toBeNull()
+    expect(parseSteamItem(freeToPlay, 1, 'new')).toBeNull()
+  })
 
-  return deals
-    .filter((d) => {
-      if (!d.externalId || seenIds.has(d.externalId)) return false
-      seenIds.add(d.externalId)
+  it('keeps a real discount', () => {
+    const onSale = { id: 3, name: 'On Sale', discount_percent: 25, original_price: 1000, final_price: 750 }
 
-      const key = `${normTitle(d.title)}::${(d.store || '').toLowerCase()}`
-      if (seenTitleStore.has(key)) return false
-      seenTitleStore.add(key)
+    expect(parseSteamItem(onSale, 1, 'new')).toMatchObject({ dealPrice: 7.5, originalPrice: 10, currency: 'USD' })
+  })
+})
 
-      return true
-    })
-    .sort((a, b) => dealQualityScore(b) - dealQualityScore(a))
-}
+describe('readXboxPrice', () => {
+  it('does not call a game free when the store sent no price', () => {
+    expect(readXboxPrice(undefined)).toBeNull()
+    expect(readXboxPrice({ MSRP: 59.99 })).toBeNull()
+    expect(readXboxPrice({ ListPrice: 0, MSRP: 0 })).toBeNull()
+  })
+
+  it('works out the discount', () => {
+    expect(readXboxPrice({ ListPrice: 15, MSRP: 60 })).toEqual({ listPrice: 15, msrp: 60, discountPct: 75 })
+  })
+})
 
 describe('dealQualityScore', () => {
   it('scores free games highest', () => {

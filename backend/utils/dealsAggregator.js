@@ -7,10 +7,6 @@ let dealsCache = { data: [], updatedAt: 0 }
 let refreshTimer = null
 
 // ──────────────────────────── STEAM (direct official API — no key needed) ────────────────────────────
-const STEAM_COUNTRY = (env.ITAD_COUNTRY || 'US').toLowerCase()
-const COUNTRY_CURRENCY = { us: 'USD', in: 'INR', gb: 'GBP', ca: 'CAD', au: 'AUD', de: 'EUR', fr: 'EUR', it: 'EUR', es: 'EUR', nl: 'EUR', br: 'BRL', jp: 'JPY', ru: 'RUB', cn: 'CNY', kr: 'KRW', mx: 'MXN', tr: 'TRY', pl: 'PLN', ar: 'ARS' }
-const STEAM_CURRENCY = COUNTRY_CURRENCY[STEAM_COUNTRY] || 'USD'
-
 function parseSteamItem(item, minDiscountPct, tag) {
   const discountPct = item?.discount_percent || 0
   const isFree = item?.final_price === 0 && discountPct === 100
@@ -25,7 +21,7 @@ function parseSteamItem(item, minDiscountPct, tag) {
     originalPrice: item?.original_price ? item.original_price / 100 : null,
     dealPrice: item?.final_price ? item.final_price / 100 : 0,
     discountPct,
-    currency: STEAM_CURRENCY,
+    currency: 'USD',
     url: `https://store.steampowered.com/app/${item?.id || ''}`,
     imageUrl: item?.large_capsule_image || item?.header_image || null,
     startsAt: null,
@@ -40,8 +36,9 @@ function parseSteamItem(item, minDiscountPct, tag) {
 
 async function fetchSteamDeals(minDiscountPct) {
   try {
+    // every other store is read in US dollars, so Steam has to match
     const response = await fetch(
-      `https://store.steampowered.com/api/featuredcategories?cc=${STEAM_COUNTRY}`,
+      'https://store.steampowered.com/api/featuredcategories?cc=us',
       { headers: { Accept: 'application/json', 'User-Agent': 'PlayWise/1.0' } }
     )
     if (!response.ok) return []
@@ -56,12 +53,12 @@ async function fetchSteamDeals(minDiscountPct) {
 
     const daily = json?.['0']
     if (daily && daily.id) {
-      const d = parseSteamItem(daily, 0, 'daily')
+      const d = parseSteamItem(daily, 1, 'daily')
       if (d) deals.push(d)
     }
 
     for (const item of (json?.new_releases?.items || []).slice(0, 10)) {
-      const d = parseSteamItem(item, 0, 'new')
+      const d = parseSteamItem(item, 1, 'new')
       if (d) deals.push(d)
     }
 
@@ -220,6 +217,15 @@ async function fetchEpicDeals() {
 }
 
 // ──────────────────────────── XBOX / MICROSOFT STORE (direct catalog — no key needed) ────────────────────────────
+// Game Pass and free-to-play titles come without a real price, and that is not a free game deal
+function readXboxPrice(price) {
+  const listPrice = price?.ListPrice
+  const msrp = price?.MSRP
+  if (listPrice == null || !(msrp > 0)) return null
+
+  return { listPrice, msrp, discountPct: Math.round((1 - listPrice / msrp) * 100) }
+}
+
 async function fetchXboxDeals() {
   const results = []
 
@@ -271,8 +277,9 @@ async function fetchXboxDeals() {
       const skuAvail = product?.DisplaySkuAvailabilities?.[0]
       const avail = skuAvail?.Availabilities?.[0]
       const price = avail?.OrderManagementData?.Price
-      const listPrice = price?.ListPrice ?? 0
-      const msrp = price?.MSRP ?? listPrice
+      const amounts = readXboxPrice(price)
+      if (!amounts || amounts.discountPct < 25) continue
+      const { listPrice, msrp, discountPct } = amounts
 
       const images = localized?.Images || []
       const imgObj = images.find((i) => i.ImagePurpose === 'SuperHeroArt')
@@ -283,21 +290,14 @@ async function fetchXboxDeals() {
       const rawUri = imgObj?.Uri || null
       const imageUrl = rawUri ? (rawUri.startsWith('//') ? `https:${rawUri}` : rawUri) : null
 
-      const isFree = listPrice === 0
-      const discountPct = msrp > 0 && !isFree
-        ? Math.round((1 - listPrice / msrp) * 100)
-        : isFree ? 100 : 0
-
-      if (!isFree && discountPct < 25) continue
-
       results.push({
         externalId: `xbox-${productId}`,
-        type: isFree ? 'FREE_GAME' : 'DISCOUNT',
+        type: listPrice === 0 ? 'FREE_GAME' : 'DISCOUNT',
         title: String(title).trim(),
         gameSlug: String(title).trim().toLowerCase().replace(/[^a-z0-9]+/g, '-') || null,
         store: 'Xbox',
-        originalPrice: msrp || null,
-        dealPrice: isFree ? 0 : listPrice,
+        originalPrice: msrp,
+        dealPrice: listPrice,
         discountPct,
         currency: price?.CurrencyCode || 'USD',
         url: `https://www.xbox.com/games/store/-/${productId}`,
@@ -706,6 +706,10 @@ function getDealsCache() {
 }
 
 module.exports = {
+  dealQualityScore,
+  dedupeDeals,
+  parseSteamItem,
+  readXboxPrice,
   getDeals,
   refreshDeals,
   startDealsRefreshLoop,

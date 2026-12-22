@@ -1,4 +1,3 @@
-/* eslint-disable no-console */
 /**
  * One-shot sync that writes IMDB Top 250 video-game rankings into the Game table.
  *

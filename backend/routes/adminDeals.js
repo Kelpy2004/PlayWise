@@ -7,7 +7,6 @@ const { logger } = require('../lib/logger')
 const router = Router()
 router.use(requireAuth, requireAdmin)
 
-const VALID_STORES = ['Steam', 'Epic Games Store', 'Ubisoft Store', 'Xbox', 'NVIDIA', 'EA']
 const VALID_TYPES = ['FREE_GAME', 'DISCOUNT', 'MISSION_FREE']
 
 // GET /api/admin/deals — list all deals (including inactive), with filters + pagination

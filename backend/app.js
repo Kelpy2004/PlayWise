@@ -14,6 +14,7 @@ const { buildRobotsTxt, buildSitemapXml } = require('./utils/seo')
 const { getSiteStats } = require('./utils/siteStats')
 
 const FRONTEND_ROOT = path.resolve(__dirname, '..', 'dist')
+const DEV_ORIGINS = ['http://localhost:3456', 'http://localhost:4000']
 const MINUTE_MS = 60 * 1000
 
 const ROUTES = {
@@ -34,6 +35,14 @@ const ROUTES = {
   '/api/analytics': './routes/analytics'
 }
 
+function getAllowedOrigins() {
+  const configured = [env.APP_ORIGIN, ...String(env.CORS_ORIGINS || '').split(',')]
+    .map((origin) => String(origin || '').trim())
+    .filter(Boolean)
+
+  return env.NODE_ENV === 'production' ? configured : [...configured, ...DEV_ORIGINS]
+}
+
 function createLimiter(windowMs, limit) {
   return rateLimit({ windowMs, limit, standardHeaders: true, legacyHeaders: false })
 }
@@ -45,7 +54,7 @@ function createApp() {
   app.set('trust proxy', env.TRUST_PROXY)
 
   app.use(helmet({ contentSecurityPolicy: false }))
-  app.use(cors({ origin: true, credentials: true }))
+  app.use(cors({ origin: getAllowedOrigins(), credentials: true }))
   app.use(createLimiter(MINUTE_MS, env.API_RATE_LIMIT_MAX))
   app.use(express.json({ limit: '1mb' }))
   app.use(express.urlencoded({ extended: true }))

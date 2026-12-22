@@ -35,7 +35,7 @@ export default function ProtectedRoute({
           <p className="eyebrow mb-2">Admin only</p>
           <h1 className="h3">This area is reserved for PlayWise admins.</h1>
           <p className="text-secondary-emphasis mb-0">
-            Sign in with an admin account or use the first registered account to initialize the admin hardware tools.
+            Sign in with an account listed in ADMIN_EMAILS or one created with the admin setup code.
           </p>
         </div>
       </section>

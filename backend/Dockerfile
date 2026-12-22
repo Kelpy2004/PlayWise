@@ -4,7 +4,7 @@ WORKDIR /app
 
 COPY package.json package-lock.json ./
 COPY prisma ./prisma/
-RUN npm ci --omit=dev && npx prisma generate
+RUN npm ci --omit=dev
 
 # ── Stage 2: production image ─────────────────────────────────
 FROM node:22-alpine AS runner

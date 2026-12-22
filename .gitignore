@@ -14,5 +14,6 @@ backend/data/runtime-store.json
 
 # Claude Design source export (reference only, re-exportable)
 design/
+coverage/
 .cache/
 *.traineddata

@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { useNavigate } from 'react-router-dom'
 
+import LoadNotice, { type LoadState } from '../components/LoadNotice'
 import { api } from '../lib/api'
 import { useAuth } from '../context/AuthContext'
 import { useShell } from '../context/ShellContext'
-import { GRADS, storeColor } from '../lib/homeData'
+import { GRADS, fmtMoney, storeColor } from '../lib/homeData'
 import type { DealRecord } from '../types/api'
 
 type DealType = 'all' | 'free' | 'discount'
@@ -55,50 +56,6 @@ function withVar(style: CSSProperties, name: string, val: string): CSSProperties
   return { ...style, [name]: val } as CSSProperties
 }
 
-// Representative fallback (used only when the API is empty/unreachable in dev).
-const FALLBACK: Array<{ t: string; s: string; o: number; d: number; f?: boolean; p: number; e: string }> = [
-  { t: 'Cyberpunk 2077', s: 'Steam', o: 59.99, d: 85, p: 97, e: '+1d' },
-  { t: 'Elden Ring', s: 'Steam', o: 59.99, d: 40, p: 99, e: '+6d' },
-  { t: 'Red Dead Redemption 2', s: 'Steam', o: 59.99, d: 67, p: 93, e: '+1d' },
-  { t: 'Hollow Knight', s: 'Steam', o: 14.99, d: 75, p: 86, e: '+3d' },
-  { t: 'Hades II', s: 'Steam', o: 29.99, d: 18, p: 90, e: '+10d' },
-  { t: 'Fall Guys', s: 'Epic', o: 19.99, d: 100, f: true, p: 92, e: '+1d' },
-  { t: 'Control Ultimate Edition', s: 'Epic', o: 29.99, d: 100, f: true, p: 89, e: '+1d' },
-  { t: 'Alan Wake 2', s: 'Epic', o: 49.99, d: 35, p: 95, e: '+5d' },
-  { t: 'Sifu', s: 'Epic', o: 39.99, d: 50, p: 84, e: '+4d' },
-  { t: 'Forza Horizon 5', s: 'Xbox', o: 59.99, d: 61, p: 94, e: '+3d' },
-  { t: 'Starfield', s: 'Xbox', o: 69.99, d: 40, p: 90, e: '+8d' },
-  { t: 'Gears 5', s: 'Xbox', o: 39.99, d: 75, p: 83, e: '+6d' },
-  { t: 'Far Cry 6', s: 'Ubisoft', o: 59.99, d: 80, p: 88, e: '+2d' },
-  { t: "Assassin's Creed Mirage", s: 'Ubisoft', o: 49.99, d: 50, p: 92, e: '+6d' },
-  { t: 'Rainbow Six Siege', s: 'Ubisoft', o: 19.99, d: 80, p: 87, e: '+1d' },
-  { t: 'The Crew Motorfest', s: 'Ubisoft', o: 49.99, d: 60, p: 80, e: '+9d' },
-]
-
-function fallbackDeals(): DealRecord[] {
-  const now = Date.now()
-  return FALLBACK.map((d, i) => {
-    const days = parseInt(d.e.replace(/[^0-9]/g, ''), 10) || 5
-    const price = d.f ? 0 : Math.floor(d.o * (100 - d.d)) / 100
-    return {
-      id: `fb${i}`,
-      externalId: `fb${i}`,
-      type: d.f ? 'FREE_GAME' : 'DISCOUNT',
-      title: d.t,
-      store: d.s,
-      originalPrice: d.o,
-      dealPrice: price,
-      discountPct: d.d,
-      currency: 'USD',
-      url: '',
-      endsAt: new Date(now + days * 86400000).toISOString(),
-      source: 'fallback',
-      isActive: true,
-      metadata: { pop: d.p },
-    } as DealRecord
-  })
-}
-
 function toItem(d: DealRecord, i: number): DealItem {
   const storeId = slugify(d.store)
   const isFree = d.type === 'FREE_GAME' || d.dealPrice === 0
@@ -126,9 +83,9 @@ function toItem(d: DealRecord, i: number): DealItem {
     cover: GRADS[i % GRADS.length],
     badge: isFree ? 'FREE' : `−${discountPct}%`,
     badgeColor: isFree ? '#1fd7ff' : '#caff3f',
-    priceText: isFree ? 'Free' : `$${price.toFixed(2)}`,
+    priceText: isFree ? 'Free' : fmtMoney(price, d.currency),
     priceColor: isFree ? '#1fd7ff' : '#caff3f',
-    origText: original ? `$${original.toFixed(2)}` : '',
+    origText: original ? fmtMoney(original, d.currency) : '',
     leavingSoon,
     leftLabel,
     storeUrl: d.url || (visit ? visit + encodeURIComponent(d.title) : '#'),
@@ -152,20 +109,23 @@ const SORT_LABELS: Array<{ k: SortKey; label: string }> = [
   { k: 'priceHigh', label: 'Price: high → low' },
 ]
 
+const REFRESH_MS = 5 * 60 * 1000
+
 const card = { background: 'var(--card,#1a1630)', border: '2.5px solid var(--bd,#f6f4ff)' } as const
 
 export default function DealsPage() {
   const navigate = useNavigate()
   const { toast } = useShell()
   const { token, user } = useAuth()
-  const [all, setAll] = useState<DealItem[]>(() => fallbackDeals().map(toItem))
+  const [all, setAll] = useState<DealItem[]>([])
+  const [loadState, setLoadState] = useState<LoadState>('loading')
+  const [updatedAt, setUpdatedAt] = useState(0)
   const [query, setQuery] = useState('')
   const [type, setType] = useState<DealType>('all')
   const [sort, setSort] = useState<SortKey>('popular')
   const [maxPrice, setMaxPrice] = useState(150)
   const [stores, setStores] = useState<string[] | null>(null) // null = all
   const [showFilters, setShowFilters] = useState(false)
-  const [countdown, setCountdown] = useState(180)
   const [alertOpen, setAlertOpen] = useState(false)
   const [alertQuery, setAlertQuery] = useState('')
   const [alertList, setAlertList] = useState<string[]>([])
@@ -179,12 +139,6 @@ export default function DealsPage() {
   useEffect(() => {
     let ignore = false
     void (async () => {
-      try {
-        const deals = await api.fetchDeals()
-        if (!ignore && deals.length) setAll(deals.map(toItem))
-      } catch {
-        /* keep fallback */
-      }
       try {
         const games = await api.fetchGames()
         if (!ignore && games.length) setCatalog(games.map((g) => ({ title: g.title, slug: g.slug })))
@@ -200,6 +154,25 @@ export default function DealsPage() {
       /* ignore */
     }
     return () => { ignore = true }
+  }, [])
+
+  useEffect(() => {
+    let ignore = false
+    const load = async () => {
+      try {
+        const deals = await api.fetchDeals()
+        if (ignore) return
+        setAll(deals.map(toItem))
+        setLoadState('ready')
+        setUpdatedAt(Date.now())
+      } catch {
+        // a failed refresh keeps the deals already on screen
+        if (!ignore) setLoadState((state) => (state === 'ready' ? state : 'failed'))
+      }
+    }
+    void load()
+    const id = window.setInterval(() => void load(), REFRESH_MS)
+    return () => { ignore = true; window.clearInterval(id) }
   }, [])
 
   // logged-in: pull existing server-side price alerts and prefill the list
@@ -288,11 +261,6 @@ export default function DealsPage() {
   }, [alertQuery, searchCatalog, alertList])
 
   useEffect(() => {
-    const id = window.setInterval(() => setCountdown((c) => (c <= 0 ? 180 : c - 1)), 1000)
-    return () => window.clearInterval(id)
-  }, [])
-
-  useEffect(() => {
     if (alertOpen && alertEmailRef.current && !alertEmailRef.current.value && user?.email) {
       alertEmailRef.current.value = user.email
     }
@@ -359,9 +327,6 @@ export default function DealsPage() {
     background: active && accent ? 'var(--lime)' : 'transparent', color: active && accent ? '#0b0a12' : 'var(--tx2,#aaa3c6)',
   }) as const
 
-  const mm = Math.floor(countdown / 60)
-  const ss = String(countdown % 60).padStart(2, '0')
-
   return (
     <div ref={rootRef} id="top">
       {/* Header block */}
@@ -374,9 +339,9 @@ export default function DealsPage() {
             Deals on<br />
             <span style={{ display: 'inline-block', background: 'var(--lime)', color: '#0b0a12', padding: '0 .12em', marginTop: '.08em', border: '3px solid var(--bd)', boxShadow: '6px 6px 0 var(--hard)', transform: 'rotate(-1.5deg)' }}>right now.</span>
           </h1>
-          <p style={{ fontSize: 'clamp(15px,1.7vw,18px)', color: 'var(--tx2,#aaa3c6)', maxWidth: '48ch', margin: '26px 0 0', lineHeight: 1.55 }}>Live prices pulled directly from each store — updated every 5 minutes.</p>
+          <p style={{ fontSize: 'clamp(15px,1.7vw,18px)', color: 'var(--tx2,#aaa3c6)', maxWidth: '48ch', margin: '26px 0 0', lineHeight: 1.55 }}>Deals from Steam, Epic, Xbox and Ubisoft, checked every few minutes. Prices are in US dollars.</p>
           <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, marginTop: 18, fontFamily: 'var(--fm)', fontSize: 11.5, fontWeight: 600, letterSpacing: '.04em', color: 'var(--tx2)', background: 'var(--card)', border: '2px solid var(--line2)', borderRadius: 100, padding: '6px 13px' }}>
-            <span style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--lime)', boxShadow: '0 0 7px var(--lime)', animation: 'pw-blink 1.6s ease-in-out infinite' }} />Refreshed just now<span style={{ opacity: 0.45, margin: '0 5px' }}>·</span>next sync in&nbsp;<span style={{ fontWeight: 700, color: 'var(--lime)', fontVariantNumeric: 'tabular-nums' }}>{mm}:{ss}</span>
+            <span style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--lime)', boxShadow: '0 0 7px var(--lime)', animation: 'pw-blink 1.6s ease-in-out infinite' }} />{updatedAt ? `Updated at ${new Date(updatedAt).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}` : 'Loading prices'}
           </div>
         </div>
         <div style={{ display: 'flex', gap: 14 }}>
@@ -546,7 +511,8 @@ export default function DealsPage() {
           </section>
         ))}
 
-        {sections.length === 0 && (
+        {all.length === 0 && <div style={{ marginTop: 24 }}><LoadNotice state={loadState} what="deals" /></div>}
+        {all.length > 0 && sections.length === 0 && (
           <div style={{ textAlign: 'center', padding: '72px 22px', background: 'var(--card,#1a1630)', border: '2.5px dashed var(--line2,#3a3460)', borderRadius: 20, marginTop: 24 }}>
             <div style={{ fontFamily: 'var(--fd)', fontSize: 24, fontWeight: 800, letterSpacing: '-.02em' }}>No deals match your filters</div>
             <div style={{ fontSize: 14.5, color: 'var(--tx2,#aaa3c6)', marginTop: 10, lineHeight: 1.5 }}>Try removing a filter, widening the max price, or selecting more stores.</div>
@@ -558,7 +524,7 @@ export default function DealsPage() {
       <section style={{ maxWidth: 1320, margin: '34px auto 0', padding: '0 26px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 11, background: 'var(--panel,#120f1f)', border: '2px solid var(--line)', borderRadius: 14, padding: '14px 18px', color: 'var(--tx2,#aaa3c6)', fontSize: 13, lineHeight: 1.5 }}>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--tx3,#736c92)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}><circle cx="12" cy="12" r="9" /><path d="M12 8h.01M11 12h1v4h1" /></svg>
-          Prices pulled directly from each store's official API. May vary by region.
+          Prices come from each store's US listing and may differ in your region.
         </div>
       </section>
 

@@ -1,6 +1,6 @@
 /* ============================================================================
    PlayWise — new design system ("dc")
-   Ported verbatim from the Claude Design export (PlayWise Dashboard.dc.html).
+   Ported from the design prototype (PlayWise Dashboard.dc.html).
    Everything is scoped under `.pw` (the new AppShell root) so the legacy pages
    that haven't been re-skinned yet keep their own styling until ported.
    ============================================================================ */

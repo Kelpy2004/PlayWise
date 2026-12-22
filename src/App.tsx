@@ -82,7 +82,7 @@ export default function App() {
             <Route path="/registration.html" element={<LegacySimpleRedirect to="/register" />} />
             <Route path="/reset-password" element={<ResetPasswordPage />} />
             <Route
-              path="/admin/hardware"
+              path="/admin/notifications"
               element={
                 <ProtectedRoute adminOnly>
                   <AdminPage />
@@ -97,7 +97,8 @@ export default function App() {
                 </ProtectedRoute>
               }
             />
-            <Route path="/hardware-admin.html" element={<LegacySimpleRedirect to="/admin/hardware" />} />
+            <Route path="/admin/hardware" element={<LegacySimpleRedirect to="/admin/notifications" />} />
+            <Route path="/hardware-admin.html" element={<LegacySimpleRedirect to="/admin/notifications" />} />
             <Route path="*" element={<NotFoundPage />} />
           </Route>
         </Routes>

@@ -50,14 +50,10 @@ export default tseslint.config(
     rules: {
       ...reactHooks.configs.recommended.rules,
       'no-undef': 'off',
-      'react-hooks/rules-of-hooks': 'warn',
-      'react-hooks/exhaustive-deps': 'warn',
       'react-hooks/purity': 'off',
       'react-hooks/set-state-in-effect': 'off',
-      // Intentional imperative ref patterns in animation code (e.g. syncing a
-      // velocity ref every render) — flag as advisory, not a build failure.
-      'react-hooks/refs': 'warn',
-      'react-refresh/only-export-components': ['warn', { allowConstantExport: true }],
+      // context files export their hook next to the provider, which keeps fast refresh working
+      'react-refresh/only-export-components': ['warn', { allowConstantExport: true, allowExportNames: ['useAuth', 'useTheme'] }],
       '@typescript-eslint/no-unused-vars': ['warn', { argsIgnorePattern: '^_' }],
       '@typescript-eslint/no-explicit-any': 'warn'
     }

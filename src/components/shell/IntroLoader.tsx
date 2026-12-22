@@ -26,7 +26,7 @@ export default function IntroLoader({ onDone }: { onDone: () => void }) {
   const ringRef = useRef<HTMLDivElement>(null)
   const barRef = useRef<HTMLDivElement>(null)
   const doneRef = useRef(onDone)
-  doneRef.current = onDone
+  useEffect(() => { doneRef.current = onDone }, [onDone])
 
   useEffect(() => {
     const timers: number[] = []

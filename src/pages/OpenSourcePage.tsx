@@ -79,7 +79,7 @@ export default function OpenSourcePage() {
   const normalizedQuery = deferredQuery.trim().toLowerCase()
   const origin = typeof window !== 'undefined' ? window.location.origin : ''
   const seoTitle = 'Free & Open-Source Games | PlayWise'
-  const seoDescription = 'Browse free and open-source games with PlayWise compatibility checks, ratings, and curated picks.'
+  const seoDescription = 'Browse free and open-source games with PlayWise ratings and curated picks.'
   const seoUrl = origin ? `${origin}/open-source` : undefined
 
   const games = useMemo(
@@ -108,7 +108,7 @@ export default function OpenSourcePage() {
               <span style={{ display: 'inline-block', background: 'var(--cyan)', color: '#0b0a12', padding: '0 .12em', marginTop: '.08em', border: '3px solid var(--bd)', boxShadow: '6px 6px 0 var(--hard)', transform: 'rotate(-1.5deg)' }}>real analysis.</span>
             </h1>
             <p style={{ fontSize: 'clamp(15px,1.7vw,18px)', color: 'var(--tx2,#aaa3c6)', maxWidth: '52ch', margin: '24px 0 0', lineHeight: 1.55 }}>
-              Legitimate free and open-source picks with the same PlayWise decision flow — ratings, compatibility, price-free access, and saved wishlist syncing.
+              Legitimate free and open-source picks with the same PlayWise decision flow: ratings, price-free access and saved wishlist syncing.
             </p>
           </div>
 

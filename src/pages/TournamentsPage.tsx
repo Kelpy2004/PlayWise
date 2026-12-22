@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { createPortal } from 'react-dom'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 
 import { api } from '../lib/api'
@@ -452,85 +453,90 @@ export default function TournamentsPage() {
         </div>}
       </section>
 
-      {/* Alert drawer */}
-      <div onClick={() => setAlertOpen(false)} style={{ position: 'fixed', inset: 0, zIndex: 690, background: 'rgba(7,6,12,.6)', opacity: alertOpen ? 1 : 0, pointerEvents: alertOpen ? 'auto' : 'none', transition: 'opacity .3s ease' }} />
-      <aside style={{ position: 'fixed', top: 0, right: 0, bottom: 0, zIndex: 700, width: 'min(388px,calc(100vw - 32px))', background: 'var(--card,#1a1630)', borderLeft: '3px solid var(--bd,#f6f4ff)', boxShadow: '-9px 0 0 var(--hard)', display: 'flex', flexDirection: 'column', transform: alertOpen ? 'translateX(0)' : 'translateX(112%)', transition: 'transform .36s cubic-bezier(.16,1,.3,1)' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 11, padding: 18, borderBottom: '2.5px solid var(--line)', background: 'var(--card2,#221c3c)' }}>
-          <span style={{ width: 42, height: 42, borderRadius: 12, background: 'var(--lime)', border: '2.5px solid var(--bd,#f6f4ff)', boxShadow: '2px 2px 0 var(--hard)', display: 'grid', placeItems: 'center', color: '#0b0a12' }}><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" /><path d="M13.5 21a1.8 1.8 0 0 1-3 0" /></svg></span>
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontFamily: 'var(--fd)', fontSize: 17, fontWeight: 800, letterSpacing: '-.02em' }}>Tourny Alert List</div>
-            <div style={{ fontFamily: 'var(--fm)', fontSize: 11.5, color: 'var(--tx2,#aaa3c6)', marginTop: 2 }}>Emails when events for your games start.</div>
-          </div>
-          <button className="press" onClick={() => setAlertOpen(false)} style={{ width: 34, height: 34, flexShrink: 0, display: 'grid', placeItems: 'center', background: 'var(--bg,#0b0a12)', border: '2px solid var(--line2,#3a3460)', borderRadius: 10, cursor: 'pointer', color: 'var(--tx,#f6f4ff)' }}><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg></button>
-        </div>
-        <div className="rail" style={{ flex: 1, overflowY: 'auto', padding: 16 }}>
-          {/* where alerts go */}
-          {token ? (
-            <div style={{ display: 'flex', alignItems: 'center', gap: 9, marginBottom: 14, background: 'var(--bg,#0b0a12)', border: '2px solid var(--line)', borderRadius: 12, padding: '10px 13px', fontFamily: 'var(--fm)', fontSize: 11.5, color: 'var(--tx2,#aaa3c6)', lineHeight: 1.4 }}>
-              <span style={{ width: 8, height: 8, flexShrink: 0, borderRadius: '50%', background: 'var(--lime)' }} />
-              Synced to your account — alerts go to <b style={{ color: 'var(--tx,#f6f4ff)' }}>{user?.email}</b>
+      {/* Alert drawer, outside the page layout so the header can't cover it */}
+      {createPortal(
+        <div className="pw">
+          <div onClick={() => setAlertOpen(false)} style={{ position: 'fixed', inset: 0, zIndex: 690, background: 'rgba(7,6,12,.6)', opacity: alertOpen ? 1 : 0, pointerEvents: alertOpen ? 'auto' : 'none', transition: 'opacity .3s ease' }} />
+          <aside style={{ position: 'fixed', top: 0, right: 0, bottom: 0, zIndex: 700, width: 'min(388px,calc(100vw - 32px))', background: 'var(--card,#1a1630)', borderLeft: '3px solid var(--bd,#f6f4ff)', boxShadow: '-9px 0 0 var(--hard)', display: 'flex', flexDirection: 'column', transform: alertOpen ? 'translateX(0)' : 'translateX(112%)', transition: 'transform .36s cubic-bezier(.16,1,.3,1)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 11, padding: 18, borderBottom: '2.5px solid var(--line)', background: 'var(--card2,#221c3c)' }}>
+              <span style={{ width: 42, height: 42, borderRadius: 12, background: 'var(--lime)', border: '2.5px solid var(--bd,#f6f4ff)', boxShadow: '2px 2px 0 var(--hard)', display: 'grid', placeItems: 'center', color: '#0b0a12' }}><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" /><path d="M13.5 21a1.8 1.8 0 0 1-3 0" /></svg></span>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ fontFamily: 'var(--fd)', fontSize: 17, fontWeight: 800, letterSpacing: '-.02em' }}>Tourny Alert List</div>
+                <div style={{ fontFamily: 'var(--fm)', fontSize: 11.5, color: 'var(--tx2,#aaa3c6)', marginTop: 2 }}>Emails when events for your games start.</div>
+              </div>
+              <button className="press" onClick={() => setAlertOpen(false)} style={{ width: 34, height: 34, flexShrink: 0, display: 'grid', placeItems: 'center', background: 'var(--bg,#0b0a12)', border: '2px solid var(--line2,#3a3460)', borderRadius: 10, cursor: 'pointer', color: 'var(--tx,#f6f4ff)' }}><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg></button>
             </div>
-          ) : (
-            <div style={{ marginBottom: 14, background: 'var(--bg,#0b0a12)', border: '2px solid var(--line)', borderRadius: 12, padding: '12px 13px' }}>
-              <div style={{ fontFamily: 'var(--fm)', fontSize: 10, fontWeight: 700, letterSpacing: '.1em', color: 'var(--tx3,#736c92)', textTransform: 'uppercase', marginBottom: 8 }}>Email for alerts</div>
-              {guestEmail && !emailDraft ? (
-                <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
-                  <span style={{ flex: 1, minWidth: 0, fontFamily: 'var(--fm)', fontSize: 12.5, fontWeight: 700, color: 'var(--lime-tx)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{guestEmail}</span>
-                  <button className="press" onClick={() => setEmailDraft(guestEmail)} style={{ flexShrink: 0, fontFamily: 'var(--ff)', fontSize: 11.5, fontWeight: 700, color: 'var(--tx2,#aaa3c6)', background: 'none', border: '2px solid var(--line2,#3a3460)', borderRadius: 9, padding: '5px 10px', cursor: 'pointer' }}>Change</button>
+            <div className="rail" style={{ flex: 1, overflowY: 'auto', padding: 16 }}>
+              {/* where alerts go */}
+              {token ? (
+                <div style={{ display: 'flex', alignItems: 'center', gap: 9, marginBottom: 14, background: 'var(--bg,#0b0a12)', border: '2px solid var(--line)', borderRadius: 12, padding: '10px 13px', fontFamily: 'var(--fm)', fontSize: 11.5, color: 'var(--tx2,#aaa3c6)', lineHeight: 1.4 }}>
+                  <span style={{ width: 8, height: 8, flexShrink: 0, borderRadius: '50%', background: 'var(--lime)' }} />
+                  Synced to your account — alerts go to <b style={{ color: 'var(--tx,#f6f4ff)' }}>{user?.email}</b>
                 </div>
               ) : (
-                <div style={{ display: 'flex', gap: 8 }}>
-                  <input
-                    type="email"
-                    value={emailDraft}
-                    onChange={(e) => setEmailDraft(e.target.value)}
-                    onKeyDown={(e) => { if (e.key === 'Enter') { saveGuestEmail(); setEmailDraft('') } }}
-                    placeholder="you@email.com"
-                    style={{ flex: 1, minWidth: 0, background: 'var(--card,#1a1630)', border: '2px solid var(--line2,#3a3460)', borderRadius: 10, padding: '8px 11px', color: 'var(--tx,#f6f4ff)', font: 'inherit', fontSize: 13, outline: 'none' }}
-                  />
-                  <button className="press" onClick={() => { saveGuestEmail(); setEmailDraft('') }} style={{ flexShrink: 0, fontFamily: 'var(--fd)', fontSize: 12, fontWeight: 700, color: '#0b0a12', background: 'var(--lime)', border: '2px solid var(--bd,#f6f4ff)', borderRadius: 10, padding: '8px 13px', cursor: 'pointer', boxShadow: '2px 2px 0 var(--hard)' }}>Save</button>
+                <div style={{ marginBottom: 14, background: 'var(--bg,#0b0a12)', border: '2px solid var(--line)', borderRadius: 12, padding: '12px 13px' }}>
+                  <div style={{ fontFamily: 'var(--fm)', fontSize: 10, fontWeight: 700, letterSpacing: '.1em', color: 'var(--tx3,#736c92)', textTransform: 'uppercase', marginBottom: 8 }}>Email for alerts</div>
+                  {guestEmail && !emailDraft ? (
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
+                      <span style={{ flex: 1, minWidth: 0, fontFamily: 'var(--fm)', fontSize: 12.5, fontWeight: 700, color: 'var(--lime-tx)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{guestEmail}</span>
+                      <button className="press" onClick={() => setEmailDraft(guestEmail)} style={{ flexShrink: 0, fontFamily: 'var(--ff)', fontSize: 11.5, fontWeight: 700, color: 'var(--tx2,#aaa3c6)', background: 'none', border: '2px solid var(--line2,#3a3460)', borderRadius: 9, padding: '5px 10px', cursor: 'pointer' }}>Change</button>
+                    </div>
+                  ) : (
+                    <div style={{ display: 'flex', gap: 8 }}>
+                      <input
+                        type="email"
+                        value={emailDraft}
+                        onChange={(e) => setEmailDraft(e.target.value)}
+                        onKeyDown={(e) => { if (e.key === 'Enter') { saveGuestEmail(); setEmailDraft('') } }}
+                        placeholder="you@email.com"
+                        style={{ flex: 1, minWidth: 0, background: 'var(--card,#1a1630)', border: '2px solid var(--line2,#3a3460)', borderRadius: 10, padding: '8px 11px', color: 'var(--tx,#f6f4ff)', font: 'inherit', fontSize: 13, outline: 'none' }}
+                      />
+                      <button className="press" onClick={() => { saveGuestEmail(); setEmailDraft('') }} style={{ flexShrink: 0, fontFamily: 'var(--fd)', fontSize: 12, fontWeight: 700, color: '#0b0a12', background: 'var(--lime)', border: '2px solid var(--bd,#f6f4ff)', borderRadius: 10, padding: '8px 13px', cursor: 'pointer', boxShadow: '2px 2px 0 var(--hard)' }}>Save</button>
+                    </div>
+                  )}
+                  {!guestEmail && <div style={{ fontFamily: 'var(--fm)', fontSize: 10.5, color: 'var(--tx3,#736c92)', marginTop: 8, lineHeight: 1.45 }}>Needed so we can email you — or log in and it's automatic.</div>}
                 </div>
               )}
-              {!guestEmail && <div style={{ fontFamily: 'var(--fm)', fontSize: 10.5, color: 'var(--tx3,#736c92)', marginTop: 8, lineHeight: 1.45 }}>Needed so we can email you — or log in and it's automatic.</div>}
+              {tracked.length > 0 ? (
+                <>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginBottom: 12 }}>
+                    <span style={{ fontFamily: 'var(--fm)', fontSize: 10, fontWeight: 700, letterSpacing: '.1em', color: 'var(--tx3,#736c92)', textTransform: 'uppercase' }}>Tracking {tracked.length} game{tracked.length === 1 ? '' : 's'}</span>
+                    <span style={{ fontFamily: 'var(--fm)', fontSize: 10, color: 'var(--tx3,#736c92)' }}>Alerts</span>
+                  </div>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                    {tracked.map((slug) => {
+                      const g = { name: gameName(slug), abbr: abbrOf(gameName(slug)), accent: accentFor(slug) }
+                      const its = dataset.filter((t) => t.gameSlug === slug)
+                      const on = alertsOn[slug] !== false
+                      return (
+                        <div key={slug} style={{ display: 'flex', alignItems: 'center', gap: 12, background: 'var(--card2,#221c3c)', border: '2px solid var(--line2,#3a3460)', borderRadius: 14, padding: '11px 13px' }}>
+                          <span style={{ position: 'relative', width: 42, height: 42, flexShrink: 0, borderRadius: 12, background: 'var(--card,#1a1630)', border: '2.5px solid var(--bd,#f6f4ff)', boxShadow: `2px 2px 0 ${g.accent}`, display: 'grid', placeItems: 'center', overflow: 'hidden', fontFamily: 'var(--fd)', fontWeight: 800, fontSize: 12, color: 'var(--tx,#f6f4ff)' }}>
+                            {covers[slug] ? <img src={covers[slug]} alt={g.name} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} /> : g.abbr}
+                          </span>
+                          <div style={{ flex: 1, minWidth: 0 }}>
+                            <div style={{ fontWeight: 700, fontSize: 14, letterSpacing: '-.01em', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{g.name}</div>
+                            <div style={{ fontFamily: 'var(--fm)', fontSize: 11, color: 'var(--tx2,#aaa3c6)', marginTop: 2 }}>{its.length} event{its.length === 1 ? '' : 's'} · {its.filter((t) => isClosingSoon(t, now)).length} closing soon</div>
+                          </div>
+                          <button onClick={() => toggleAlertOn(slug)} title="Toggle alerts" style={{ position: 'relative', width: 46, height: 26, flexShrink: 0, border: '2px solid var(--bd,#f6f4ff)', borderRadius: 100, cursor: 'pointer', padding: 0, background: on ? 'var(--lime)' : 'var(--line2,#3a3460)' }}><span style={{ position: 'absolute', top: 1.5, left: 1.5, width: 19, height: 19, borderRadius: '50%', background: 'var(--bd,#f6f4ff)', transform: `translateX(${on ? '20px' : '0px'})`, transition: 'transform .25s var(--ease)' }} /></button>
+                          <button className="press" onClick={() => removeTracked(slug)} title="Remove" style={{ width: 30, height: 30, flexShrink: 0, display: 'grid', placeItems: 'center', background: 'var(--bg,#0b0a12)', border: '2px solid var(--line2,#3a3460)', borderRadius: 9, cursor: 'pointer', color: 'var(--tx3,#736c92)' }}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg></button>
+                        </div>
+                      )
+                    })}
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'flex-start', gap: 9, marginTop: 16, background: 'var(--bg,#0b0a12)', border: '2px solid var(--line)', borderRadius: 12, padding: '12px 13px', fontSize: 12, color: 'var(--tx2,#aaa3c6)', lineHeight: 1.5 }}><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--lime)" strokeWidth="2.3" style={{ flexShrink: 0, marginTop: 1 }}><circle cx="12" cy="12" r="9" /><path d="M12 8h.01M11 12h1v4h1" /></svg>We watch start.gg, FACEIT and PandaScore, and email you when an event for a tracked game is about to start or goes live.</div>
+                </>
+              ) : (
+                <div style={{ textAlign: 'center', padding: '50px 18px' }}>
+                  <span style={{ display: 'inline-grid', placeItems: 'center', width: 64, height: 64, borderRadius: 18, background: 'var(--card2,#221c3c)', border: '2.5px solid var(--line2,#3a3460)', color: 'var(--tx3,#736c92)', marginBottom: 16 }}><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" /><path d="M13.5 21a1.8 1.8 0 0 1-3 0" /></svg></span>
+                  <div style={{ fontFamily: 'var(--fd)', fontSize: 17, fontWeight: 800, letterSpacing: '-.01em' }}>No games tracked yet</div>
+                  <div style={{ fontSize: 13, color: 'var(--tx2,#aaa3c6)', marginTop: 8, lineHeight: 1.5, maxWidth: '30ch', marginLeft: 'auto', marginRight: 'auto' }}>Tap the <b style={{ color: 'var(--tx)' }}>bell</b> on any game or tournament card to add it here and get an email when its events start.</div>
+                </div>
+              )}
             </div>
-          )}
-          {tracked.length > 0 ? (
-            <>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginBottom: 12 }}>
-                <span style={{ fontFamily: 'var(--fm)', fontSize: 10, fontWeight: 700, letterSpacing: '.1em', color: 'var(--tx3,#736c92)', textTransform: 'uppercase' }}>Tracking {tracked.length} game{tracked.length === 1 ? '' : 's'}</span>
-                <span style={{ fontFamily: 'var(--fm)', fontSize: 10, color: 'var(--tx3,#736c92)' }}>Alerts</span>
-              </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                {tracked.map((slug) => {
-                  const g = { name: gameName(slug), abbr: abbrOf(gameName(slug)), accent: accentFor(slug) }
-                  const its = dataset.filter((t) => t.gameSlug === slug)
-                  const on = alertsOn[slug] !== false
-                  return (
-                    <div key={slug} style={{ display: 'flex', alignItems: 'center', gap: 12, background: 'var(--card2,#221c3c)', border: '2px solid var(--line2,#3a3460)', borderRadius: 14, padding: '11px 13px' }}>
-                      <span style={{ position: 'relative', width: 42, height: 42, flexShrink: 0, borderRadius: 12, background: 'var(--card,#1a1630)', border: '2.5px solid var(--bd,#f6f4ff)', boxShadow: `2px 2px 0 ${g.accent}`, display: 'grid', placeItems: 'center', overflow: 'hidden', fontFamily: 'var(--fd)', fontWeight: 800, fontSize: 12, color: 'var(--tx,#f6f4ff)' }}>
-                        {covers[slug] ? <img src={covers[slug]} alt={g.name} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} /> : g.abbr}
-                      </span>
-                      <div style={{ flex: 1, minWidth: 0 }}>
-                        <div style={{ fontWeight: 700, fontSize: 14, letterSpacing: '-.01em', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{g.name}</div>
-                        <div style={{ fontFamily: 'var(--fm)', fontSize: 11, color: 'var(--tx2,#aaa3c6)', marginTop: 2 }}>{its.length} event{its.length === 1 ? '' : 's'} · {its.filter((t) => isClosingSoon(t, now)).length} closing soon</div>
-                      </div>
-                      <button onClick={() => toggleAlertOn(slug)} title="Toggle alerts" style={{ position: 'relative', width: 46, height: 26, flexShrink: 0, border: '2px solid var(--bd,#f6f4ff)', borderRadius: 100, cursor: 'pointer', padding: 0, background: on ? 'var(--lime)' : 'var(--line2,#3a3460)' }}><span style={{ position: 'absolute', top: 1.5, left: 1.5, width: 19, height: 19, borderRadius: '50%', background: 'var(--bd,#f6f4ff)', transform: `translateX(${on ? '20px' : '0px'})`, transition: 'transform .25s var(--ease)' }} /></button>
-                      <button className="press" onClick={() => removeTracked(slug)} title="Remove" style={{ width: 30, height: 30, flexShrink: 0, display: 'grid', placeItems: 'center', background: 'var(--bg,#0b0a12)', border: '2px solid var(--line2,#3a3460)', borderRadius: 9, cursor: 'pointer', color: 'var(--tx3,#736c92)' }}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg></button>
-                    </div>
-                  )
-                })}
-              </div>
-              <div style={{ display: 'flex', alignItems: 'flex-start', gap: 9, marginTop: 16, background: 'var(--bg,#0b0a12)', border: '2px solid var(--line)', borderRadius: 12, padding: '12px 13px', fontSize: 12, color: 'var(--tx2,#aaa3c6)', lineHeight: 1.5 }}><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--lime)" strokeWidth="2.3" style={{ flexShrink: 0, marginTop: 1 }}><circle cx="12" cy="12" r="9" /><path d="M12 8h.01M11 12h1v4h1" /></svg>We watch start.gg, FACEIT and PandaScore, and email you when an event for a tracked game is about to start or goes live.</div>
-            </>
-          ) : (
-            <div style={{ textAlign: 'center', padding: '50px 18px' }}>
-              <span style={{ display: 'inline-grid', placeItems: 'center', width: 64, height: 64, borderRadius: 18, background: 'var(--card2,#221c3c)', border: '2.5px solid var(--line2,#3a3460)', color: 'var(--tx3,#736c92)', marginBottom: 16 }}><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" /><path d="M13.5 21a1.8 1.8 0 0 1-3 0" /></svg></span>
-              <div style={{ fontFamily: 'var(--fd)', fontSize: 17, fontWeight: 800, letterSpacing: '-.01em' }}>No games tracked yet</div>
-              <div style={{ fontSize: 13, color: 'var(--tx2,#aaa3c6)', marginTop: 8, lineHeight: 1.5, maxWidth: '30ch', marginLeft: 'auto', marginRight: 'auto' }}>Tap the <b style={{ color: 'var(--tx)' }}>bell</b> on any game or tournament card to add it here and get an email when its events start.</div>
-            </div>
-          )}
-        </div>
-      </aside>
+          </aside>
+        </div>,
+        document.body
+      )}
     </div>
   )
 }

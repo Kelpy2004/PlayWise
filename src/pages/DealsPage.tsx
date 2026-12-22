@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 
 import LoadNotice, { type LoadState } from '../components/LoadNotice'
@@ -565,9 +566,9 @@ export default function DealsPage() {
         </div>
       </section>
 
-      {/* Deal alert modal */}
-      {alertOpen && (
-        <div onClick={() => setAlertOpen(false)} style={{ position: 'fixed', inset: 0, zIndex: 700, display: 'flex', alignItems: 'flex-start', justifyContent: 'center', padding: '38px 16px', overflowY: 'auto', background: 'rgba(6,5,12,.62)', backdropFilter: 'blur(5px)', WebkitBackdropFilter: 'blur(5px)' }}>
+      {/* Deal alert modal, outside the page layout so the header can't cover it */}
+      {alertOpen && createPortal(
+        <div className="pw" onClick={() => setAlertOpen(false)} style={{ position: 'fixed', inset: 0, zIndex: 700, display: 'flex', alignItems: 'flex-start', justifyContent: 'center', padding: '38px 16px', overflowY: 'auto', background: 'rgba(6,5,12,.62)', backdropFilter: 'blur(5px)', WebkitBackdropFilter: 'blur(5px)' }}>
           <div onClick={(e) => e.stopPropagation()} role="dialog" aria-modal style={{ width: '100%', maxWidth: 564, margin: 'auto', ...card, borderRadius: 22, boxShadow: '9px 11px 0 var(--hard)', display: 'flex', flexDirection: 'column', maxHeight: '86vh', overflow: 'hidden' }}>
             <div style={{ display: 'flex', alignItems: 'flex-start', gap: 14, padding: '19px 21px 16px', borderBottom: '2px solid var(--line)' }}>
               <span style={{ width: 44, height: 44, flexShrink: 0, borderRadius: 12, background: 'var(--bg,#0b0a12)', border: '2.5px solid var(--bd,#f6f4ff)', boxShadow: '3px 3px 0 var(--pink)', display: 'grid', placeItems: 'center' }}>
@@ -639,13 +640,14 @@ export default function DealsPage() {
               )}
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: 11, padding: '14px 21px', borderTop: '2px solid var(--line)', background: 'var(--card,#1a1630)' }}>
-              <div style={{ flex: 1, minWidth: 0, fontFamily: 'var(--fm)', fontSize: 11, color: 'var(--tx3,#736c92)', letterSpacing: '.03em' }}>Free · unsubscribe anytime</div>
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'flex-end', gap: 11, padding: '14px 21px', borderTop: '2px solid var(--line)', background: 'var(--card,#1a1630)' }}>
+              <div style={{ flex: '1 1 200px', fontFamily: 'var(--fm)', fontSize: 11, color: 'var(--tx3,#736c92)', letterSpacing: '.03em' }}>Free · unsubscribe anytime</div>
               <button className="press" onClick={() => setAlertOpen(false)} style={{ font: 'inherit', fontSize: 13, fontWeight: 700, color: 'var(--tx,#f6f4ff)', background: 'var(--bg,#0b0a12)', border: '2px solid var(--line2,#3a3460)', borderRadius: 11, padding: '10px 15px', cursor: 'pointer' }}>Maybe later</button>
               <button className="press" onClick={() => void saveAlerts()} disabled={alertSaving} style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontFamily: 'var(--fd)', fontSize: 13, fontWeight: 700, color: '#0b0a12', background: 'var(--lime)', border: '2.5px solid var(--bd,#f6f4ff)', borderRadius: 11, padding: '10px 17px', cursor: 'pointer', boxShadow: '3px 3px 0 var(--hard)', opacity: alertSaving ? 0.7 : 1 }}>{alertSaving ? 'Saving…' : 'Save alerts'}{!alertSaving && alertList.length > 0 && <span style={{ fontFamily: 'var(--fm)', fontSize: 11, fontWeight: 700, background: '#0b0a12', color: 'var(--lime-tx)', borderRadius: 6, padding: '1px 7px' }}>{alertList.length}</span>}</button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   )

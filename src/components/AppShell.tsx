@@ -227,7 +227,7 @@ function Toaster({ msg }: { msg: { text: string; key: number } }) {
     return () => window.clearTimeout(id)
   }, [msg])
   return (
-    <div ref={ref} style={{ position: 'fixed', left: '50%', bottom: 32, transform: 'translateX(-50%) translateY(30px)', zIndex: 600, opacity: 0, pointerEvents: 'none', transition: 'all .35s cubic-bezier(.16,1,.3,1)', background: 'var(--card,#1a1630)', border: '2.5px solid var(--bd,#f6f4ff)', color: 'var(--tx,#f6f4ff)', fontSize: 14, fontWeight: 600, padding: '12px 19px', borderRadius: 13, boxShadow: '5px 5px 0 var(--hard)' }}>
+    <div ref={ref} style={{ position: 'fixed', left: '50%', bottom: 32, transform: 'translateX(-50%) translateY(30px)', zIndex: 900, opacity: 0, pointerEvents: 'none', transition: 'all .35s cubic-bezier(.16,1,.3,1)', background: 'var(--card,#1a1630)', border: '2.5px solid var(--bd,#f6f4ff)', color: 'var(--tx,#f6f4ff)', fontSize: 14, fontWeight: 600, padding: '12px 19px', borderRadius: 13, boxShadow: '5px 5px 0 var(--hard)' }}>
       {msg.text}
     </div>
   )

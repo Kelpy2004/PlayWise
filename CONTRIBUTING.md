@@ -30,6 +30,7 @@ npm test
 npm run build
 npm --prefix backend test
 npm --prefix backend run test:db
+npm run test:e2e
 ```
 
 ## Opening the pull request

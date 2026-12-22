@@ -55,3 +55,34 @@ jobs:
       - run: npm run lint
       - run: npm run test:coverage
       - run: npm run test:db
+
+  browser:
+    name: Browser
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            backend/package-lock.json
+      - run: npm ci
+      - run: npm --prefix backend ci
+      - run: npx playwright install --with-deps chromium
+      - name: Click through the site on desktop and phone
+        run: npm run test:e2e
+      - name: Lighthouse
+        run: npx --yes @lhci/cli@0.15 autorun
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: browser-reports
+          include-hidden-files: true
+          path: |
+            playwright-report/
+            test-results/
+            .lighthouseci/report/
+          retention-days: 7

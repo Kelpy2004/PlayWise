@@ -42,13 +42,21 @@ describe('loadTournaments', () => {
     expect(firstTwo.map((entry) => entry.slug)).toEqual(['live', 'tomorrow'])
   })
 
-  it('puts the match that just started ahead of a league running for months', async () => {
+  it('puts the match that just started ahead of a league running for weeks', async () => {
     await getPrisma().tournament.createMany({
-      data: [tournament('season-league', -3000, 3000), tournament('tonight', -1, 3), tournament('tomorrow', 24, 30)]
+      data: [tournament('season-league', -600, 600), tournament('tonight', -1, 3), tournament('tomorrow', 24, 30)]
     })
 
     expect((await loadTournaments()).map((entry) => entry.slug)).toEqual(['tonight', 'season-league', 'tomorrow'])
     expect((await loadTournaments({ limit: 1 }))[0].slug).toBe('tonight')
+  })
+
+  it('leaves out placeholder events that stay open for months', async () => {
+    await getPrisma().tournament.createMany({
+      data: [tournament('open-all-year', -3000, 3000), tournament('nearly-over', -3000, 5), tournament('tonight', -1, 3)]
+    })
+
+    expect((await loadTournaments()).map((entry) => entry.slug)).toEqual(['tonight'])
   })
 
   it('saves the good events when one has a date the database rejects', async () => {

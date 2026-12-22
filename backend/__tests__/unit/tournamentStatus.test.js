@@ -1,4 +1,4 @@
-const { inferTournamentStatus } = require('../../utils/tournamentStatus')
+const { inferTournamentStatus, runsTooLong } = require('../../utils/tournamentStatus')
 const { mapFaceitChampionship } = require('../../utils/faceitProvider')
 
 const HOUR = 60 * 60 * 1000
@@ -15,6 +15,14 @@ describe('inferTournamentStatus', () => {
   it('does not leave an event without an end time live forever', () => {
     expect(inferTournamentStatus({ startsAt: hoursFromNow(-3), endsAt: null }, now)).toBe('LIVE_NOW')
     expect(inferTournamentStatus({ startsAt: hoursFromNow(-30), endsAt: null }, now)).toBe('ENDED')
+  })
+})
+
+describe('runsTooLong', () => {
+  it('keeps a pro league split and drops a page left open for months', () => {
+    expect(runsTooLong({ startsAt: hoursFromNow(-600), endsAt: hoursFromNow(700) })).toBe(false)
+    expect(runsTooLong({ startsAt: hoursFromNow(-600), endsAt: hoursFromNow(3000) })).toBe(true)
+    expect(runsTooLong({ startsAt: hoursFromNow(-2), endsAt: null })).toBe(false)
   })
 })
 

@@ -56,6 +56,20 @@ describe('auth rate limit', () => {
 
     expect(res.status).toBe(401)
   })
+
+  it('blocks attempts on one account that each come from a different address', async () => {
+    // same limiter as login, without hashing a password 50 times
+    const attemptFrom = (address) =>
+      request(app)
+        .post('/api/auth/forgot-password')
+        .set('X-Forwarded-For', address)
+        .send({ email: 'targeted@example.com' })
+
+    const allowed = await Promise.all(Array.from({ length: 50 }, (_, i) => attemptFrom(`203.0.113.${i}`)))
+    expect(allowed.every((res) => res.status === 200)).toBe(true)
+
+    expect((await attemptFrom('203.0.113.200')).status).toBe(429)
+  })
 })
 
 describe('health endpoint', () => {

@@ -61,47 +61,6 @@ function resolveApiBase(): string {
 }
 
 const API_BASE = resolveApiBase()
-const CATALOG_SNAPSHOT_KEY = 'playwise.catalog.snapshot.v1'
-const CATALOG_CACHE_TTL_MS = 10 * 60 * 1000
-const catalogMemoryCache = new Map<string, { timestamp: number; data: GameRecord[] }>()
-
-function getCatalogCacheKey(params?: { q?: string; section?: string; platform?: string }) {
-  const search = new URLSearchParams()
-  if (params?.q?.trim()) search.set('q', params.q.trim())
-  if (params?.section?.trim()) search.set('section', params.section.trim())
-  if (params?.platform?.trim()) search.set('platform', params.platform.trim())
-  return search.toString() || '__all__'
-}
-
-function readCatalogSnapshot(maxAgeMs = CATALOG_CACHE_TTL_MS): GameRecord[] | null {
-  if (typeof window === 'undefined') return null
-  try {
-    const raw = window.localStorage.getItem(CATALOG_SNAPSHOT_KEY)
-    if (!raw) return null
-    const parsed = JSON.parse(raw) as { timestamp?: number; data?: GameRecord[] }
-    if (!parsed?.timestamp || !Array.isArray(parsed.data)) return null
-    if (Date.now() - parsed.timestamp > maxAgeMs) return null
-    return parsed.data
-  } catch {
-    return null
-  }
-}
-
-function writeCatalogSnapshot(data: GameRecord[]) {
-  if (typeof window === 'undefined') return
-  try {
-    window.localStorage.setItem(
-      CATALOG_SNAPSHOT_KEY,
-      JSON.stringify({ timestamp: Date.now(), data })
-    )
-  } catch {
-    // ignore localStorage write failures
-  }
-}
-
-export function getCachedCatalogSnapshot(maxAgeMs = CATALOG_CACHE_TTL_MS): GameRecord[] | null {
-  return readCatalogSnapshot(maxAgeMs)
-}
 
 function normalizeErrorMessage(path: string, payload: unknown): string {
   if (typeof payload !== 'string') {
@@ -160,34 +119,7 @@ async function request<T>(
 }
 
 export const api = {
-  fetchGames: (params?: { q?: string; section?: string; platform?: string }) => {
-    const cacheKey = getCatalogCacheKey(params)
-    const memoryCached = catalogMemoryCache.get(cacheKey)
-    if (memoryCached && Date.now() - memoryCached.timestamp < CATALOG_CACHE_TTL_MS) {
-      return Promise.resolve(memoryCached.data)
-    }
-
-    if (cacheKey === '__all__') {
-      const snapshot = readCatalogSnapshot()
-      if (snapshot?.length) {
-        catalogMemoryCache.set(cacheKey, { timestamp: Date.now(), data: snapshot })
-        return Promise.resolve(snapshot)
-      }
-    }
-
-    const search = new URLSearchParams()
-    if (params?.q?.trim()) search.set('q', params.q.trim())
-    if (params?.section?.trim()) search.set('section', params.section.trim())
-    if (params?.platform?.trim()) search.set('platform', params.platform.trim())
-    const suffix = search.toString() ? `?${search.toString()}` : ''
-    return request<GameRecord[]>(`/games${suffix}`).then((data) => {
-      catalogMemoryCache.set(cacheKey, { timestamp: Date.now(), data })
-      if (cacheKey === '__all__' && Array.isArray(data) && data.length) {
-        writeCatalogSnapshot(data)
-      }
-      return data
-    })
-  },
+  fetchGameTitles: () => request<Array<{ slug: string; title: string }>>('/games/titles'),
   fetchGameDetails: (slug: string) => request<GameRecord>(`/games/${slug}`),
   getSession: (token: string) => request<SessionResponse>('/auth/session', { token }),
   fetchAuthProviders: () => request<AuthProvidersResponse>('/auth/providers'),

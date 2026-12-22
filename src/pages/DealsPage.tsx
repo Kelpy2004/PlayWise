@@ -136,6 +136,7 @@ export default function DealsPage() {
   const [alertSaving, setAlertSaving] = useState(false)
   const [dealEmails, setDealEmails] = useState(false)
   const [catalog, setCatalog] = useState<Array<{ title: string; slug: string }>>([])
+  const [catalogLoading, setCatalogLoading] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
   const alertEmailRef = useRef<HTMLInputElement>(null)
   // gameSlugs that already have an active server-side alert (for save-time diffing)
@@ -143,15 +144,6 @@ export default function DealsPage() {
   const savedDealEmailsRef = useRef(false)
 
   useEffect(() => {
-    let ignore = false
-    void (async () => {
-      try {
-        const games = await api.fetchGames()
-        if (!ignore && games.length) setCatalog(games.map((g) => ({ title: g.title, slug: g.slug })))
-      } catch {
-        /* fall back to deal titles */
-      }
-    })()
     try {
       const saved = JSON.parse(localStorage.getItem('playwise-alerts') || '{}')
       if (Array.isArray(saved.list)) setAlertList(saved.list)
@@ -159,8 +151,21 @@ export default function DealsPage() {
     } catch {
       /* ignore */
     }
-    return () => { ignore = true }
   }, [])
+
+  // the list covers every game, so it only loads for people who open the alert window
+  useEffect(() => {
+    if (!alertOpen || catalog.length) return
+    let ignore = false
+    setCatalogLoading(true)
+    void (async () => {
+      const titles = await api.fetchGameTitles().catch(() => []) // the picker falls back to deal titles
+      if (ignore) return
+      setCatalog(titles)
+      setCatalogLoading(false)
+    })()
+    return () => { ignore = true }
+  }, [alertOpen]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     let ignore = false
@@ -643,7 +648,7 @@ export default function DealsPage() {
             <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'flex-end', gap: 11, padding: '14px 21px', borderTop: '2px solid var(--line)', background: 'var(--card,#1a1630)' }}>
               <div style={{ flex: '1 1 200px', fontFamily: 'var(--fm)', fontSize: 11, color: 'var(--tx3,#736c92)', letterSpacing: '.03em' }}>Free · unsubscribe anytime</div>
               <button className="press" onClick={() => setAlertOpen(false)} style={{ font: 'inherit', fontSize: 13, fontWeight: 700, color: 'var(--tx,#f6f4ff)', background: 'var(--bg,#0b0a12)', border: '2px solid var(--line2,#3a3460)', borderRadius: 11, padding: '10px 15px', cursor: 'pointer' }}>Maybe later</button>
-              <button className="press" onClick={() => void saveAlerts()} disabled={alertSaving} style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontFamily: 'var(--fd)', fontSize: 13, fontWeight: 700, color: '#0b0a12', background: 'var(--lime)', border: '2.5px solid var(--bd,#f6f4ff)', borderRadius: 11, padding: '10px 17px', cursor: 'pointer', boxShadow: '3px 3px 0 var(--hard)', opacity: alertSaving ? 0.7 : 1 }}>{alertSaving ? 'Saving…' : 'Save alerts'}{!alertSaving && alertList.length > 0 && <span style={{ fontFamily: 'var(--fm)', fontSize: 11, fontWeight: 700, background: '#0b0a12', color: 'var(--lime-tx)', borderRadius: 6, padding: '1px 7px' }}>{alertList.length}</span>}</button>
+              <button className="press" onClick={() => void saveAlerts()} disabled={alertSaving || catalogLoading} style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontFamily: 'var(--fd)', fontSize: 13, fontWeight: 700, color: '#0b0a12', background: 'var(--lime)', border: '2.5px solid var(--bd,#f6f4ff)', borderRadius: 11, padding: '10px 17px', cursor: 'pointer', boxShadow: '3px 3px 0 var(--hard)', opacity: alertSaving || catalogLoading ? 0.7 : 1 }}>{alertSaving ? 'Saving…' : 'Save alerts'}{!alertSaving && alertList.length > 0 && <span style={{ fontFamily: 'var(--fm)', fontSize: 11, fontWeight: 700, background: '#0b0a12', color: 'var(--lime-tx)', borderRadius: 6, padding: '1px 7px' }}>{alertList.length}</span>}</button>
             </div>
           </div>
         </div>,

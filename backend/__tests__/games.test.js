@@ -89,6 +89,18 @@ describe('GET /api/games', () => {
   })
 })
 
+describe('GET /api/games/titles', () => {
+  it('returns only what a search box needs', async () => {
+    const res = await request(app).get('/api/games/titles')
+
+    expect(res.status).toBe(200)
+    expect(res.body).toEqual([
+      { slug: 'test-game-alpha', title: 'Test Game Alpha' },
+      { slug: 'test-game-beta', title: 'Assassin Quest Beta' }
+    ])
+  })
+})
+
 describe('GET /api/games/:slug', () => {
   it('returns a game when slug exists', async () => {
     const res = await request(app).get('/api/games/test-game-alpha')

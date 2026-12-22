@@ -236,6 +236,15 @@ function libraryFromMemory(allGames, { q, store, genre, sort, page, limit }) {
 
 /* ── Paginated library endpoint (server-side filtering) ── */
 router.get(
+  '/titles',
+  asyncHandler(async (_req, res) => {
+    const games = await loadGames()
+    res.set('Cache-Control', 'public, max-age=600, stale-while-revalidate=3600')
+    res.json(games.map(({ slug, title }) => ({ slug, title })))
+  })
+)
+
+router.get(
   '/library',
   asyncHandler(async (req, res) => {
     const page = Math.max(1, parseInt(req.query.page) || 1)

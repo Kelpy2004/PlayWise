@@ -9,6 +9,7 @@ const IGDB_BATCH_SIZE = 50
 let accessTokenCache = null
 let topGamesCache = { expiresAt: 0, games: [] }
 const slugCache = new Map()
+const coverCache = new Map()
 
 function isIgdbEnabled() {
   return Boolean(env.IGDB_CLIENT_ID && env.IGDB_CLIENT_SECRET)
@@ -564,7 +565,25 @@ async function getTopRatedGameBySlug(slug) {
   return game
 }
 
+async function getCoversBySlug(slugs) {
+  if (!isIgdbEnabled()) return new Map()
+
+  const unknown = slugs.filter((slug) => !coverCache.has(slug))
+  if (unknown.length) {
+    const games = await queryIgdb('games', `
+      fields slug,cover.image_id;
+      where slug = (${unknown.map((slug) => `"${sanitizeSlug(slug)}"`).join(',')});
+      limit ${unknown.length};
+    `)
+    for (const slug of unknown) coverCache.set(slug, null)
+    for (const game of games) coverCache.set(game.slug, buildImageUrl(game.cover?.image_id))
+  }
+
+  return new Map(slugs.filter((slug) => coverCache.get(slug)).map((slug) => [slug, coverCache.get(slug)]))
+}
+
 module.exports = {
+  getCoversBySlug,
   getTopRatedGameBySlug,
   getTopRatedGames,
   isIgdbEnabled,

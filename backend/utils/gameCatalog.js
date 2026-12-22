@@ -5,7 +5,7 @@ const seedGames = require('../data/seedGames')
 const { env } = require('../lib/env')
 const { logger } = require('../lib/logger')
 const { getPrisma, isDatabaseReady } = require('../lib/prisma')
-const { getTopRatedGames } = require('./igdbCatalog')
+const { getCoversBySlug, getTopRatedGames } = require('./igdbCatalog')
 const { needsSave } = require('./needsSave')
 const { fetchNvidiaGfnGames } = require('./nvidiaCatalog')
 
@@ -322,6 +322,23 @@ async function loadGameBySlug(slug) {
   return catalog.find((g) => g.slug === slug || g.originalSlug === slug) || null
 }
 
+async function loadGameImages(slugs) {
+  const wanted = new Set(slugs)
+  const bundled = readSharedCatalog().filter((game) => wanted.has(game.slug) && game.image)
+  const saved = isDatabaseReady()
+    ? await getPrisma().game.findMany({
+        where: { slug: { in: [...wanted] }, image: { not: null } },
+        select: { slug: true, image: true }
+      })
+    : []
+  const images = new Map([...bundled, ...saved].map(({ slug, image }) => [slug, image]))
+
+  // console games are not in our catalogue
+  const missing = [...wanted].filter((slug) => !images.has(slug))
+  const covers = await getCoversBySlug(missing).catch(() => [])
+  return new Map([...images, ...covers])
+}
+
 function getCachedGameCount() {
   if (Array.isArray(mergedCatalogCache) && mergedCatalogCache.length) return mergedCatalogCache.length
   if (Array.isArray(sharedCatalogCache) && sharedCatalogCache.length) return sharedCatalogCache.length
@@ -332,6 +349,7 @@ module.exports = {
   ensureGamesSeeded,
   getCachedGameCount,
   loadGameBySlug,
+  loadGameImages,
   loadGames,
   syncExpandedCatalogToDatabase
 }

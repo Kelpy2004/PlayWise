@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react'
 
 import { api } from '../lib/api'
+import { sizedImage } from '../lib/sizedImage'
 import type { NewsItem, NewsSource, NewsSourceSlug } from '../types/api'
 import Seo from '../components/Seo'
 
@@ -179,7 +180,7 @@ export default function NewsPage() {
     Promise.all([api.fetchNews({ limit: 200 }), api.fetchNewsSources()])
       .then(([news, srcs]) => {
         if (cancelled) return
-        setItems(news)
+        setItems(news.map((item) => ({ ...item, image: sizedImage(item.image, 960) })))
         setSources(srcs)
         setError(null)
       })

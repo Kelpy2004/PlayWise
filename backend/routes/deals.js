@@ -1,4 +1,5 @@
 const { Router } = require('express')
+const { HOUR, allowCdnCopy } = require('../lib/http')
 const { getPrisma, isDatabaseReady } = require('../lib/prisma')
 const { getDeals, fetchSteamNews } = require('../utils/dealsAggregator')
 const {
@@ -23,6 +24,7 @@ router.get('/', async (req, res, next) => {
       freeOnly: freeOnly === 'true' || freeOnly === '1'
     })
 
+    if (deals.length) allowCdnCopy(res, { fresh: 300, stale: 6 * HOUR })
     res.json({
       ok: true,
       count: deals.length,
@@ -37,6 +39,7 @@ router.get('/', async (req, res, next) => {
 router.get('/free', async (_req, res, next) => {
   try {
     const deals = await getDeals({ freeOnly: true })
+    if (deals.length) allowCdnCopy(res, { fresh: 300, stale: 6 * HOUR })
     res.json({ ok: true, count: deals.length, deals })
   } catch (error) {
     next(error)

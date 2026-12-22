@@ -1,5 +1,5 @@
 const { env } = require('../../lib/env')
-const { getTopRatedGameBySlug, transformIgdbGame } = require('../../utils/igdbCatalog')
+const { getCoversBySlug, getTopRatedGameBySlug, transformIgdbGame } = require('../../utils/igdbCatalog')
 
 const twitch = { url: 'https://www.twitch.tv/directory/game/Hollow%20Knight', type: 6 }
 
@@ -38,7 +38,7 @@ describe('transformIgdbGame links', () => {
   })
 })
 
-describe('getTopRatedGameBySlug', () => {
+describe('looking up games by slug', () => {
   const originalFetch = globalThis.fetch
   const { IGDB_CLIENT_ID, IGDB_CLIENT_SECRET } = env
 
@@ -75,6 +75,17 @@ describe('getTopRatedGameBySlug', () => {
     const queries = mockIgdb([])
 
     expect(await getTopRatedGameBySlug('not-a-real-game')).toBeNull()
+    expect(queries).toHaveLength(1)
+  })
+
+  it('gets many covers with one request and remembers which games have none', async () => {
+    const queries = mockIgdb([{ slug: 'soulcalibur-ii', cover: { image_id: 'abc' } }])
+
+    const first = await getCoversBySlug(['soulcalibur-ii', 'kog'])
+    const second = await getCoversBySlug(['kog', 'soulcalibur-ii'])
+
+    expect([...first]).toEqual([['soulcalibur-ii', 'https://images.igdb.com/igdb/image/upload/t_cover_big/abc.jpg']])
+    expect([...second]).toEqual([...first])
     expect(queries).toHaveLength(1)
   })
 })

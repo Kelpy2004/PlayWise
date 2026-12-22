@@ -52,7 +52,7 @@ export default function TournamentsPage() {
   const [alertsOn, setAlertsOn] = useState<Record<string, boolean>>({})
   const [now, setNow] = useState(Date.now())
   // real cover art + catalog membership for the games in the dataset
-  const [covers, setCovers] = useState<Record<string, string>>({})
+  const covers = useMemo(() => Object.fromEntries(dataset.flatMap((t) => (t.gameImage ? [[t.gameSlug, t.gameImage]] : []))), [dataset])
   const knownGames = useMemo(() => new Set(Object.keys(covers)), [covers])
   // guest alert email + server subscription ids (logged-in)
   const [guestEmail, setGuestEmail] = useState<string>(() => { try { return localStorage.getItem(EMAIL_KEY) || '' } catch { return '' } })
@@ -67,13 +67,6 @@ export default function TournamentsPage() {
         if (ignore) return
         setDataset(items)
         setLoadState('ready')
-        // resolve real cover art for the games these tournaments belong to
-        const slugs = [...new Set(items.map((x) => x.gameSlug))].filter((sl) => sl !== 'other').slice(0, 16)
-        slugs.forEach(async (sl) => {
-          const game = await api.fetchGameDetails(sl).catch(() => null) // the tile keeps its initials
-          const image = game?.image
-          if (!ignore && image) setCovers((prev) => ({ ...prev, [game.slug]: image }))
-        })
       } catch {
         if (!ignore) setLoadState('failed')
       }

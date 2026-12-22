@@ -137,9 +137,10 @@ function LiveTicker() {
     let ignore = false
     void (async () => {
       const [d, t, n] = await Promise.allSettled([
+        // same requests as the home page, so the browser only makes them once there
         api.fetchDeals(),
-        api.fetchTournaments({ limit: 10 }),
-        api.fetchNews({ limit: 6 }),
+        api.fetchTournaments({ limit: 12 }),
+        api.fetchNews({ limit: 8 }),
       ])
       if (ignore) return
       const built = buildTicker(

@@ -1,7 +1,7 @@
 const express = require('express')
 const { z } = require('zod')
 
-const { ApiError, asyncHandler } = require('../lib/http')
+const { ApiError, HOUR, allowCdnCopy, asyncHandler } = require('../lib/http')
 const { getPrisma, isDatabaseReady } = require('../lib/prisma')
 const { optionalAuth, requireAuth, requireAdmin } = require('../middleware/auth')
 const { validateBody } = require('../middleware/validate')
@@ -47,7 +47,6 @@ const upsertTournamentSchema = z.object({
 
 router.get(
   '/',
-  optionalAuth,
   asyncHandler(async (req, res) => {
     const queryGame = String(req.query.game || '').trim()
     const queryLimit = Number(req.query.limit || 0)
@@ -55,6 +54,7 @@ router.get(
       gameQuery: queryGame || null,
       limit: Number.isFinite(queryLimit) && queryLimit > 0 ? queryLimit : undefined
     })
+    if (tournaments.length) allowCdnCopy(res, { fresh: 120, stale: HOUR })
     res.json(tournaments)
   })
 )

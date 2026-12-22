@@ -43,6 +43,17 @@ describe('GET /api/deals', () => {
   })
 })
 
+describe('copies of the deals list kept by the CDN', () => {
+  it('are allowed only when there are deals to show', async () => {
+    const full = await request(app).get('/api/deals')
+    const empty = await request(app).get('/api/deals?store=Nowhere')
+
+    expect(full.headers['vercel-cdn-cache-control']).toMatch(/max-age=/)
+    expect(empty.body.deals).toEqual([])
+    expect(empty.headers).not.toHaveProperty('vercel-cdn-cache-control')
+  })
+})
+
 describe('GET /api/deals/free', () => {
   it('returns only free game deals', async () => {
     const res = await request(app).get('/api/deals/free')

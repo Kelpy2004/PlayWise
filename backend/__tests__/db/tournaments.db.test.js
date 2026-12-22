@@ -59,6 +59,15 @@ describe('loadTournaments', () => {
     expect((await loadTournaments()).map((entry) => entry.slug)).toEqual(['tonight'])
   })
 
+  it('includes the cover of the game when the catalogue has one', async () => {
+    await getPrisma().game.create({ data: { slug: 'valorant', title: 'Valorant', image: 'https://example.com/valorant.jpg', payload: {} } })
+    await getPrisma().tournament.createMany({ data: [tournament('known-game', -1, 3), { ...tournament('unknown-game', 1, 3), gameSlug: 'kog' }] })
+
+    const images = Object.fromEntries((await loadTournaments()).map((entry) => [entry.slug, entry.gameImage]))
+
+    expect(images).toEqual({ 'known-game': 'https://example.com/valorant.jpg', 'unknown-game': null })
+  })
+
   it('saves the good events when one has a date the database rejects', async () => {
     const good = { ...tournament('good', 5, 6), status: 'UPCOMING' }
     const broken = { ...good, slug: 'broken', startsAt: '+058236-01-17T00:00:00.000Z' }

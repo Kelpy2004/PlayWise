@@ -176,6 +176,7 @@ export interface TournamentRecord {
   slug: string
   title: string
   gameSlug?: string | null
+  gameImage?: string | null
   status: TournamentStatus
   startsAt: string
   endsAt?: string | null

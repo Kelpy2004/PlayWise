@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom'
 
 import LoadNotice, { type LoadState } from '../components/LoadNotice'
 import { api } from '../lib/api'
+import { sizedImage } from '../lib/sizedImage'
 import { useAuth } from '../context/AuthContext'
 import { useShell } from '../context/ShellContext'
 import Seo from '../components/Seo'
@@ -84,7 +85,7 @@ function toItem(d: DealRecord, i: number): DealItem {
     price,
     pop,
     cover: GRADS[i % GRADS.length],
-    image: d.imageUrl || null,
+    image: sizedImage(d.imageUrl, 640),
     badge: isFree ? 'FREE' : `−${discountPct}%`,
     badgeColor: isFree ? '#1fd7ff' : '#caff3f',
     priceText: isFree ? 'Free' : fmtMoney(price, d.currency),

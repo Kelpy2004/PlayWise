@@ -2,18 +2,7 @@
 // logic). Maps real API records to the view-model the design markup expects.
 
 import type { DealRecord, NewsItem, TournamentRecord } from '../types/api'
-import type { GameRecord } from '../types/catalog'
-
-// slug → cover image map, used to give tournaments (and image-less deals) real art.
-export type CoverMap = Record<string, string>
-
-export function buildCoverMap(games: Array<Pick<GameRecord, 'slug' | 'image'>>): CoverMap {
-  const map: CoverMap = {}
-  for (const g of games) {
-    if (g.slug && g.image) map[g.slug] = g.image
-  }
-  return map
-}
+import { sizedImage } from './sizedImage'
 
 // Cover gradients cycled across cards (from the design's buildVM()).
 export const GRADS = [
@@ -138,7 +127,7 @@ export interface NewsVM {
   rank?: string
 }
 
-export function mapDeals(deals: DealRecord[], covers: CoverMap = {}): DealVM[] {
+export function mapDeals(deals: DealRecord[]): DealVM[] {
   return deals.map((d, i) => {
     const isFree = d.type === 'FREE_GAME' || d.dealPrice === 0
     const deal = typeof d.dealPrice === 'number' ? d.dealPrice : 0
@@ -146,7 +135,7 @@ export function mapDeals(deals: DealRecord[], covers: CoverMap = {}): DealVM[] {
     return {
       title: d.title,
       cover: coverFor(i),
-      image: d.imageUrl || (d.gameSlug ? covers[d.gameSlug] : null) || null,
+      image: sizedImage(d.imageUrl, 640),
       store: d.store,
       storeColor: storeColor(d.store),
       badge: isFree ? 'FREE' : `−${d.discountPct ?? 0}%`,
@@ -159,7 +148,7 @@ export function mapDeals(deals: DealRecord[], covers: CoverMap = {}): DealVM[] {
   })
 }
 
-export function mapTourns(tourns: TournamentRecord[], now = Date.now(), covers: CoverMap = {}): TournVM[] {
+export function mapTourns(tourns: TournamentRecord[], now = Date.now()): TournVM[] {
   return tourns.map((t, i) => {
     const live = t.status === 'LIVE_NOW'
     const meta = t.metadata || {}
@@ -172,7 +161,7 @@ export function mapTourns(tourns: TournamentRecord[], now = Date.now(), covers: 
       game: gameName,
       gameSlug: t.gameSlug,
       cover: coverFor(i, 2),
-      image: (t.gameSlug ? covers[t.gameSlug] : null) || null,
+      image: t.gameImage || null,
       live,
       when: live ? 'LIVE NOW' : fmtDM(t.startsAt),
       rel: live ? 'On air now' : relFuture(t.startsAt, now),
@@ -246,7 +235,7 @@ export function mapNews(news: NewsItem[], now = Date.now()): NewsVM[] {
     title: n.title,
     source: n.source,
     cover: coverFor(i, 4),
-    image: n.image || null,
+    image: sizedImage(n.image, 960),
     srcColor: storeColor(n.source),
     time: relPast(n.publishedAt, now),
     publishedAt: n.publishedAt,

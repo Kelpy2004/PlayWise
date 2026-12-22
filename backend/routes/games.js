@@ -5,7 +5,7 @@ const { getPriceSnapshot } = require('../utils/priceTracker')
 const { loadGames } = require('../utils/gameCatalog')
 const { resolveGameIdentity } = require('../utils/gameResolver')
 const { buildGamePreviewHtml } = require('../utils/seo')
-const { ApiError, asyncHandler } = require('../lib/http')
+const { ApiError, HOUR, allowCdnCopy, asyncHandler } = require('../lib/http')
 const { getPrisma, isDatabaseReady } = require('../lib/prisma')
 const { optionalAuth, requireAuth } = require('../middleware/auth')
 const { validateBody } = require('../middleware/validate')
@@ -157,7 +157,7 @@ router.get(
       if (!matchesPlatform(game, platform)) return false
       return true
     })
-    res.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=300')
+    allowCdnCopy(res, { fresh: 300, stale: 24 * HOUR })
     res.json(filtered)
   })
 )
@@ -239,7 +239,7 @@ router.get(
   '/titles',
   asyncHandler(async (_req, res) => {
     const games = await loadGames()
-    res.set('Cache-Control', 'public, max-age=600, stale-while-revalidate=3600')
+    allowCdnCopy(res, { fresh: HOUR, stale: 24 * HOUR, browser: 600 })
     res.json(games.map(({ slug, title }) => ({ slug, title })))
   })
 )
@@ -258,7 +258,7 @@ router.get(
     if (!isDatabaseReady()) {
       const allGames = await loadGames()
       const result = libraryFromMemory(allGames, { q, store, genre, sort, page, limit })
-      res.set('Cache-Control', 'public, max-age=30, stale-while-revalidate=120')
+      res.set('Cache-Control', 'public, max-age=30')
       return res.json(result)
     }
 
@@ -332,7 +332,7 @@ router.get(
 
     const total = countResult[0]?.total || 0
 
-    res.set('Cache-Control', 'public, max-age=30, stale-while-revalidate=120')
+    allowCdnCopy(res, { fresh: 600, stale: 24 * HOUR })
     res.json({
       games,
       pagination: {
@@ -358,6 +358,7 @@ router.get(
       title: identity.game?.title
     })
 
+    if (snapshot.supported && req.query.refresh !== '1') allowCdnCopy(res, { fresh: 300, stale: 6 * HOUR })
     res.json(snapshot)
   })
 )
@@ -390,6 +391,7 @@ router.get(
       return res.status(404).json({ message: 'Game not found' })
     }
 
+    allowCdnCopy(res, { fresh: 600, stale: 24 * HOUR })
     res.json(game)
   })
 )

@@ -72,6 +72,13 @@ describe('auth rate limit', () => {
   })
 })
 
+describe('caching', () => {
+  it('is off for every API answer that does not ask for it', async () => {
+    const res = await request(app).get('/api/auth/providers')
+    expect(res.headers['cache-control']).toBe('no-store')
+  })
+})
+
 describe('health endpoint', () => {
   it('does not expose server internals', async () => {
     const res = await request(app).get('/api/health')

@@ -1,4 +1,5 @@
 const { Router } = require('express')
+const { HOUR, allowCdnCopy } = require('../lib/http')
 const {
   getNews,
   getNewsSources,
@@ -17,7 +18,7 @@ router.get('/', async (req, res, next) => {
       limit: limit || 100,
     })
 
-    res.set('Cache-Control', 'public, max-age=300, stale-while-revalidate=600')
+    if (items.length) allowCdnCopy(res, { fresh: 600, stale: 24 * HOUR, browser: 300 })
     res.json({
       ok: true,
       count: items.length,
@@ -34,6 +35,7 @@ router.get('/sources', async (_req, res, next) => {
     // Make sure cache is warm so counts are accurate
     await getNews({ limit: 500 })
     const sources = getNewsSources()
+    if (sources.length) allowCdnCopy(res, { fresh: 600, stale: 24 * HOUR, browser: 300 })
     res.json({ ok: true, sources })
   } catch (error) {
     next(error)
@@ -68,7 +70,7 @@ router.get('/game/:slug', async (req, res, next) => {
       steamAppId,
     })
 
-    res.set('Cache-Control', 'public, max-age=300, stale-while-revalidate=600')
+    if (items.length) allowCdnCopy(res, { fresh: 600, stale: 24 * HOUR, browser: 300 })
     res.json({
       ok: true,
       slug: identity?.canonicalSlug || slug,

@@ -33,6 +33,7 @@ The API runs on a free plan, so the first load can be slow if the server was asl
 - Pulls gaming news from Steam, Xbox, NVIDIA, Epic, Ubisoft and EA into one feed.
 - Lets you search about 7,000 games, keep a wishlist, react to games and comment on game pages. An account page lists the wishlist and alerts, and lets people download or delete their data.
 - Answers questions about games through an assistant backed by Gemini, with built-in replies when no key is set.
+- Has a public read-only API, with a page at `/developers` where you can try each call.
 - Supports email and password sign-in, plus Google, Microsoft and Apple once their keys are added.
 
 ## Screenshots
@@ -125,6 +126,7 @@ npm run lint
 ```text
 .
 ├── src/                    React frontend
+├── api/                    Vercel function that builds game pages
 ├── backend/
 │   ├── app.js              Express app, middleware and routes
 │   ├── server.js           startup: database, jobs, listen
@@ -133,6 +135,7 @@ npm run lint
 │   ├── lib/                env, tokens, logging, database clients
 │   ├── utils/              catalog, pricing, deals, news, tournaments, email
 │   └── prisma/             schema and migrations
+├── e2e/                    browser tests and the server they run on
 ├── docs/                   architecture, API, alerts and environment notes
 └── .github/                CI, scheduled checks and issue templates
 ```

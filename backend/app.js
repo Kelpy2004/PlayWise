@@ -7,6 +7,7 @@ const helmet = require('helmet')
 
 const { CONTENT_SECURITY_POLICY } = require('./lib/contentSecurityPolicy')
 const { env } = require('./lib/env')
+const { HOUR, allowCdnCopy } = require('./lib/http')
 const { httpLogger } = require('./lib/logger')
 const { isDatabaseReady, pingDatabase } = require('./lib/prisma')
 const { requireAdmin, requireAuth } = require('./middleware/auth')
@@ -84,6 +85,12 @@ function createApp() {
   )
   app.use('/api/assistant', createLimiter(10 * MINUTE_MS, env.ASSISTANT_RATE_LIMIT_MAX))
 
+  // most answers depend on who is asking, the public ones opt in with allowCdnCopy
+  app.use('/api', (_req, res, next) => {
+    res.set('Cache-Control', 'no-store')
+    next()
+  })
+
   app.get('/api/health', (_req, res) => {
     res.json({ ok: true, databaseReady: isDatabaseReady() })
   })
@@ -99,7 +106,9 @@ function createApp() {
   })
 
   app.get('/api/stats', (_req, res) => {
-    res.json(getSiteStats())
+    const stats = getSiteStats()
+    if (stats.gameCount) allowCdnCopy(res, { fresh: 300, stale: 24 * HOUR })
+    res.json(stats)
   })
 
   app.get('/sitemap.xml', async (req, res) => {

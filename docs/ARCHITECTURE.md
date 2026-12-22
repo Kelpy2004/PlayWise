@@ -52,6 +52,10 @@ When `DATABASE_URL` is empty, routes fall back to an in-memory store in `backend
 - Admin rights come only from `ADMIN_EMAILS` or `ADMIN_SETUP_CODE` at sign-up.
 - The frontend keeps the session token in `localStorage`. A strict Content Security Policy blocks third-party and inline scripts, which limits what an injected script could reach.
 
+## Caching
+
+API answers are `no-store` unless a route calls `allowCdnCopy` from `backend/lib/http.js`. The public lists and game pages do. Vercel then keeps a copy, serves it straight away and refreshes it in the background, so most visits don't wait for Render. Built files under `/assets` have the content hash in their name and are cached for a year.
+
 ## Background jobs
 
 Price alerts, tournament reminders, deal refreshes and news warm-up run on timers inside the API process. This works because the API runs as a single instance. Running more than one instance would send duplicate emails, and the jobs would need a lock or a separate worker first.

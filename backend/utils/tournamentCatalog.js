@@ -1,6 +1,7 @@
 const seedTournaments = require('../data/seedTournaments')
 const { getPrisma, isDatabaseReady } = require('../lib/prisma')
 const { logger } = require('../lib/logger')
+const { loadGameImages } = require('./gameCatalog')
 const { needsSave } = require('./needsSave')
 const { loadProviderTournaments } = require('./tournamentProvider')
 const { loadFaceitTournaments } = require('./faceitProvider')
@@ -110,7 +111,18 @@ function loadWithoutDatabase(providerTournaments, normalizedQuery, limit) {
     .slice(0, limit)
 }
 
+async function addGameImages(tournaments) {
+  const slugs = tournaments.map((entry) => entry.gameSlug).filter(Boolean)
+  // the events matter more than their covers
+  const images = await loadGameImages(slugs).catch(() => new Map())
+  return tournaments.map((entry) => ({ ...entry, gameImage: images.get(entry.gameSlug) || null }))
+}
+
 async function loadTournaments(options = {}) {
+  return addGameImages(await findTournaments(options))
+}
+
+async function findTournaments(options) {
   const queryText = String(options.gameQuery || '').trim()
   const normalizedQuery = normalizeQuery(queryText)
   const limit = Math.min(300, Number(options.limit) || 80)

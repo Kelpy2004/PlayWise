@@ -116,6 +116,22 @@ describe('GET /api/games/:slug', () => {
   })
 })
 
+describe('copies kept by the CDN', () => {
+  it('allows them for public game data', async () => {
+    for (const path of ['/api/games/titles', '/api/games/test-game-alpha']) {
+      const res = await request(app).get(path)
+      expect(res.headers['vercel-cdn-cache-control']).toMatch(/stale-while-revalidate/)
+    }
+  })
+
+  it('does not allow them for a missing game or for reactions, which differ per user', async () => {
+    for (const path of ['/api/games/not-a-game', '/api/games/test-game-alpha/reactions']) {
+      const res = await request(app).get(path)
+      expect(res.headers).not.toHaveProperty('vercel-cdn-cache-control')
+    }
+  })
+})
+
 describe('GET /api/games/:slug/prices', () => {
   it('returns a price snapshot structure', async () => {
     const res = await request(app).get('/api/games/test-game-alpha/prices')

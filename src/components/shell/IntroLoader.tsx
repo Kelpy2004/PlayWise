@@ -48,7 +48,7 @@ export default function IntroLoader({ onDone }: { onDone: () => void }) {
         o.style.opacity = '0'
         T(() => {
           if (o) o.style.display = 'none'
-        }, 700)
+        }, 300)
       }
       doneRef.current()
     }
@@ -169,9 +169,9 @@ export default function IntroLoader({ onDone }: { onDone: () => void }) {
     const N = PLATFORMS.length
     const TAU = Math.PI * 2
     const R = 104
-    const dur = 580
-    const LAUNCH0 = 360
-    const STAG = 200
+    const dur = 420
+    const LAUNCH0 = 120
+    const STAG = 45
     let lastImpact = 0
     PLATFORMS.forEach((p, i) => {
       const theta = -Math.PI / 2 + i * (TAU / N)
@@ -181,9 +181,9 @@ export default function IntroLoader({ onDone }: { onDone: () => void }) {
       T(() => launchToken(p, theta, R, dur), launchAt)
       T(() => impact(p, theta, (i + 1) / N), impactAt)
     })
-    const finaleAt = lastImpact + 150
+    const finaleAt = lastImpact + 80
     T(finale, finaleAt)
-    T(endIntro, finaleAt + 640)
+    T(endIntro, finaleAt + 260)
 
     return () => {
       timers.forEach(clearTimeout)
@@ -204,7 +204,7 @@ export default function IntroLoader({ onDone }: { onDone: () => void }) {
         alignItems: 'center',
         justifyContent: 'center',
         gap: 30,
-        transition: 'opacity .65s ease',
+        transition: 'opacity .28s ease',
       }}
     >
       <div ref={stageRef} style={{ position: 'relative', width: 160, height: 160, display: 'grid', placeItems: 'center', overflow: 'visible', zIndex: 5 }}>

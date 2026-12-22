@@ -235,7 +235,9 @@ function Toaster({ msg }: { msg: { text: string; key: number } }) {
 
 export default function AppShell() {
   const [direction, setDirection] = useState<Direction>('cinematic')
-  const initialPlayed = typeof window !== 'undefined' && window.sessionStorage.getItem(INTRO_FLAG) === '1'
+  const { pathname } = useLocation()
+  // someone opening a shared link wants that page, so only the home page plays the intro
+  const initialPlayed = typeof window !== 'undefined' && (pathname !== '/' || window.sessionStorage.getItem(INTRO_FLAG) === '1')
   const [ready, setReady] = useState(initialPlayed)
   const [playIntro] = useState(!initialPlayed)
   const [toastState, setToastState] = useState<{ text: string; key: number }>({ text: '', key: 0 })

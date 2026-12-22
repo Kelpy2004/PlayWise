@@ -3,8 +3,8 @@ const CONTENT_SECURITY_POLICY = {
   'default-src': ["'self'"],
   'script-src': ["'self'"],
   // components build svg and overlay markup with style attributes, scripts stay strict
-  'style-src': ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
-  'font-src': ["'self'", 'https://fonts.gstatic.com'],
+  'style-src': ["'self'", "'unsafe-inline'"],
+  'font-src': ["'self'"],
   // cover art and deal images come from many store CDNs
   'img-src': ["'self'", 'data:', 'blob:', 'https:'],
   'connect-src': ["'self'", 'https://playwise-cda1.onrender.com', 'https://*.sentry.io'],

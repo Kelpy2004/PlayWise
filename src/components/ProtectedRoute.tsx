@@ -15,11 +15,8 @@ export default function ProtectedRoute({
 
   if (isLoading) {
     return (
-      <section className="container py-5">
-        <div className="hero-panel p-5 text-center">
-          <div className="spinner-border text-dark" role="status" />
-          <p className="mt-3 mb-0 text-secondary-emphasis">Checking your session...</p>
-        </div>
+      <section className="mx-auto max-w-xl px-6 py-20 text-center">
+        <p role="status">Checking your session...</p>
       </section>
     )
   }
@@ -30,14 +27,9 @@ export default function ProtectedRoute({
 
   if (adminOnly && user.role !== 'admin') {
     return (
-      <section className="container py-5">
-        <div className="hero-panel p-5">
-          <p className="eyebrow mb-2">Admin only</p>
-          <h1 className="h3">This area is reserved for PlayWise admins.</h1>
-          <p className="text-secondary-emphasis mb-0">
-            Sign in with an account listed in ADMIN_EMAILS or one created with the admin setup code.
-          </p>
-        </div>
+      <section className="mx-auto max-w-xl px-6 py-20 text-center">
+        <h1 className="mb-3 text-2xl font-bold">This area is reserved for PlayWise admins.</h1>
+        <p>Sign in with an account listed in ADMIN_EMAILS or one created with the admin setup code.</p>
       </section>
     )
   }

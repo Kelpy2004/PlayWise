@@ -27,14 +27,9 @@ export default class AppErrorBoundary extends Component<AppErrorBoundaryProps, A
   override render(): ReactNode {
     if (this.state.hasError) {
       return (
-        <section className="container py-5">
-          <div className="hero-panel p-5 text-center">
-            <p className="eyebrow text-uppercase mb-2">Unexpected issue</p>
-            <h1 className="h3 mb-3">PlayWise hit a client-side error.</h1>
-            <p className="text-secondary-emphasis mb-0">
-              The issue was reported automatically. Refresh the page to try again.
-            </p>
-          </div>
+        <section className="pw min-h-screen px-6 py-20 text-center">
+          <h1 className="mb-3 text-2xl font-bold">Something went wrong on this page.</h1>
+          <p>The error was reported automatically. Refresh the page to try again.</p>
         </section>
       )
     }

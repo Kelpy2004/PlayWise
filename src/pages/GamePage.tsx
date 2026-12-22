@@ -1,6 +1,6 @@
 import {
   useEffect, useMemo, useRef, useState,
-  type CSSProperties, type FormEvent,
+  type FormEvent,
   type PointerEvent as ReactPointerEvent,
 } from 'react'
 import { createPortal } from 'react-dom'
@@ -19,6 +19,7 @@ import { getGameBySlug, getRelatedGames } from '../lib/catalog'
 import { trackEvent } from '../lib/telemetry'
 import Seo from '../components/Seo'
 import CoverImage from '../components/CoverImage'
+import Icon, { type IconName } from '../components/Icon'
 import type {
   CommentRecord,
   NewsItem,
@@ -79,10 +80,6 @@ function timingDecisionLabel(decision?: SignalDecision): string {
 
 const ease = [0.16, 1, 0.3, 1] as const
 
-function Icon({ name, size = 20, fill, style, className = '' }: { name: string; size?: number; fill?: boolean; style?: CSSProperties; className?: string }) {
-  return <span className={`material-symbols-outlined ${className}`} style={{ fontSize: size, fontVariationSettings: fill ? "'FILL' 1" : undefined, lineHeight: 1, ...style }}>{name}</span>
-}
-
 function Stars() {
   const dots = useMemo(() => Array.from({ length: 80 }, (_, i) => ({
     id: i, w: Math.random() * 1.8 + 0.4, x: Math.random() * 100, y: Math.random() * 100,
@@ -114,7 +111,7 @@ function SectionHead({ accent, label, title, sub }: { accent: string; label: str
   )
 }
 
-function SideCard({ icon, label, accent, borderTop, children }: { icon: string; label: string; accent: string; borderTop?: boolean; children: React.ReactNode }) {
+function SideCard({ icon, label, accent, borderTop, children }: { icon: IconName; label: string; accent: string; borderTop?: boolean; children: React.ReactNode }) {
   return (
     <motion.div initial={{ opacity: 0, x: 20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
       style={{ borderRadius: 'var(--radius, 16px)', background: 'var(--card-bg)', border: '1px solid var(--card-border)', padding: 16, ...(borderTop ? { borderTop: `2px solid ${accent}35` } : {}) }}>
@@ -596,11 +593,11 @@ export default function GamePage() {
   const currentHeroTag = currentGame.heroTag || currentGame.description || 'Live game profile loaded into PlayWise.'
 
   const signals = [
-    { icon: 'star', label: 'Value', value: currentValueScore ? `${Number(currentValueScore).toFixed(1)}/10` : 'N/A', note: currentValueAdvice, accent: 'var(--cyan)' },
-    ...(stability ? [{ icon: 'verified', label: 'Stability', value: stability.label, note: stability.note, accent: '#00d4ff' }] : []),
-    ...(playerTypes?.bestFor?.length ? [{ icon: 'group', label: 'Best For', value: playerTypes.bestFor.join(', '), note: playerTypes.notIdealFor?.length ? `Not ideal for ${playerTypes.notIdealFor.join(', ')}` : '', accent: '#00e676' }] : []),
-    { icon: 'category', label: 'Genre', value: currentGame.genre.slice(0, 2).join(', ') || 'Game', note: currentHeroTag, accent: '#ffb800' },
-    ...(timeCommitment?.mainStory ? [{ icon: 'schedule', label: 'Playtime', value: timeCommitment.mainStory, note: timeCommitment.mainPlusSide || timeCommitment.completionist || '', accent: '#ff2d78' }] : []),
+    { icon: 'star' as const, label: 'Value', value: currentValueScore ? `${Number(currentValueScore).toFixed(1)}/10` : 'N/A', note: currentValueAdvice, accent: 'var(--cyan)' },
+    ...(stability ? [{ icon: 'verified' as const, label: 'Stability', value: stability.label, note: stability.note, accent: '#00d4ff' }] : []),
+    ...(playerTypes?.bestFor?.length ? [{ icon: 'group' as const, label: 'Best For', value: playerTypes.bestFor.join(', '), note: playerTypes.notIdealFor?.length ? `Not ideal for ${playerTypes.notIdealFor.join(', ')}` : '', accent: '#00e676' }] : []),
+    { icon: 'category' as const, label: 'Genre', value: currentGame.genre.slice(0, 2).join(', ') || 'Game', note: currentHeroTag, accent: '#ffb800' },
+    ...(timeCommitment?.mainStory ? [{ icon: 'schedule' as const, label: 'Playtime', value: timeCommitment.mainStory, note: timeCommitment.mainPlusSide || timeCommitment.completionist || '', accent: '#ff2d78' }] : []),
   ]
 
   const quickLinks = [
@@ -632,7 +629,7 @@ export default function GamePage() {
           <div className="pw" style={{ position: 'fixed', inset: 0, zIndex: 700, fontFamily: "'Outfit', system-ui, sans-serif", display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(0,0,0,0.45)', padding: 16 }}>
             <motion.div initial={{ opacity: 0, scale: 0.95, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }}
               style={{ position: 'relative', width: '100%', maxWidth: 480, borderRadius: 20, border: '1px solid var(--card-border)', background: 'var(--card-bg)', padding: 28, boxShadow: '0 30px 70px rgba(0,0,0,0.5)' }}>
-              <button type="button" onClick={handleDismissTournamentPopup} style={{ position: 'absolute', right: 12, top: 12, width: 32, height: 32, borderRadius: 8, border: '1px solid var(--card-border)', background: 'none', cursor: 'pointer', color: 'var(--ds-muted)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <button type="button" aria-label="Close" onClick={handleDismissTournamentPopup} style={{ position: 'absolute', right: 12, top: 12, width: 32, height: 32, borderRadius: 8, border: '1px solid var(--card-border)', background: 'none', cursor: 'pointer', color: 'var(--ds-muted)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <Icon name="close" size={16} />
               </button>
               <span style={{ fontSize: 9, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.2em', color: 'var(--cyan-tx)' }}>Tournament Alerts</span>
@@ -834,11 +831,11 @@ export default function GamePage() {
         <div style={{ position: 'sticky', top: 0, zIndex: 100, display: 'flex', justifyContent: 'center', padding: '10px 16px' }}>
           <motion.nav initial={{ y: -20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.8, duration: 0.5, ease }}
             style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '5px 6px', borderRadius: 18, background: 'rgba(17,17,38,0.85)', border: '1px solid var(--border)', backdropFilter: 'blur(20px) saturate(1.6)', boxShadow: '0 8px 32px rgba(0,0,0,0.4)' }}>
-            {[
+            {([
               { id: 'overview', label: 'Overview', icon: 'dashboard' },
               { id: 'pricing', label: 'Pricing', icon: 'payments' },
               { id: 'community', label: 'Community', icon: 'forum' },
-            ].map(n => (
+            ] as const).map(n => (
               <a key={n.id} href={`#${n.id}`}
                 onClick={(e) => { e.preventDefault(); const el = document.getElementById(n.id); if (el) { const y = el.getBoundingClientRect().top + window.scrollY - 70; window.scrollTo({ top: y, behavior: 'smooth' }); } setActiveNav(n.id); }}
                 style={{
@@ -948,7 +945,7 @@ export default function GamePage() {
                   <motion.div variants={cardV} style={{ borderRadius: 16, background: 'var(--card-bg)', border: '1px solid var(--card-border)', padding: 20, display: 'flex', flexDirection: 'column' }}>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                        <Icon name="auto_awesome" size={14} style={{ color: 'var(--cyan-tx)' }} />
+                        <Icon name="wand_stars" size={14} style={{ color: 'var(--cyan-tx)' }} />
                         <span style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.15em', color: 'var(--cyan-tx)' }}>AI Signal</span>
                       </div>
                       <span style={{ fontSize: 9, fontWeight: 700, padding: '2px 8px', borderRadius: 6, background: 'var(--cyan-dim)', color: 'var(--cyan-tx)' }}>AI</span>
@@ -1004,11 +1001,7 @@ export default function GamePage() {
                     <textarea placeholder={user ? `Share your experience as ${user.username}...` : 'Share your experience…'} rows={2} value={commentForm.message}
                       onChange={e => setCommentForm(c => ({ ...c, message: e.target.value }))} required
                       style={{ width: '100%', background: 'none', border: 'none', resize: 'none', fontSize: 14, color: 'var(--text)', outline: 'none', fontFamily: 'var(--font)' }} />
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid var(--border)', paddingTop: 10, marginTop: 8 }}>
-                      <div style={{ display: 'flex', gap: 6 }}>
-                        <button type="button" style={{ padding: 6, border: 'none', background: 'none', cursor: 'pointer', color: 'var(--muted)' }}><Icon name="image" size={16} /></button>
-                        <button type="button" style={{ padding: 6, border: 'none', background: 'none', cursor: 'pointer', color: 'var(--muted)' }}><Icon name="sentiment_satisfied" size={16} /></button>
-                      </div>
+                    <div style={{ display: 'flex', justifyContent: 'flex-end', borderTop: '1px solid var(--border)', paddingTop: 10, marginTop: 8 }}>
                       <motion.button type="submit" disabled={commentBusy} whileHover={{ y: -1 }} whileTap={{ scale: 0.97 }}
                         style={{ padding: '8px 22px', borderRadius: 12, border: 'none', background: 'var(--magenta)', color: '#fff', fontFamily: 'var(--font)', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>
                         {commentBusy ? 'Posting...' : 'Post'}
@@ -1186,7 +1179,7 @@ export default function GamePage() {
             </SideCard>
 
             {/* Tournaments */}
-            <SideCard icon="emoji_events" label="Tournaments" accent="var(--cyan)" borderTop>
+            <SideCard icon="trophy" label="Tournaments" accent="var(--cyan)" borderTop>
               <div style={{ display: 'flex', gap: 6, marginBottom: 12 }}>
                 <motion.button whileHover={{ y: -1 }} whileTap={{ scale: 0.97 }} onClick={() => void handleSubscribeTournament('GAME')}
                   style={{ flex: 1, padding: '8px 0', borderRadius: 10, border: 'none', background: 'var(--cyan)', color: '#fff', fontFamily: "'Outfit', sans-serif", fontSize: 11, fontWeight: 700, cursor: 'pointer' }}>Alert me: this game</motion.button>

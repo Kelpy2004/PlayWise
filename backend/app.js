@@ -124,7 +124,7 @@ function createApp() {
   }
 
   if (fs.existsSync(path.join(FRONTEND_ROOT, 'index.html'))) {
-    app.use(express.static(FRONTEND_ROOT))
+    app.use(express.static(FRONTEND_ROOT, { redirect: false }))
     app.get(/^(?!\/api).*/, (_req, res) => {
       res.sendFile(path.join(FRONTEND_ROOT, 'index.html'))
     })

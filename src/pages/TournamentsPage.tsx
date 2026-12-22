@@ -5,7 +5,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { api } from '../lib/api'
 import { useAuth } from '../context/AuthContext'
 import { useShell } from '../context/ShellContext'
-import Seo from '../components/Seo'
+import PageSeo from '../components/PageSeo'
 import LoadNotice, { type LoadState } from '../components/LoadNotice'
 import {
   FILTER_DEFS,
@@ -222,12 +222,7 @@ export default function TournamentsPage() {
 
   return (
     <div id="top">
-      <Seo
-        title="Live and Upcoming Tournaments | PlayWise"
-        description="Live and upcoming gaming tournaments, with dates, prize pools and links to register or watch."
-        image={`${window.location.origin}/og-image.png`}
-        url={`${window.location.origin}/tournaments`}
-      />
+      <PageSeo path="/tournaments" />
       {/* Headline */}
       <section style={{ maxWidth: 1340, margin: '0 auto', padding: '40px 26px 0', display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', gap: 28 }}>
         <div style={{ minWidth: 300, flex: '1 1 540px' }}>

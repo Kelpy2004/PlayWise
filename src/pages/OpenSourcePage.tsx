@@ -1,6 +1,6 @@
 import { useDeferredValue, useMemo, useState } from 'react'
 
-import Seo from '../components/Seo'
+import PageSeo from '../components/PageSeo'
 import { useWishlist } from '../hooks/useWishlist'
 import { getOpenSourceGames } from '../lib/catalog'
 import { GRADS } from '../lib/homeData'
@@ -77,10 +77,6 @@ export default function OpenSourcePage() {
   const [query, setQuery] = useState('')
   const deferredQuery = useDeferredValue(query)
   const normalizedQuery = deferredQuery.trim().toLowerCase()
-  const origin = typeof window !== 'undefined' ? window.location.origin : ''
-  const seoTitle = 'Free & Open-Source Games | PlayWise'
-  const seoDescription = 'Browse free and open-source games with PlayWise ratings and curated picks.'
-  const seoUrl = origin ? `${origin}/open-source` : undefined
 
   const games = useMemo(
     () =>
@@ -95,7 +91,7 @@ export default function OpenSourcePage() {
 
   return (
     <>
-      <Seo title={seoTitle} description={seoDescription} url={seoUrl} />
+      <PageSeo path="/open-source" />
       <div style={{ maxWidth: 1320, margin: '0 auto', padding: '46px 26px 0' }}>
         {/* Header */}
         <section style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', gap: 28 }}>

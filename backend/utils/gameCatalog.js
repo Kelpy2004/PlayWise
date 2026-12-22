@@ -248,7 +248,7 @@ async function loadGames() {
       getTopRatedGames().catch(() => []),
       fetchNvidiaGfnGames().catch(() => [])
     ])
-    const merged = mergeCatalogLists(sharedGames, [...externalGames, ...nvidiaGames])
+    const merged = mergeCatalogLists(sharedGames, [...externalGames, ...nvidiaGames].map(normalizeGame))
     mergedCatalogCache = merged
     mergedCatalogCachedAt = Date.now()
     return merged

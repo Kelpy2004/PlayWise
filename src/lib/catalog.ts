@@ -1,45 +1,8 @@
+import gameLibrary from '../data/gameLibrary.json'
 import type { GameRecord } from '../types/catalog'
-
-const STRING_FIXES: Array<[string, string]> = [
-  ['ÃƒÂ¯', 'Ã¯'],
-  ['ÃƒÂ©', 'Ã©'],
-  ['ÃƒÂ¨', 'Ã¨'],
-  ['ÃƒÂ¼', 'Ã¼'],
-  ['ÃƒÂ¡', 'Ã¡'],
-  ['Ã‚Â©', 'Â©'],
-  ['Ã¢â‚¬â€', 'â€”'],
-  ['Ã¢â‚¬â€œ', 'â€“'],
-  ['Ã¢â‚¬Â¢', 'â€¢'],
-  ['Ã¢â‚¬â„¢', 'â€™'],
-  ['Ã¢â‚¬Å“', 'â€œ'],
-  ['Ã¢â‚¬ï¿½', 'â€'],
-  ['Ã¢ËœÂ°', 'â˜°']
-]
 
 let featuredCache: GameRecord[] | null = null
 let openSourceCache: GameRecord[] | null = null
-
-function repairString(value: string): string {
-  return STRING_FIXES.reduce((current, [broken, fixed]) => current.replaceAll(broken, fixed), value)
-}
-
-function repairValue<T>(value: T): T {
-  if (Array.isArray(value)) {
-    return value.map((entry) => repairValue(entry)) as T
-  }
-
-  if (value && typeof value === 'object') {
-    return Object.fromEntries(
-      Object.entries(value).map(([key, entry]) => [key, repairValue(entry)])
-    ) as T
-  }
-
-  if (typeof value === 'string') {
-    return repairString(value) as T
-  }
-
-  return value
-}
 
 function ensureGenres(game: Partial<GameRecord>): string[] {
   if (Array.isArray(game.genre)) return game.genre
@@ -66,15 +29,9 @@ function normalizeGame(game: Partial<GameRecord>): GameRecord {
   } as GameRecord
 }
 
-function readWindowCatalog(key: 'GAME_LIBRARY' | 'OPEN_SOURCE_GAMES'): GameRecord[] {
-  if (typeof window === 'undefined') return []
-  const raw = Array.isArray(window[key]) ? window[key] : []
-  return repairValue(raw).map((entry) => normalizeGame(entry))
-}
-
 export function getFeaturedGames(): GameRecord[] {
   if (!featuredCache) {
-    featuredCache = readWindowCatalog('GAME_LIBRARY')
+    featuredCache = (gameLibrary.featured as Partial<GameRecord>[]).map(normalizeGame)
   }
 
   return featuredCache
@@ -82,7 +39,7 @@ export function getFeaturedGames(): GameRecord[] {
 
 export function getOpenSourceGames(): GameRecord[] {
   if (!openSourceCache) {
-    openSourceCache = readWindowCatalog('OPEN_SOURCE_GAMES')
+    openSourceCache = (gameLibrary.openSource as Partial<GameRecord>[]).map(normalizeGame)
   }
 
   return openSourceCache

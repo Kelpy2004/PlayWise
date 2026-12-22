@@ -1,6 +1,5 @@
 const fs = require('fs')
 const path = require('path')
-const vm = require('vm')
 
 const seedGames = require('../data/seedGames')
 const { env } = require('../lib/env')
@@ -9,12 +8,11 @@ const { getPrisma, isDatabaseReady } = require('../lib/prisma')
 const { getTopRatedGames } = require('./igdbCatalog')
 const { fetchNvidiaGfnGames } = require('./nvidiaCatalog')
 
-const DATA_FILE = path.resolve(__dirname, '../../public/data.js')
+const GAME_LIBRARY_FILE = path.resolve(__dirname, '../../src/data/gameLibrary.json')
 const UPSERT_BATCH_SIZE = 40
 const CATALOG_CACHE_TTL_MS = 5 * 60 * 1000
 
 let sharedCatalogCache = null
-let sharedCatalogMtime = null
 let mergedCatalogCache = null
 let mergedCatalogCachedAt = 0
 let mergedCatalogInFlight = null
@@ -67,33 +65,15 @@ function normalizeGame(game) {
 }
 
 function readSharedCatalog() {
-  try {
-    const stat = fs.statSync(DATA_FILE)
-    if (sharedCatalogCache && sharedCatalogMtime === stat.mtimeMs) {
-      return sharedCatalogCache
-    }
+  if (sharedCatalogCache) return sharedCatalogCache
 
-    const source = fs.readFileSync(DATA_FILE, 'utf8')
-    const sandbox = { window: {} }
-    vm.createContext(sandbox)
-    vm.runInContext(source, sandbox, { filename: DATA_FILE })
+  // the backend-only docker image has no frontend source, so it runs on the seed games
+  if (!fs.existsSync(GAME_LIBRARY_FILE)) return seedGames
 
-    const featured = Array.isArray(sandbox.window.GAME_LIBRARY) ? sandbox.window.GAME_LIBRARY : []
-    const openSource = Array.isArray(sandbox.window.OPEN_SOURCE_GAMES) ? sandbox.window.OPEN_SOURCE_GAMES : []
-    const catalog = [...featured, ...openSource]
-      .map(normalizeGame)
-      .filter((game) => game.slug)
-
-    if (!catalog.length) {
-      return seedGames
-    }
-
-    sharedCatalogCache = catalog
-    sharedCatalogMtime = stat.mtimeMs
-    return catalog
-  } catch (_) {
-    return seedGames
-  }
+  const { featured = [], openSource = [] } = JSON.parse(fs.readFileSync(GAME_LIBRARY_FILE, 'utf8'))
+  const catalog = [...featured, ...openSource].map(normalizeGame).filter((game) => game.slug)
+  sharedCatalogCache = catalog.length ? catalog : seedGames
+  return sharedCatalogCache
 }
 
 function mergeCatalogEntries(primary, secondary) {

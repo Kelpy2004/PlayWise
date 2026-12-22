@@ -1,5 +1,6 @@
 const { env } = require('../lib/env')
 const { logger } = require('../lib/logger')
+const { inferTournamentStatus } = require('./tournamentStatus')
 
 const FACEIT_API_BASE = 'https://open.faceit.com/data/v4'
 
@@ -46,36 +47,25 @@ const FACEIT_TO_SLUG = {
   hearthstone: 'hearthstone'
 }
 
-function inferStatus(startsAt, endsAt) {
-  const now = Date.now()
-  const start = startsAt ? new Date(startsAt).getTime() : NaN
-  const end = endsAt ? new Date(endsAt).getTime() : NaN
-
-  if (Number.isFinite(start) && start > now) return 'UPCOMING'
-  if (Number.isFinite(start) && start <= now && (!Number.isFinite(end) || end > now)) return 'LIVE_NOW'
-  if (Number.isFinite(end) && end <= now) return 'ENDED'
-  return 'UPCOMING'
+// FACEIT sends milliseconds, and 0 for abandoned events that never got a date
+function toIsoDate(milliseconds) {
+  return milliseconds ? new Date(milliseconds).toISOString() : null
 }
 
 function mapFaceitChampionship(item) {
   const gameId = String(item?.game_id || '').toLowerCase()
   const gameSlug = FACEIT_TO_SLUG[gameId] || gameId || null
-
-  const startsAt = item?.championship_start
-    ? new Date(item.championship_start * 1000).toISOString()
-    : new Date().toISOString()
-  const endsAt = item?.championship_end
-    ? new Date(item.championship_end * 1000).toISOString()
-    : null
+  const startsAt = toIsoDate(item?.championship_start)
 
   return {
     slug: `faceit-${item?.championship_id || item?.id || ''}`,
     title: String(item?.name || 'FACEIT Championship').trim(),
     gameSlug,
-    status: inferStatus(startsAt, endsAt),
+    status: inferTournamentStatus({ startsAt }),
     startsAt,
-    endsAt,
+    endsAt: null,
     metadata: {
+      registrationClosesAt: toIsoDate(item?.subscription_end),
       provider: 'faceit',
       providerId: item?.championship_id || item?.id || null,
       gameId,
@@ -169,5 +159,6 @@ async function loadFaceitTournaments(options = {}) {
 }
 
 module.exports = {
-  loadFaceitTournaments
+  loadFaceitTournaments,
+  mapFaceitChampionship
 }

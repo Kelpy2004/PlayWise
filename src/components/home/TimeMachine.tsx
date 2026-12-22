@@ -399,7 +399,7 @@ export default function TimeMachine() {
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', gap: 18, marginBottom: 22 }}>
           <div style={{ maxWidth: 560 }}>
             <h2 style={{ fontFamily: 'var(--fd)', fontSize: 'clamp(28px,4.4vw,50px)', fontWeight: 800, letterSpacing: '-.03em', margin: '7px 0 0', lineHeight: 0.98 }}>Rewind the<br />timeline.</h2>
-            <p style={{ fontSize: 15.5, color: 'var(--tx2,#aaa3c6)', margin: '14px 0 0', lineHeight: 1.5 }}>Pick a game — a fresh set every visit — then drag the playhead through its real price history, brackets and headlines.</p>
+            <p style={{ fontSize: 15.5, color: 'var(--tx2,#aaa3c6)', margin: '14px 0 0', lineHeight: 1.5 }}>Pick a game (there's a fresh set every visit), then drag the playhead through its real price history, brackets and headlines.</p>
           </div>
           <div style={{ display: 'inline-flex', gap: 5, background: 'var(--card,#1a1630)', border: '2.5px solid var(--bd,#f6f4ff)', borderRadius: 14, padding: 5, boxShadow: '4px 4px 0 var(--hard)' }}>
             {tabBtn('deals', 'Price')}
@@ -481,7 +481,7 @@ export default function TimeMachine() {
           {game && tab === 'news' && (
             <div style={{ padding: '18px 24px 24px' }}>
               {gameNews === null ? loadingTab : gameNews.length === 0 ? (
-                emptyTab(`No headlines for ${game.title} in the feed yet — sources update every 30 minutes.`, 'Browse all news →', '/news')
+                emptyTab(`No headlines for ${game.title} in the feed yet. Sources update every 30 minutes.`, 'Browse all news →', '/news')
               ) : (
                 <div style={{ display: 'flex', flexWrap: 'wrap-reverse', gap: 26, alignItems: 'center' }}>
                   <div style={{ flex: '1 1 320px', minWidth: 280, background: 'var(--card2,#221c3c)', border: '2.5px solid var(--bd,#f6f4ff)', borderRadius: 18, padding: 20, boxShadow: '5px 5px 0 var(--hard)' }}>

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type CSSProperties, type FormEvent } from
 import { createPortal } from 'react-dom'
 import { Link, useLocation, useNavigate, type Location } from 'react-router-dom'
 
+import Seo from '../components/Seo'
 import { useAuth } from '../context/AuthContext'
 import { getOAuthStartUrl, api } from '../lib/api'
 import { trackEvent } from '../lib/telemetry'
@@ -285,10 +286,12 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
 
   const feedbackColor = feedback.tone === 'success' ? 'var(--lime-tx)' : feedback.tone === 'warning' ? 'var(--amber-tx)' : 'var(--pink)'
   const title = showForgotPassword ? 'Reset your password' : isRegister ? 'Join PlayWise today' : 'Welcome back'
+  const tabTitle = showForgotPassword ? 'Reset password' : isRegister ? 'Sign up' : 'Log in'
 
   // inside the page layout the footer is stacked above this overlay, so it has to leave it
   return createPortal(
     <div className="pw" style={{ position: 'fixed', inset: 0, zIndex: 800, display: 'flex', alignItems: 'flex-start', justifyContent: 'center', padding: '40px 16px', overflowY: 'auto', background: 'rgba(6,5,12,.66)', backdropFilter: 'blur(6px)', WebkitBackdropFilter: 'blur(6px)' }} onClick={close}>
+      <Seo title={`${tabTitle} | PlayWise`} />
       <div onClick={(e) => e.stopPropagation()} role="dialog" aria-modal style={{ width: '100%', maxWidth: 452, margin: 'auto', background: 'var(--card,#1a1630)', border: '3px solid var(--bd,#f6f4ff)', borderRadius: 22, boxShadow: '10px 12px 0 var(--hard)', overflow: 'hidden', animation: 'pw-modalin .32s cubic-bezier(.16,1,.3,1)' }}>
         {/* Header */}
         <div style={{ display: 'flex', alignItems: 'flex-start', gap: 13, padding: '20px 21px 16px', borderBottom: '2px solid var(--line)' }}>

@@ -262,15 +262,15 @@ export default function DealsPage() {
     const okCount = created.filter((r) => r.status === 'fulfilled').length
     const isRestSaved = results.slice(slugs.length).every((r) => r.status === 'fulfilled')
     if (!isRestSaved || (slugs.length > 0 && okCount === 0)) {
-      toast('Could not reach the alert service — your list is saved, try again soon')
+      toast('Could not reach the alert service. Your list is saved, try again soon')
       return
     }
 
     serverSlugsRef.current = new Set(slugs.filter((_, i) => created[i].status === 'fulfilled'))
     savedDealEmailsRef.current = dealEmails
     setAlertOpen(false)
-    if (okCount > 0) toast(`${okCount} ${okCount === 1 ? 'alert' : 'alerts'} set — we'll email ${email}`)
-    else if (dealEmails) toast(`Deal digest on — we'll email ${email} about free games & big drops`)
+    if (okCount > 0) toast(`${okCount} ${okCount === 1 ? 'alert' : 'alerts'} set. We'll email ${email}`)
+    else if (dealEmails) toast(`Deal digest on. We'll email ${email} about free games & big drops`)
     else toast('Your alerts are updated')
   }
 
@@ -425,7 +425,7 @@ export default function DealsPage() {
               <span style={{ fontFamily: 'var(--fd)', fontSize: 16, fontWeight: 800, letterSpacing: '-.01em' }}>Set a deal alert</span>
               {alertList.length > 0 && <span style={{ fontFamily: 'var(--fm)', fontSize: 11, fontWeight: 700, color: '#0b0a12', background: 'var(--lime)', border: '2px solid var(--bd,#f6f4ff)', borderRadius: 7, padding: '2px 8px' }}>{alertList.length} tracked</span>}
             </div>
-            <div style={{ fontSize: 13.5, color: 'var(--tx2,#aaa3c6)', marginTop: 3, lineHeight: 1.45 }}>Pick any games on PlayWise — we'll email you the moment they drop in price or go free.</div>
+            <div style={{ fontSize: 13.5, color: 'var(--tx2,#aaa3c6)', marginTop: 3, lineHeight: 1.45 }}>Pick any games on PlayWise and we'll email you the moment they drop in price or go free.</div>
           </div>
           <button className="press" onClick={() => { setAlertOpen(true); setAlertQuery('') }} style={{ flexShrink: 0, display: 'inline-flex', alignItems: 'center', gap: 9, fontFamily: 'var(--fd)', fontSize: 13.5, fontWeight: 700, color: '#0b0a12', background: 'var(--lime)', border: '2.5px solid var(--bd,#f6f4ff)', borderRadius: 12, padding: '11px 17px', cursor: 'pointer', boxShadow: '3px 3px 0 var(--hard)', transition: 'transform .1s,box-shadow .1s' }}>
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>Set alert for deals
@@ -641,7 +641,7 @@ export default function DealsPage() {
                   ))}
                 </div>
               ) : (
-                <div style={{ marginTop: 11, textAlign: 'center', padding: '18px 12px', border: '2px dashed var(--line2,#3a3460)', borderRadius: 12, color: 'var(--tx2,#aaa3c6)', fontSize: 13, lineHeight: 1.5 }}>No games yet — search above and hit <b style={{ color: 'var(--tx,#f6f4ff)' }}>Add</b>. They'll show up here.</div>
+                <div style={{ marginTop: 11, textAlign: 'center', padding: '18px 12px', border: '2px dashed var(--line2,#3a3460)', borderRadius: 12, color: 'var(--tx2,#aaa3c6)', fontSize: 13, lineHeight: 1.5 }}>No games yet. Search above and hit <b style={{ color: 'var(--tx,#f6f4ff)' }}>Add</b>. They'll show up here.</div>
               )}
             </div>
 

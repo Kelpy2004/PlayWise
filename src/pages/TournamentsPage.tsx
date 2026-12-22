@@ -473,7 +473,7 @@ export default function TournamentsPage() {
               {token ? (
                 <div style={{ display: 'flex', alignItems: 'center', gap: 9, marginBottom: 14, background: 'var(--bg,#0b0a12)', border: '2px solid var(--line)', borderRadius: 12, padding: '10px 13px', fontFamily: 'var(--fm)', fontSize: 11.5, color: 'var(--tx2,#aaa3c6)', lineHeight: 1.4 }}>
                   <span style={{ width: 8, height: 8, flexShrink: 0, borderRadius: '50%', background: 'var(--lime)' }} />
-                  Synced to your account — alerts go to <b style={{ color: 'var(--tx,#f6f4ff)' }}>{user?.email}</b>
+                  Synced to your account. Alerts go to <b style={{ color: 'var(--tx,#f6f4ff)' }}>{user?.email}</b>
                 </div>
               ) : (
                 <div style={{ marginBottom: 14, background: 'var(--bg,#0b0a12)', border: '2px solid var(--line)', borderRadius: 12, padding: '12px 13px' }}>
@@ -496,7 +496,7 @@ export default function TournamentsPage() {
                       <button className="press" onClick={() => { saveGuestEmail(); setEmailDraft('') }} style={{ flexShrink: 0, fontFamily: 'var(--fd)', fontSize: 12, fontWeight: 700, color: '#0b0a12', background: 'var(--lime)', border: '2px solid var(--bd,#f6f4ff)', borderRadius: 10, padding: '8px 13px', cursor: 'pointer', boxShadow: '2px 2px 0 var(--hard)' }}>Save</button>
                     </div>
                   )}
-                  {!guestEmail && <div style={{ fontFamily: 'var(--fm)', fontSize: 10.5, color: 'var(--tx3,#736c92)', marginTop: 8, lineHeight: 1.45 }}>Needed so we can email you — or log in and it's automatic.</div>}
+                  {!guestEmail && <div style={{ fontFamily: 'var(--fm)', fontSize: 10.5, color: 'var(--tx3,#736c92)', marginTop: 8, lineHeight: 1.45 }}>Needed so we can email you. Log in and it's automatic.</div>}
                 </div>
               )}
               {tracked.length > 0 ? (

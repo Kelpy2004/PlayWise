@@ -1,10 +1,13 @@
 const { env } = require('../lib/env')
 const { logger } = require('../lib/logger')
 const { getPrisma, isDatabaseReady } = require('../lib/prisma')
+const { needsSave } = require('./needsSave')
 const { getRuntimeDeals, upsertRuntimeDeal } = require('./runtimeStore')
 
 // a store can fail a few refreshes in a row, so a deal only counts as gone after two hours without being seen
 const STALE_AFTER_MS = 2 * 60 * 60 * 1000
+// updatedAt is what shows a deal was seen, so an unchanged one still gets saved this often
+const SAVE_AGAIN_AFTER_MS = 30 * 60 * 1000
 
 let dealsCache = { data: [], updatedAt: 0 }
 let refreshTimer = null
@@ -577,46 +580,38 @@ async function refreshDeals() {
   if (isDatabaseReady()) {
     const prisma = getPrisma()
 
+    const savedDeals = await prisma.deal
+      .findMany({ where: { externalId: { in: autoDeals.map((deal) => deal.externalId) } } })
+      .catch(() => [])
+    const savedById = new Map(savedDeals.map((deal) => [deal.externalId, deal]))
+
     // Upsert auto-fetched deals (never touch admin-created ones)
     for (const deal of autoDeals) {
+      const fields = {
+        title: deal.title,
+        type: deal.type,
+        gameSlug: deal.gameSlug,
+        store: deal.store,
+        originalPrice: deal.originalPrice,
+        dealPrice: deal.dealPrice,
+        discountPct: deal.discountPct,
+        currency: deal.currency,
+        url: deal.url,
+        imageUrl: deal.imageUrl,
+        startsAt: deal.startsAt ? new Date(deal.startsAt) : null,
+        endsAt: deal.endsAt ? new Date(deal.endsAt) : null,
+        source: deal.source,
+        metadata: deal.metadata || null,
+        isActive: deal.isActive
+      }
+      const saved = savedById.get(deal.externalId)
+      if (!needsSave(saved, fields) && Date.now() - saved.updatedAt < SAVE_AGAIN_AFTER_MS) continue
+
       try {
         await prisma.deal.upsert({
           where: { externalId: deal.externalId },
-          update: {
-            title: deal.title,
-            type: deal.type,
-            gameSlug: deal.gameSlug,
-            store: deal.store,
-            originalPrice: deal.originalPrice,
-            dealPrice: deal.dealPrice,
-            discountPct: deal.discountPct,
-            currency: deal.currency,
-            url: deal.url,
-            imageUrl: deal.imageUrl,
-            startsAt: deal.startsAt ? new Date(deal.startsAt) : null,
-            endsAt: deal.endsAt ? new Date(deal.endsAt) : null,
-            source: deal.source,
-            metadata: deal.metadata || null,
-            isActive: deal.isActive
-          },
-          create: {
-            externalId: deal.externalId,
-            type: deal.type,
-            title: deal.title,
-            gameSlug: deal.gameSlug,
-            store: deal.store,
-            originalPrice: deal.originalPrice,
-            dealPrice: deal.dealPrice,
-            discountPct: deal.discountPct,
-            currency: deal.currency,
-            url: deal.url,
-            imageUrl: deal.imageUrl,
-            startsAt: deal.startsAt ? new Date(deal.startsAt) : null,
-            endsAt: deal.endsAt ? new Date(deal.endsAt) : null,
-            source: deal.source,
-            metadata: deal.metadata || null,
-            isActive: deal.isActive
-          }
+          update: fields,
+          create: { externalId: deal.externalId, ...fields }
         })
       } catch (error) {
         logger.debug({ error, externalId: deal.externalId }, 'Failed to upsert deal')

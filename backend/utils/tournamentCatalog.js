@@ -1,6 +1,7 @@
 const seedTournaments = require('../data/seedTournaments')
 const { getPrisma, isDatabaseReady } = require('../lib/prisma')
 const { logger } = require('../lib/logger')
+const { needsSave } = require('./needsSave')
 const { loadProviderTournaments } = require('./tournamentProvider')
 const { loadFaceitTournaments } = require('./faceitProvider')
 const { loadPandaScoreTournaments } = require('./pandaScoreProvider')
@@ -37,8 +38,14 @@ function mergeTournaments(...lists) {
 }
 
 async function syncProviderTournaments(prisma, providerTournaments) {
+  // if this read fails, every tournament gets saved
+  const savedRows = await prisma.tournament
+    .findMany({ where: { slug: { in: providerTournaments.map((entry) => entry.slug) } } })
+    .catch(() => [])
+  const savedBySlug = new Map(savedRows.map((row) => [row.slug, row]))
+
   const results = await Promise.allSettled(
-    providerTournaments.map((entry) => {
+    providerTournaments.map(async (entry) => {
       const fields = {
         title: entry.title,
         gameSlug: entry.gameSlug || null,
@@ -47,7 +54,9 @@ async function syncProviderTournaments(prisma, providerTournaments) {
         endsAt: entry.endsAt ? new Date(entry.endsAt) : null,
         metadata: entry.metadata || undefined
       }
-      return prisma.tournament.upsert({
+      if (!needsSave(savedBySlug.get(entry.slug), fields)) return
+
+      await prisma.tournament.upsert({
         where: { slug: entry.slug },
         update: fields,
         create: { slug: entry.slug, ...fields }

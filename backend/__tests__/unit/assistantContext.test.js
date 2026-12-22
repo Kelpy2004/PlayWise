@@ -4,13 +4,18 @@ const games = [
   { slug: 'elden-ring', title: 'Elden Ring' },
   { slug: 'elden-ring-nightreign', title: 'Elden Ring Nightreign' },
   { slug: 'baldurs-gate-3', title: "Baldur's Gate 3" },
-  { slug: 'it', title: 'It' }
+  { slug: 'it', title: 'It' },
+  { slug: 'live', title: 'Live' }
 ]
 
 describe('findMentionedGame', () => {
   it('finds the game named in the question', () => {
     expect(findMentionedGame(games, 'cheapest elden ring?').slug).toBe('elden-ring')
     expect(findMentionedGame(games, 'is baldurs gate 3 on sale').slug).toBe('baldurs-gate-3')
+  })
+
+  it('reads "live" as a live event, not the game with that name', () => {
+    expect(findMentionedGame(games, 'is there a live tournament')).toBeNull()
   })
 
   it('prefers the most specific title', () => {

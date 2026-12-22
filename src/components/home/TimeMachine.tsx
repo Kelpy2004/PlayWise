@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
 
 import { api } from '../../lib/api'
 import {
@@ -11,6 +10,7 @@ import {
   type NewsVM,
   type TournVM,
 } from '../../lib/homeData'
+import CardLink from '../CardLink'
 
 type Tab = 'deals' | 'tournaments' | 'news'
 
@@ -36,7 +36,6 @@ function shortDate(t: number): string {
 }
 
 export default function TimeMachine() {
-  const navigate = useNavigate()
   const [tab, setTab] = useState<Tab>('deals')
   const [games, setGames] = useState<TMGame[]>([])
   const [probing, setProbing] = useState(true)
@@ -381,7 +380,7 @@ export default function TimeMachine() {
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9" /><path d="M12 8v4M12 16h.01" /></svg>
       </span>
       <div style={{ fontSize: 14.5, color: 'var(--tx2,#aaa3c6)', lineHeight: 1.5, maxWidth: '38ch' }}>{label}</div>
-      <button className="press" onClick={() => navigate(to)} style={{ fontFamily: 'var(--fd)', fontSize: 13, fontWeight: 700, color: '#0b0a12', background: 'var(--cyan)', border: '2px solid var(--bd,#f6f4ff)', borderRadius: 11, padding: '10px 16px', cursor: 'pointer', boxShadow: '3px 3px 0 var(--hard)' }}>{cta}</button>
+      <CardLink to={to} className="press" style={{ fontFamily: 'var(--fd)', fontSize: 13, fontWeight: 700, color: '#0b0a12', background: 'var(--cyan)', border: '2px solid var(--bd,#f6f4ff)', borderRadius: 11, padding: '10px 16px', cursor: 'pointer', boxShadow: '3px 3px 0 var(--hard)' }}>{cta}</CardLink>
     </div>
   )
 
@@ -431,9 +430,9 @@ export default function TimeMachine() {
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 16, fontFamily: 'var(--fm)', fontSize: 12.5, color: 'var(--tx2,#aaa3c6)' }}>
                     <span style={{ width: 11, height: 11, borderRadius: 3, background: 'var(--cyan)', border: '1.5px solid var(--bd,#f6f4ff)' }} />Lowest ever <b data-tm="low" style={{ color: 'var(--tx,#f6f4ff)' }}>—</b>
                   </div>
-                  <button className="press" onClick={() => navigate(`/games/${game.slug}`)} style={{ display: 'inline-flex', alignItems: 'center', gap: 7, marginTop: 16, fontFamily: 'var(--ff)', fontSize: 12.5, fontWeight: 700, color: 'var(--tx,#f6f4ff)', background: 'var(--bg,#0b0a12)', border: '2px solid var(--line2,#3a3460)', borderRadius: 10, padding: '8px 13px', cursor: 'pointer' }}>
+                  <CardLink to={`/games/${game.slug}`} className="press" style={{ display: 'inline-flex', alignItems: 'center', gap: 7, marginTop: 16, fontFamily: 'var(--ff)', fontSize: 12.5, fontWeight: 700, color: 'var(--tx,#f6f4ff)', background: 'var(--bg,#0b0a12)', border: '2px solid var(--line2,#3a3460)', borderRadius: 10, padding: '8px 13px', cursor: 'pointer' }}>
                     View game<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-                  </button>
+                  </CardLink>
                 </div>
                 <div data-tm="chartwrap" style={{ position: 'relative', flex: '1 1 360px', minWidth: 280, touchAction: 'none', cursor: 'ew-resize', alignSelf: 'stretch' }}>
                   <svg data-tm="svg" viewBox="0 0 700 240" preserveAspectRatio="none" style={{ width: '100%', height: 236, display: 'block', overflow: 'visible' }} />

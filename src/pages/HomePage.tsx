@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import { api } from '../lib/api'
+import { clickable } from '../lib/clickable'
 import { readCache, writeCache } from '../lib/cache'
 import { useShell } from '../context/ShellContext'
 import {
@@ -104,7 +105,7 @@ function SectionHead({ kicker, kickerColor, title, action, onAction }: { kicker:
 function DealCard({ d, onClick }: { d: DealVM; onClick: () => void }) {
   return (
     <div style={{ flex: '0 0 230px' }}>
-      <div onClick={onClick} className="gcard" style={{ height: '100%', background: 'var(--card,#1a1630)', border: '2.5px solid var(--bd,#f6f4ff)', borderRadius: 17, overflow: 'hidden', boxShadow: '4px 4px 0 var(--hard)' }}>
+      <div {...clickable(onClick)} className="gcard" style={{ height: '100%', background: 'var(--card,#1a1630)', border: '2.5px solid var(--bd,#f6f4ff)', borderRadius: 17, overflow: 'hidden', boxShadow: '4px 4px 0 var(--hard)' }}>
         <div style={{ position: 'relative', height: 148, background: d.cover, overflow: 'hidden', borderBottom: '2.5px solid var(--bd,#f6f4ff)' }}>
           {d.image ? (
             <img src={d.image} alt={d.title} loading="lazy" decoding="async" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
@@ -136,7 +137,7 @@ function DealCard({ d, onClick }: { d: DealVM; onClick: () => void }) {
 function TournCard({ t, onClick }: { t: TournVM; onClick: () => void }) {
   return (
     <div style={{ flex: '0 0 248px' }}>
-      <div onClick={onClick} className="gcard" style={{ height: '100%', background: 'var(--card,#1a1630)', border: '2.5px solid var(--bd,#f6f4ff)', borderRadius: 17, overflow: 'hidden', boxShadow: '4px 4px 0 var(--hard)' }}>
+      <div {...clickable(onClick)} className="gcard" style={{ height: '100%', background: 'var(--card,#1a1630)', border: '2.5px solid var(--bd,#f6f4ff)', borderRadius: 17, overflow: 'hidden', boxShadow: '4px 4px 0 var(--hard)' }}>
         <div style={{ position: 'relative', height: 128, background: t.cover, overflow: 'hidden', borderBottom: '2.5px solid var(--bd,#f6f4ff)' }}>
           {t.image ? (
             <>
@@ -262,7 +263,7 @@ export default function HomePage() {
             <div style={{ position: 'relative', width: 300 }}>
               <div style={{ position: 'absolute', top: -22, left: -20, zIndex: 3, fontFamily: 'var(--fd)', fontWeight: 800, fontSize: 26, color: '#0b0a12', background: 'var(--lime)', border: '3px solid var(--bd,#f6f4ff)', borderRadius: 13, padding: '8px 13px', boxShadow: '4px 4px 0 var(--hard)', transform: 'rotate(-9deg)' }}>{dod.badge}</div>
               <div style={{ position: 'absolute', top: -16, right: -14, zIndex: 3, fontFamily: 'var(--fm)', fontWeight: 700, fontSize: 11, letterSpacing: '.08em', color: '#fff', background: 'var(--pink)', border: '2px solid var(--bd,#f6f4ff)', borderRadius: 8, padding: '6px 10px', transform: 'rotate(6deg)' }}>DEAL OF THE DAY</div>
-              <div className="dealcard" onClick={() => openDeal(dod)} style={{ cursor: 'pointer', background: 'var(--card,#1a1630)', border: '3px solid var(--bd,#f6f4ff)', borderRadius: 20, boxShadow: '11px 11px 0 var(--vio)', overflow: 'hidden', transform: 'rotate(2.5deg)', transition: 'transform .35s cubic-bezier(.16,1,.3,1)' }}>
+              <div className="dealcard" {...clickable(() => openDeal(dod))} style={{ cursor: 'pointer', background: 'var(--card,#1a1630)', border: '3px solid var(--bd,#f6f4ff)', borderRadius: 20, boxShadow: '11px 11px 0 var(--vio)', overflow: 'hidden', transform: 'rotate(2.5deg)', transition: 'transform .35s cubic-bezier(.16,1,.3,1)' }}>
                 <div style={{ position: 'relative', height: 188, background: dod.cover, overflow: 'hidden', borderBottom: '3px solid var(--bd,#f6f4ff)' }}>
                   {dod.image ? (
                     <img src={dod.image} alt={dod.title} decoding="async" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
@@ -346,7 +347,7 @@ export default function HomePage() {
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 20, padding: '0 26px' }}>
           {news.length === 0 && <LoadNotice state={loadState.news} what="news" />}
           {newsLead && (
-            <div className="leadcard" onClick={() => openNews(newsLead)} style={{ flex: '1 1 440px', minWidth: 300, display: 'flex', flexDirection: 'column', background: 'var(--card,#1a1630)', border: '3px solid var(--bd,#f6f4ff)', borderRadius: 20, overflow: 'hidden', boxShadow: '7px 7px 0 var(--hard)', cursor: 'pointer' }}>
+            <div className="leadcard" {...clickable(() => openNews(newsLead))} style={{ flex: '1 1 440px', minWidth: 300, display: 'flex', flexDirection: 'column', background: 'var(--card,#1a1630)', border: '3px solid var(--bd,#f6f4ff)', borderRadius: 20, overflow: 'hidden', boxShadow: '7px 7px 0 var(--hard)', cursor: 'pointer' }}>
               <div style={{ position: 'relative', height: 'clamp(220px,28vw,310px)', overflow: 'hidden', borderBottom: '3px solid var(--bd,#f6f4ff)' }}>
                 {newsLead.image ? (
                   <div className="lead-img-zoom" style={{ position: 'absolute', inset: 0 }}>
@@ -380,7 +381,7 @@ export default function HomePage() {
 
           <div style={{ flex: '1 1 380px', minWidth: 300, display: 'flex', flexDirection: 'column', gap: 12 }}>
             {newsRest.map((n) => (
-              <div key={n.rank} className="newsrow" onClick={() => openNews(n)} style={{ display: 'flex', alignItems: 'center', gap: 14, background: 'var(--card,#1a1630)', border: '2.5px solid var(--bd,#f6f4ff)', borderRadius: 15, padding: '13px 15px', boxShadow: '4px 4px 0 var(--hard)', cursor: 'pointer' }}>
+              <div key={n.rank} className="newsrow" {...clickable(() => openNews(n))} style={{ display: 'flex', alignItems: 'center', gap: 14, background: 'var(--card,#1a1630)', border: '2.5px solid var(--bd,#f6f4ff)', borderRadius: 15, padding: '13px 15px', boxShadow: '4px 4px 0 var(--hard)', cursor: 'pointer' }}>
                 <span className="nrank" style={{ fontFamily: 'var(--fd)', fontSize: 25, fontWeight: 800, color: 'var(--tx3,#736c92)', minWidth: 36, textAlign: 'center', flexShrink: 0 }}>{n.rank}</span>
                 <div style={{ minWidth: 0, flex: 1 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 9, marginBottom: 6 }}>

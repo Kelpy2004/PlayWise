@@ -6,6 +6,7 @@ const { env } = require('../lib/env')
 const { logger } = require('../lib/logger')
 const { getPrisma, isDatabaseReady } = require('../lib/prisma')
 const { getTopRatedGames } = require('./igdbCatalog')
+const { needsSave } = require('./needsSave')
 const { fetchNvidiaGfnGames } = require('./nvidiaCatalog')
 
 const GAME_LIBRARY_FILE = path.resolve(__dirname, '../../src/data/gameLibrary.json')
@@ -180,7 +181,7 @@ async function syncExpandedCatalogToDatabase(limit = env.IGDB_TOP_GAMES_LIMIT) {
   if (!isDatabaseReady()) return 0
 
   // Skip the expensive IGDB refetch + full upsert when the catalog was synced
-  // recently. A sync upserts every row (bumping @updatedAt), so the newest row's
+  // recently. A sync always saves at least one row (bumping @updatedAt), so the newest row's
   // updatedAt is a reliable freshness proxy. Fully backward-compatible: any error
   // here just falls through to a normal sync, and an empty table (first boot,
   // newest === null) always syncs. Tune with CATALOG_SYNC_TTL_MS (default 12h).
@@ -209,9 +210,15 @@ async function syncExpandedCatalogToDatabase(limit = env.IGDB_TOP_GAMES_LIMIT) {
   const rows = externalGames.map(mapCatalogGameToDb)
   const chunks = chunkValues(rows, UPSERT_BATCH_SIZE)
 
+  let savedCount = 0
+
   for (const chunk of chunks) {
+    const savedGames = await prisma.game.findMany({ where: { slug: { in: chunk.map((row) => row.slug) } } })
+    const savedBySlug = new Map(savedGames.map((game) => [game.slug, game]))
+    const changed = chunk.filter((row) => row === rows[0] || needsSave(savedBySlug.get(row.slug), row))
+    savedCount += changed.length
     await prisma.$transaction(
-      chunk.map((row) =>
+      changed.map((row) =>
         prisma.game.upsert({
           where: { slug: row.slug },
           update: row,
@@ -221,7 +228,7 @@ async function syncExpandedCatalogToDatabase(limit = env.IGDB_TOP_GAMES_LIMIT) {
     )
   }
 
-  logger.info({ synced: rows.length }, 'Expanded game catalog synced to SQL.')
+  logger.info({ synced: rows.length, saved: savedCount }, 'Expanded game catalog synced to SQL.')
   invalidateMergedCatalogCache()
   return rows.length
 }
@@ -306,7 +313,8 @@ async function loadGameBySlug(slug) {
     if (row) return mapDbGameToCatalog(row)
   }
 
-  const catalog = await loadGames()
+  // the full catalog is the database plus the bundled games, so only those are left to check
+  const catalog = isDatabaseReady() ? readSharedCatalog() : await loadGames()
   return catalog.find((g) => g.slug === slug || g.originalSlug === slug) || null
 }
 

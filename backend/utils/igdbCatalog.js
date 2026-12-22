@@ -543,10 +543,6 @@ async function getTopRatedGameBySlug(slug) {
   const cached = slugCache.get(requestedSlug) || slugCache.get(normalizedSlug)
   if (cached) return cached
 
-  const topGames = await getExpandedCatalog()
-  const fromTopList = topGames.find((game) => game.slug === normalizedSlug)
-  if (fromTopList) return fromTopList
-
   const body = `
     fields ${buildGameFields()};
     where slug = "${requestedSlug}" | slug = "${normalizedSlug}";

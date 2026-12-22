@@ -4,7 +4,7 @@ All credentials and settings come from environment variables. Locally they live 
 
 ## Minimum to run
 
-Nothing is required for a local run. With an empty `DATABASE_URL` the API starts in demo mode on an in-memory store.
+Nothing is required for a local run. With an empty `DATABASE_URL` the API starts in demo mode on an in-memory store, and a development-only JWT secret is used.
 
 Production needs at least:
 
@@ -15,7 +15,7 @@ APP_ORIGIN=https://your-site.example
 JWT_SECRET=at-least-32-random-characters
 ```
 
-Always set `JWT_SECRET` in production. One way to make one:
+The API refuses to start in production if `JWT_SECRET` is missing or shorter than 32 characters. One way to make one:
 
 ```bash
 node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
@@ -45,8 +45,8 @@ ASSISTANT_RATE_LIMIT_MAX=15
 ```
 
 - `CORS_ORIGINS` is a comma-separated list of extra origins allowed to call the API. `APP_ORIGIN` is always allowed.
-- `TRUST_PROXY` is the number of proxies in front of the API. It must be right for rate limits to see the real client IP. Render puts one proxy in front of the API, and requests from the Vercel site pass through Vercel's rewrite as well. Each request log line has a `clientIp` field. If it shows the same few addresses for every visitor, the value is too low.
-- `API_RATE_LIMIT_MAX` is per minute. `AUTH_RATE_LIMIT_MAX` covers login, registration and password reset per 15 minutes. `ASSISTANT_RATE_LIMIT_MAX` is per 10 minutes.
+- `TRUST_PROXY` is the number of proxies in front of the API. It must be right for rate limits to see the real client IP. The live site needs `4`, because requests pass through Vercel, Cloudflare and Render's own proxies. Each request log line has a `clientIp` field. If it shows the same few addresses for every visitor, the value is too low.
+- `API_RATE_LIMIT_MAX` is per minute. `AUTH_RATE_LIMIT_MAX` covers login, registration and password reset per 15 minutes, for one address and account. One account also can't get more than five times that from all addresses together. `ASSISTANT_RATE_LIMIT_MAX` is per 10 minutes.
 
 ## Admin access
 

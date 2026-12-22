@@ -127,6 +127,7 @@ html[data-theme="light"] .pw {
   .pw .wide-only { display:none!important; }
   .pw .tourney-workspace { flex-direction:column; align-items:stretch!important; }
   .pw .tourney-workspace > aside { position:static!important; align-self:stretch!important; }
-  .pw .game-rail { flex-direction:row!important; align-items:center!important; width:auto!important; overflow-x:auto; }
-  .pw .game-rail > * { flex-shrink:0; }
+  .pw .game-rail { width:auto!important; max-height:none!important; }
+  .pw .game-rail-list { flex-direction:row!important; overflow-x:auto; }
+  .pw .game-rail-list > * { flex-shrink:0; }
 }

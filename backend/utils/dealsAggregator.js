@@ -3,6 +3,9 @@ const { logger } = require('../lib/logger')
 const { getPrisma, isDatabaseReady } = require('../lib/prisma')
 const { getRuntimeDeals, upsertRuntimeDeal } = require('./runtimeStore')
 
+// a store can fail a few refreshes in a row, so a deal only counts as gone after two hours without being seen
+const STALE_AFTER_MS = 2 * 60 * 60 * 1000
+
 let dealsCache = { data: [], updatedAt: 0 }
 let refreshTimer = null
 
@@ -530,6 +533,28 @@ function dedupeDeals(deals) {
     .sort((a, b) => dealQualityScore(b) - dealQualityScore(a))
 }
 
+async function loadActiveDeals(prisma) {
+  const rows = await prisma.deal.findMany({
+    where: { isActive: true, OR: [{ endsAt: null }, { endsAt: { gt: new Date() } }] },
+    orderBy: [{ type: 'asc' }, { discountPct: 'desc' }, { createdAt: 'desc' }],
+    take: 200
+  })
+  return dedupeDeals(rows)
+}
+
+async function expireOldDeals(prisma) {
+  const now = Date.now()
+  const expired = await prisma.deal.updateMany({
+    where: {
+      isActive: true,
+      source: { not: 'admin' },
+      OR: [{ endsAt: { lt: new Date(now) } }, { updatedAt: { lt: new Date(now - STALE_AFTER_MS) } }]
+    },
+    data: { isActive: false }
+  })
+  if (expired.count) logger.info({ count: expired.count }, 'Deactivated expired deals')
+}
+
 async function refreshDeals() {
   const minPct = env.DEALS_MIN_DISCOUNT_PCT || 75
 
@@ -598,22 +623,10 @@ async function refreshDeals() {
       }
     }
 
-    // Deactivate stale deals from retired third-party sources
-    try {
-      const retired = await prisma.deal.updateMany({
-        where: { source: { in: ['cheapshark', 'itad', 'gamerpower'] }, isActive: true },
-        data: { isActive: false }
-      })
-      if (retired.count) logger.info({ count: retired.count }, 'Deactivated stale third-party deals')
-    } catch { /* non-critical */ }
-
     // Load ALL active deals (auto + admin) for cache
     try {
-      const allRows = await prisma.deal.findMany({
-        where: { isActive: true },
-        orderBy: [{ type: 'asc' }, { discountPct: 'desc' }, { createdAt: 'desc' }],
-        take: 200
-      })
+      await expireOldDeals(prisma)
+      const allRows = await loadActiveDeals(prisma)
       dealsCache = { data: allRows, updatedAt: Date.now() }
       logger.info({ auto: autoDeals.length, total: allRows.length }, 'Deals refreshed (direct APIs + admin)')
       return allRows
@@ -641,12 +654,7 @@ async function getDeals(options = {}) {
 
   if (isDatabaseReady()) {
     try {
-      const prisma = getPrisma()
-      const rows = await prisma.deal.findMany({
-        where: { isActive: true },
-        orderBy: [{ type: 'asc' }, { discountPct: 'desc' }, { createdAt: 'desc' }],
-        take: 200
-      })
+      const rows = await loadActiveDeals(getPrisma())
       if (rows.length) {
         dealsCache = { data: rows, updatedAt: now }
         return filterDeals(rows, options)
@@ -667,7 +675,8 @@ async function getDeals(options = {}) {
 }
 
 function filterDeals(deals, options = {}) {
-  let filtered = deals
+  // a deal can end while it sits in the cache
+  let filtered = deals.filter((d) => !d.endsAt || new Date(d.endsAt) > new Date())
 
   if (options.type) {
     filtered = filtered.filter((d) => d.type === options.type)
@@ -708,6 +717,8 @@ function getDealsCache() {
 module.exports = {
   dealQualityScore,
   dedupeDeals,
+  expireOldDeals,
+  loadActiveDeals,
   parseSteamItem,
   readXboxPrice,
   getDeals,

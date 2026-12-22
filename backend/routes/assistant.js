@@ -3,12 +3,22 @@ const { z } = require('zod')
 
 const { env } = require('../lib/env')
 const { asyncHandler } = require('../lib/http')
+const { logger } = require('../lib/logger')
 const { optionalAuth } = require('../middleware/auth')
 const { validateBody } = require('../middleware/validate')
+const {
+  findMentionedGame,
+  guessGameSlug,
+  summarizeDeals,
+  summarizeTournaments,
+  toPlainText
+} = require('../utils/assistantContext')
+const { getDeals } = require('../utils/dealsAggregator')
 const { loadGames } = require('../utils/gameCatalog')
-const { resolveGameIdentity } = require('../utils/gameResolver')
+const { resolveGameBySlug } = require('../utils/gameResolver')
 const { getPriceSnapshot } = require('../utils/priceTracker')
 const { buildRecommendation } = require('../utils/recommendationEngine')
+const { loadTournaments } = require('../utils/tournamentCatalog')
 
 const router = express.Router()
 
@@ -89,7 +99,7 @@ function buildFallbackReply({ latestMessage, context, reason }) {
   }
 
   if (context.activeGame) {
-    return `You are on ${context.activeGame.title}. PlayWise can explain price timing and recommendation logic for this page. The live AI response is temporarily unavailable, so this is the fallback assistant talking.${reason ? ` ${reason}` : ''}`
+    return `${context.activeGame.title} is in the PlayWise catalog, and its game page has the price timing and recommendation details. The live AI response is temporarily unavailable, so this is the fallback assistant talking.${reason ? ` ${reason}` : ''}`
   }
 
   return `The live AI response is temporarily unavailable, so PlayWise is answering with its built-in fallback assistant instead. You can still ask about site features, pricing, comments, and recommendations.${reason ? ` ${reason}` : ''}`
@@ -113,6 +123,7 @@ async function callGemini({ messages, context }) {
               'Do not invent prices, discounts, hardware results, or site features.',
               'When price timing data exists, explain the verdict in plain language.',
               'Keep answers concise, clear, and helpful.',
+              'Write plain text without Markdown, and never show internal codes such as BUY_NOW.',
               `Live context: ${JSON.stringify(context)}`
             ].join(' ')
           }
@@ -130,7 +141,8 @@ async function callGemini({ messages, context }) {
           }
         ]
       }))
-    })
+    }),
+    signal: AbortSignal.timeout(20000)
   })
 
   if (!response.ok) {
@@ -139,7 +151,7 @@ async function callGemini({ messages, context }) {
   }
 
   const payload = await response.json()
-  const reply = extractGeminiText(payload)
+  const reply = toPlainText(extractGeminiText(payload))
 
   if (!reply) {
     throw new Error('The assistant did not return any text.')
@@ -156,11 +168,13 @@ router.post(
   optionalAuth,
   validateBody(assistantSchema),
   asyncHandler(async (req, res) => {
-    const games = await loadGames()
-    const identity = req.validatedBody.gameSlug
-      ? await resolveGameIdentity(req.validatedBody.gameSlug)
-      : { game: null }
-    const game = identity.game || null
+    const latestMessage = req.validatedBody.messages.at(-1).content
+    const [games, deals, tournaments] = await Promise.all([loadGames(), getDeals(), loadTournaments({ limit: 300 })])
+    const game =
+      findMentionedGame(games, latestMessage) ||
+      (await resolveGameBySlug(guessGameSlug(latestMessage))) ||
+      (await resolveGameBySlug(req.validatedBody.gameSlug)) ||
+      null
 
     const priceSnapshot = game?.slug
       ? await getPriceSnapshot(game.slug, { title: game.title }).catch(() => null)
@@ -170,8 +184,11 @@ router.post(
       : null
 
     const context = {
+      now: new Date().toISOString(),
       pagePath: req.validatedBody.pagePath || '/',
       site: summarizeSite(games),
+      deals: summarizeDeals(deals),
+      tournaments: summarizeTournaments(tournaments, game?.slug),
       activeGame: game
         ? {
             slug: game.slug,
@@ -198,7 +215,7 @@ router.post(
     if (!env.GEMINI_API_KEY) {
       return res.json({
         reply: buildFallbackReply({
-          latestMessage: req.validatedBody.messages[req.validatedBody.messages.length - 1]?.content,
+          latestMessage,
           context,
           reason: 'Gemini API is not configured yet, so PlayWise is using the built-in assistant.'
         }),
@@ -225,7 +242,7 @@ router.post(
       ) {
         return res.json({
           reply: buildFallbackReply({
-            latestMessage: req.validatedBody.messages[req.validatedBody.messages.length - 1]?.content,
+            latestMessage,
             context,
             reason: 'The connected Gemini project has no remaining API quota at the moment.'
           }),
@@ -236,7 +253,7 @@ router.post(
       if (lowered.includes('429') || lowered.includes('rate limit')) {
         return res.json({
           reply: buildFallbackReply({
-            latestMessage: req.validatedBody.messages[req.validatedBody.messages.length - 1]?.content,
+            latestMessage,
             context,
             reason: 'The live AI service is rate-limited right now.'
           }),
@@ -244,10 +261,10 @@ router.post(
         })
       }
 
-      console.error('PlayWise assistant Gemini error:', message)
+      logger.error({ error }, 'Assistant reply failed')
       return res.json({
         reply: buildFallbackReply({
-          latestMessage: req.validatedBody.messages[req.validatedBody.messages.length - 1]?.content,
+          latestMessage,
           context,
           reason: 'The live AI reply failed for this request, so PlayWise switched to the built-in assistant.'
         }),

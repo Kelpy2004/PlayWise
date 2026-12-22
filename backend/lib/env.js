@@ -35,7 +35,7 @@ const envSchema = z.object({
   ITAD_COUNTRY: z.string().default('IN'),
   PRICE_CACHE_MS: z.coerce.number().default(1000 * 60 * 60 * 6),
   GEMINI_API_KEY: z.string().optional(),
-  GEMINI_MODEL: z.string().default('gemini-2.5-flash'),
+  GEMINI_MODEL: z.string().default('gemini-3.5-flash-lite'),
   EMAIL_PROVIDER: z.string().default('smtp'),
   EMAIL_FROM: z.string().optional(),
   EMAIL_REPLY_TO: z.string().optional(),

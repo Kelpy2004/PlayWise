@@ -1,0 +1,99 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "PlayWise API",
+    "version": "1.0.0",
+    "description": "Read-only access to the PlayWise catalog, prices, deals, tournaments and news. No key needed. Limited to 180 requests a minute per address."
+  },
+  "servers": [{ "url": "/api" }],
+  "paths": {
+    "/games/search": {
+      "get": {
+        "summary": "Search games",
+        "description": "Finds games by title and allows typos. The match field says whether the results are exact, close or just popular games because nothing matched.",
+        "parameters": [{ "name": "q", "in": "query", "description": "Title or part of it", "example": "assasins cred", "schema": { "type": "string", "maxLength": 80 } }],
+        "responses": { "200": { "description": "A match type and a list of games" } }
+      }
+    },
+    "/games/library": {
+      "get": {
+        "summary": "Browse the catalog",
+        "description": "One page of games with the total count, plus every genre and store you can filter by.",
+        "parameters": [
+          { "name": "sort", "in": "query", "example": "rating", "schema": { "type": "string", "enum": ["title", "rating", "newest", "popular"], "default": "title" } },
+          { "name": "genre", "in": "query", "description": "A genre from the filters list", "schema": { "type": "string" } },
+          { "name": "store", "in": "query", "description": "A store from the filters list", "schema": { "type": "string" } },
+          { "name": "page", "in": "query", "schema": { "type": "integer", "minimum": 1, "default": 1 } },
+          { "name": "limit", "in": "query", "example": 5, "schema": { "type": "integer", "minimum": 1, "maximum": 60, "default": 36 } }
+        ],
+        "responses": { "200": { "description": "Games, pagination and filters" } }
+      }
+    },
+    "/games/titles": {
+      "get": {
+        "summary": "List every title",
+        "description": "The slug and title of every game. Use the slug in the calls below.",
+        "responses": { "200": { "description": "A list of slugs and titles" } }
+      }
+    },
+    "/games/{slug}": {
+      "get": {
+        "summary": "Get one game",
+        "description": "The full record of a game, such as its description, rating, genres, platforms and store links.",
+        "parameters": [{ "name": "slug", "in": "path", "required": true, "example": "dishonored", "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "The game" }, "404": { "description": "No game with that slug" } }
+      }
+    },
+    "/games/{slug}/prices": {
+      "get": {
+        "summary": "Get prices for a game",
+        "description": "The current price in each store, the lowest price seen, the price history and the buy or wait signal. Prices are usually in Indian rupees, and each one carries its currency.",
+        "parameters": [{ "name": "slug", "in": "path", "required": true, "example": "dishonored", "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Stores, history and timing" } }
+      }
+    },
+    "/deals": {
+      "get": {
+        "summary": "List deals",
+        "description": "Discounts and free games that are active now.",
+        "responses": { "200": { "description": "A count and a list of deals" } }
+      }
+    },
+    "/deals/free": {
+      "get": {
+        "summary": "List free games",
+        "description": "Only the games you can claim for free right now.",
+        "responses": { "200": { "description": "A count and a list of deals" } }
+      }
+    },
+    "/tournaments": {
+      "get": {
+        "summary": "List tournaments",
+        "description": "Live events first, then the ones starting soonest.",
+        "parameters": [
+          { "name": "game", "in": "query", "description": "Part of a game's name", "example": "valorant", "schema": { "type": "string" } },
+          { "name": "limit", "in": "query", "example": 5, "schema": { "type": "integer", "minimum": 1, "maximum": 300, "default": 80 } }
+        ],
+        "responses": { "200": { "description": "A list of tournaments" } }
+      }
+    },
+    "/news": {
+      "get": {
+        "summary": "List news",
+        "description": "Stories from the stores' own feeds, newest first.",
+        "parameters": [
+          { "name": "source", "in": "query", "example": "steam", "schema": { "type": "string", "enum": ["steam", "xbox", "nvidia", "epic", "ubisoft", "ea"] } },
+          { "name": "limit", "in": "query", "example": 5, "schema": { "type": "integer", "minimum": 1, "default": 100 } }
+        ],
+        "responses": { "200": { "description": "A count and a list of stories" } }
+      }
+    },
+    "/stats": {
+      "get": {
+        "summary": "Get site counts",
+        "description": "The numbers shown on the home page.",
+        "responses": { "200": { "description": "Counts of games, stores and deals" } }
+      }
+    }
+  }
+}

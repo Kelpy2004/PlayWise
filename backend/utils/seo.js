@@ -2,7 +2,7 @@ const { env } = require('../lib/env')
 const { loadGames } = require('./gameCatalog')
 
 const CACHE_TTL_MS = 10 * 60 * 1000
-const STATIC_PATHS = ['/', '/games', '/deals', '/tournaments', '/news', '/open-source', '/privacy', '/terms', '/cookies']
+const STATIC_PATHS = ['/', '/games', '/deals', '/tournaments', '/news', '/open-source', '/developers', '/privacy', '/terms', '/cookies']
 
 let cachedSitemap = null
 let cachedAt = 0

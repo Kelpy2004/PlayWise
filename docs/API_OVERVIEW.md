@@ -2,6 +2,8 @@
 
 The Express backend serves a REST API under `/api`. Each route module in `backend/routes` owns one area.
 
+The public read-only calls are described in [`public/openapi.json`](../public/openapi.json). The site shows them at `/developers`, where you can try each one, and a backend test calls every endpoint in that file.
+
 ## Operational routes
 
 | Route | Access | Purpose |

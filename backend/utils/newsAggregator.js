@@ -381,7 +381,6 @@ async function fetchEpicNews() {
     const elements = json?.data?.Catalog?.searchStore?.elements || []
 
     const items = []
-    const now = Date.now()
 
     for (const el of elements) {
       const title = String(el?.title || '').trim()
@@ -597,6 +596,19 @@ async function fetchEaNews() {
 
 /* ─────────────────── Aggregation pipeline ─────────────────── */
 
+// stores repost the same headline under a new id, so matching ids is not enough
+function newestUnique(items) {
+  const seen = new Set()
+  return [...items]
+    .sort((a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime())
+    .filter((item) => {
+      const headline = `${item.source}::${item.title.trim().toLowerCase()}`
+      if (seen.has(item.id) || seen.has(headline)) return false
+      seen.add(item.id).add(headline)
+      return true
+    })
+}
+
 async function aggregateAllNews() {
   const providers = [
     { name: 'Steam', fn: () => fetchSteamNews() },
@@ -625,18 +637,7 @@ async function aggregateAllNews() {
     }
   })
 
-  // De-duplicate by id
-  const seen = new Set()
-  const unique = []
-  for (const item of all) {
-    if (seen.has(item.id)) continue
-    seen.add(item.id)
-    unique.push(item)
-  }
-
-  // Sort newest first
-  unique.sort((a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime())
-
+  const unique = newestUnique(all)
   logger.info({ stats, total: unique.length }, 'News aggregated')
   return unique
 }
@@ -714,16 +715,7 @@ async function getNewsForGame({ slug, title, steamAppId }) {
     }
   }
 
-  // De-dup by id and sort newest first
-  const seen = new Set()
-  const unique = []
-  for (const it of items) {
-    if (seen.has(it.id)) continue
-    seen.add(it.id)
-    unique.push(it)
-  }
-  unique.sort((a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime())
-  return unique.slice(0, 12)
+  return newestUnique(items).slice(0, 12)
 }
 
 /* ─────────────────── Background warm-up ─────────────────── */
@@ -747,6 +739,7 @@ function stopNewsWarmup() {
 }
 
 module.exports = {
+  newestUnique,
   getNews,
   getNewsSources,
   getNewsForGame,

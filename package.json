@@ -3,7 +3,7 @@
   "private": true,
   "version": "3.0.0",
   "type": "module",
-  "description": "PlayWise — the gaming decision platform. React + Tailwind frontend with Express + Prisma backend.",
+  "description": "Live game prices, price history, deals, tournaments and news in one place.",
   "scripts": {
     "dev": "vite",
     "dev:frontend": "vite",

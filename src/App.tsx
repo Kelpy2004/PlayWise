@@ -17,6 +17,7 @@ const TournamentsPage = lazy(() => import('./pages/TournamentsPage'))
 const DealsPage = lazy(() => import('./pages/DealsPage'))
 const NewsPage = lazy(() => import('./pages/NewsPage'))
 const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage'))
+const UnsubscribePage = lazy(() => import('./pages/UnsubscribePage'))
 
 function LegacyGameRedirect() {
   const [searchParams] = useSearchParams()
@@ -85,6 +86,7 @@ export default function App() {
             <Route path="/register" element={<AuthPage mode="register" />} />
             <Route path="/registration.html" element={<LegacySimpleRedirect to="/register" />} />
             <Route path="/reset-password" element={<ResetPasswordPage />} />
+            <Route path="/unsubscribe" element={<UnsubscribePage />} />
             <Route
               path="/admin/notifications"
               element={

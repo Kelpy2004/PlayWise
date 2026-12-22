@@ -61,8 +61,8 @@ const POLICIES = {
         heading: 'Removing your data',
         body: (
           <>
-            <p>You can remove favorites and price alerts while you're signed in, and stop following a game on the Tournaments page.</p>
-            <p>There's no button yet to delete an account or a comment, and the emails don't have an unsubscribe link. Contact me and I'll do it for you. Nothing is deleted automatically, so your data stays until it's removed.</p>
+            <p>You can remove favorites and price alerts while you're signed in, and stop following a game on the Tournaments page. Every alert email also has an unsubscribe link, which works without an account.</p>
+            <p>There's no button yet to delete an account or a comment. Contact me and I'll do it for you. Nothing is deleted automatically, so your data stays until it's removed.</p>
           </>
         )
       },

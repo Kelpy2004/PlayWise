@@ -9,9 +9,9 @@ import App from './App'
 import AppErrorBoundary from './components/AppErrorBoundary'
 import { AuthProvider } from './context/AuthContext'
 import { ThemeProvider } from './context/ThemeContext'
-import { initSentry } from './lib/sentry'
+import { watchForCrashes } from './lib/crashes'
 
-initSentry()
+watchForCrashes()
 
 // a game page arrives with its text already in it, so keep that on screen until the app can draw the same page
 const pageReady = document.getElementById('served-game') ? import('./pages/GamePage').catch(() => {}) : Promise.resolve()

@@ -121,7 +121,7 @@ DEALS_JOB_INTERVAL_MS=300000
 DEV_LIGHT_START=false
 ```
 
-Jobs run inside the API process, which assumes a single instance. `DEV_LIGHT_START=true` skips the jobs and the catalog sync for faster local restarts.
+Jobs run inside the API process, which assumes a single instance. `DEV_LIGHT_START=true` skips the jobs and the catalog sync for faster local restarts. On Render, the process also calls its own public address every ten minutes so the free plan does not put it to sleep. Render sets `RENDER_EXTERNAL_URL` for that by itself.
 
 ## Monitoring
 
@@ -132,7 +132,7 @@ SENTRY_TRACES_SAMPLE_RATE=0.15
 LOG_LEVEL=info
 ```
 
-The frontend has its own `VITE_SENTRY_DSN` in the root `.env`.
+Browser crashes are sent to `/api/telemetry/errors`. The API logs them and passes them to Sentry, so the frontend needs no Sentry setting of its own.
 
 ## Database migrations
 

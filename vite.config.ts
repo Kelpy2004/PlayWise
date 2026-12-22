@@ -38,8 +38,7 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks: {
-          'react-vendor': ['react', 'react-dom', 'react-router-dom'],
-          'sentry': ['@sentry/react']
+          'react-vendor': ['react', 'react-dom', 'react-router-dom']
         }
       }
     }

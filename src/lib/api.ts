@@ -173,10 +173,8 @@ export const api = {
     }),
   trackEvent: (body: TelemetryEventPayload & { sessionId: string; path?: string }, token?: string | null) =>
     request<{ ok: true }>('/telemetry/events', { method: 'POST', body, token }),
-  reportClientError: (
-    body: { sessionId: string; path?: string; message: string; stack?: string; meta?: Record<string, unknown> },
-    token?: string | null
-  ) => request<{ ok: true }>('/telemetry/errors', { method: 'POST', body, token }),
+  reportClientError: (body: { sessionId: string; path?: string; message: string; stack?: string; meta?: Record<string, unknown> }) =>
+    request<{ ok: true }>('/telemetry/errors', { method: 'POST', body }),
   fetchAccountOverview: (token: string) => request<AccountOverview>('/users/me/overview', { token }),
   exportAccount: (token: string) => request<unknown>('/users/me/export', { token }),
   deleteAccount: (body: { username: string }, token: string) =>

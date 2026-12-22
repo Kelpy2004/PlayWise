@@ -7,7 +7,7 @@ const CONTENT_SECURITY_POLICY = {
   'font-src': ["'self'"],
   // cover art and deal images come from many store CDNs
   'img-src': ["'self'", 'data:', 'blob:', 'https:'],
-  'connect-src': ["'self'", 'https://playwise-cda1.onrender.com', 'https://*.sentry.io'],
+  'connect-src': ["'self'", 'https://playwise-cda1.onrender.com'],
   'object-src': ["'none'"],
   'base-uri': ["'self'"],
   'form-action': ["'self'"],

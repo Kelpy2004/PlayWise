@@ -84,6 +84,8 @@ function createApp() {
     accountLimiter
   )
   app.use('/api/assistant', createLimiter(10 * MINUTE_MS, env.ASSISTANT_RATE_LIMIT_MAX))
+  // each report counts against the sentry quota
+  app.use('/api/telemetry/errors', createLimiter(10 * MINUTE_MS, 20))
 
   // most answers depend on who is asking, the public ones opt in with allowCdnCopy
   app.use('/api', (_req, res, next) => {
@@ -92,7 +94,7 @@ function createApp() {
   })
 
   app.get('/api/health', (_req, res) => {
-    res.json({ ok: true, databaseReady: isDatabaseReady() })
+    res.json({ ok: true, databaseReady: isDatabaseReady(), uptimeMinutes: Math.floor(process.uptime() / 60) })
   })
 
   // separate from /api/health because a host may restart the app when that one fails, and a restart won't fix the database

@@ -35,7 +35,7 @@ Buying a game usually means a store page, two deal trackers and an esports site 
 | Frontend | React 18, TypeScript, Vite, React Router, Tailwind, Framer Motion, Sentry |
 | Backend | Node 22, Express 5, Prisma, PostgreSQL, Zod, JWT, Nodemailer, Helmet, pino |
 | Data sources | IGDB catalog, IsThereAnyDeal and CheapShark prices, store feeds, tournament APIs, Gemini |
-| Testing | Vitest and Supertest |
+| Testing | Vitest and Supertest, with real Postgres tests that run from the migrations |
 | Deploy | Vercel for the frontend, Render for the API, Supabase Postgres |
 
 ## Run it locally
@@ -51,10 +51,10 @@ npm start
 
 Open http://localhost:4000. With `DATABASE_URL` left empty the API runs in demo mode on an in-memory store, which is enough to click through every page.
 
-To run against Postgres, set `DATABASE_URL` in `backend/.env` and create the tables:
+To run against Postgres, set `DATABASE_URL` in `backend/.env` and apply the migrations:
 
 ```bash
-npm --prefix backend run db:push
+npm --prefix backend run db:migrate
 ```
 
 For frontend work with hot reload, run the two halves separately:
@@ -67,10 +67,11 @@ npm run dev:backend
 ## Tests
 
 ```bash
-npm --prefix backend test
+npm --prefix backend test        # API tests on the demo store, no network
+npm --prefix backend run test:db # the same flows against a real Postgres
 ```
 
-The API tests run on the demo store and never touch the network.
+`test:db` starts a throwaway Postgres on your machine and builds the schema from `prisma/migrations`. CI runs it against a Postgres service container.
 
 ## Project structure
 
@@ -84,7 +85,7 @@ The API tests run on the demo store and never touch the network.
 │   ├── services/           user accounts, OAuth, email verification
 │   ├── lib/                env, tokens, logging, database clients
 │   ├── utils/              catalog, pricing, deals, news, tournaments, email
-│   └── prisma/             database schema
+│   └── prisma/             schema and migrations
 └── docs/                   architecture, API and environment notes
 ```
 

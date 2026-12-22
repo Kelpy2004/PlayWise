@@ -134,9 +134,34 @@ LOG_LEVEL=info
 
 The frontend has its own `VITE_SENTRY_DSN` in the root `.env`.
 
+## Database migrations
+
+The schema is versioned in `backend/prisma/migrations`. Deploy changes with:
+
+```bash
+npm --prefix backend run db:migrate
+```
+
+On Render, run this as part of the build or pre-deploy command so the schema is in place before the new code starts.
+
+The production database was created with `prisma db push` before migrations existed. Before the first `db:migrate` there, do this once from `backend/` with `DATABASE_URL` pointing at production. First check that the live schema matches `schema.prisma`, which should print an empty migration:
+
+```bash
+npx prisma migrate diff --from-url "$DATABASE_URL" --to-schema-datamodel prisma/schema.prisma --script
+```
+
+Then mark the first migration as already applied:
+
+```bash
+npx prisma migrate resolve --applied 0_init
+```
+
+To change the schema later, edit `schema.prisma` and run `npm --prefix backend run db:migrate:new` against a local database. That creates a new migration to commit.
+
 ## Deployment checklist
 
 - Set `NODE_ENV`, `DATABASE_URL`, `APP_ORIGIN` and a strong `JWT_SECRET` on the API host.
 - Set `TRUST_PROXY` to match the number of proxies in front of the API.
 - Add each OAuth callback URL in the provider's console.
+- Run migrations before starting the new version.
 - Check `/api/health/ready`, `/sitemap.xml` and `/robots.txt` after deploying. The Production check workflow does this every 6 hours, and GitHub emails me when it fails.

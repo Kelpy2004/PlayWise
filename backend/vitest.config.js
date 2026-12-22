@@ -10,6 +10,7 @@ module.exports = defineConfig({
     fileParallelism: false,
     setupFiles: ['./__tests__/helpers/vitest-env.js'],
     include: ['__tests__/**/*.test.js'],
+    exclude: ['__tests__/db/**', 'node_modules/**'],
     coverage: {
       provider: 'v8',
       include: ['app.js', 'routes/**', 'services/**', 'utils/**', 'middleware/**', 'lib/**'],

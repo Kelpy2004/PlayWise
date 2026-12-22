@@ -34,7 +34,7 @@ The frontend handles discovery, game pages, the wishlist, auth screens and the a
 
 Postgres stores users and provider accounts, games, comments and reactions, favorites, price history and timing snapshots, price alerts, deals and deal subscriptions, tournaments and their subscriptions, newsletter subscribers and a log of sent notifications.
 
-The schema lives in `backend/prisma/schema.prisma`. Most reads and writes go through Prisma. Account queries use plain `pg` through `backend/lib/postgres.js`, because those flows need explicit transactions and compare-and-set updates.
+The schema is managed by Prisma migrations in `backend/prisma/migrations`. Most reads and writes go through Prisma. Account queries use plain `pg` through `backend/lib/postgres.js`, because those flows need explicit transactions and compare-and-set updates.
 
 Prices are stored as floats. They come from third-party APIs as display values and are never summed or charged, so the rounding a float can introduce has no effect.
 

@@ -243,7 +243,7 @@ export default function HomePage() {
           </div>
           <h1 className="rise" style={{ fontFamily: 'var(--fd)', fontSize: 'clamp(46px,7vw,92px)', lineHeight: 0.92, fontWeight: 800, letterSpacing: '-.04em', margin: '22px 0 0', transitionDelay: '.05s' }}>
             STOP<br />
-            <span style={{ display: 'inline-block', background: 'var(--lime)', color: '#0b0a12', padding: '0 .1em', marginTop: '.08em', border: '3px solid var(--bd)', boxShadow: '6px 6px 0 var(--hard)', transform: 'rotate(-1.5deg)' }}>SITE-HOPPING.</span>
+            <span style={{ display: 'inline-block', background: 'var(--lime)', color: '#0b0a12', padding: '0 .1em', marginTop: '.08em', border: '3px solid var(--bd)', boxShadow: '6px 6px 0 var(--hard)', transform: 'rotate(-1.5deg)' }}>SITE-<br />HOPPING.</span>
           </h1>
           <p className="rise" style={{ fontSize: 'clamp(16px,1.8vw,19px)', color: 'var(--tx2,#aaa3c6)', maxWidth: '46ch', margin: '30px 0 0', lineHeight: 1.55, transitionDelay: '.1s' }}>
             Deals and free games from Steam, Epic, Xbox and Ubisoft, with live tournaments and gaming news on the same screen.

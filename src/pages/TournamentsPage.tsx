@@ -261,36 +261,38 @@ export default function TournamentsPage() {
         {!dataset.length ? <LoadNotice state={loadState} what="tournaments" /> : <div className="tourney-workspace" style={{ display: 'flex', gap: 18, alignItems: 'flex-start' }}>
           {/* Game rail */}
           <aside style={{ position: 'sticky', top: 78, flexShrink: 0, alignSelf: 'flex-start' }}>
-            <div className="rail game-rail" style={{ display: 'flex', flexDirection: 'column', alignItems: 'stretch', gap: 8, width: 156, ...card, borderRadius: 20, boxShadow: '5px 6px 0 var(--hard)', padding: '12px 10px', maxHeight: 'calc(100vh - 102px)', overflowY: 'auto' }}>
+            <div className="game-rail" style={{ display: 'flex', flexDirection: 'column', alignItems: 'stretch', gap: 8, width: 156, ...card, borderRadius: 20, boxShadow: '5px 6px 0 var(--hard)', padding: '12px 10px', maxHeight: 'calc(100vh - 102px)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'var(--bg,#0b0a12)', border: '2px solid var(--line2,#3a3460)', borderRadius: 11, padding: '8px 10px', marginBottom: 4 }}>
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--tx3,#736c92)" strokeWidth="2.4"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.2-3.2" /></svg>
                 <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Game" style={{ background: 'none', border: 'none', outline: 'none', color: 'var(--tx,#f6f4ff)', font: 'inherit', fontSize: 13, width: '100%', minWidth: 0 }} />
               </div>
-              <div style={{ fontFamily: 'var(--fm)', fontSize: 9.5, fontWeight: 700, letterSpacing: '.12em', color: 'var(--tx3,#736c92)', textTransform: 'uppercase', padding: '4px 2px 2px' }}>Games</div>
-              {railGames.map((g) => {
-                const on = g.slug === activeGame
-                return (
-                  <button key={g.slug} className="press" onClick={() => { setActiveGame(g.slug); setOpenMenu(null) }} style={{ position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 5, background: 'none', border: 'none', cursor: 'pointer', padding: '6px 2px' }}>
-                    <span style={{ position: 'absolute', left: -8, top: '50%', transform: 'translateY(-50%)', width: 5, height: on ? 30 : 0, borderRadius: 4, background: g.accent, transition: 'height .25s var(--ease)' }} />
-                    <span style={{ position: 'relative', width: 80, height: 80, borderRadius: 19, background: on ? 'var(--card,#1a1630)' : 'var(--card2,#221c3c)', border: `2.5px solid ${on ? 'var(--bd,#f6f4ff)' : 'var(--line2,#3a3460)'}`, boxShadow: on ? `3px 3px 0 ${g.accent}` : 'none', transform: on ? 'translateY(-1px)' : 'none', display: 'grid', placeItems: 'center', overflow: 'hidden', fontFamily: 'var(--fd)', fontWeight: 800, fontSize: 19, color: 'var(--tx,#f6f4ff)', transition: 'border-color .2s,box-shadow .2s,transform .2s' }}>
-                      {covers[g.slug] ? (
-                        <img src={covers[g.slug]} alt={g.name} loading="lazy" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', opacity: on ? 1 : 0.82 }} />
-                      ) : (
-                        g.abbr
-                      )}
-                      <span style={{ position: 'absolute', top: -7, right: -7, minWidth: 20, height: 20, padding: '0 4px', borderRadius: 10, background: g.accent, border: '2px solid var(--bd,#f6f4ff)', color: '#0b0a12', fontFamily: 'var(--fm)', fontWeight: 700, fontSize: 10.5, display: 'grid', placeItems: 'center', zIndex: 1 }}>{g.count}</span>
-                    </span>
-                    <span style={{ fontFamily: 'var(--fm)', fontSize: 11, fontWeight: 600, color: on ? 'var(--tx,#f6f4ff)' : 'var(--tx3,#736c92)', maxWidth: 114, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{g.name}</span>
+              <div className="wide-only" style={{ fontFamily: 'var(--fm)', fontSize: 9.5, fontWeight: 700, letterSpacing: '.12em', color: 'var(--tx3,#736c92)', textTransform: 'uppercase', padding: '4px 2px 2px' }}>Games</div>
+              <div className="rail game-rail-list" style={{ display: 'flex', flexDirection: 'column', alignItems: 'stretch', gap: 8, margin: '0 -10px', padding: '4px 10px', overflowY: 'auto' }}>
+                {railGames.map((g) => {
+                  const on = g.slug === activeGame
+                  return (
+                    <button key={g.slug} className="press" onClick={() => { setActiveGame(g.slug); setOpenMenu(null) }} style={{ position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 5, background: 'none', border: 'none', cursor: 'pointer', padding: '6px 2px' }}>
+                      <span style={{ position: 'absolute', left: -8, top: '50%', transform: 'translateY(-50%)', width: 5, height: on ? 30 : 0, borderRadius: 4, background: g.accent, transition: 'height .25s var(--ease)' }} />
+                      <span style={{ position: 'relative', width: 80, height: 80, borderRadius: 19, background: on ? 'var(--card,#1a1630)' : 'var(--card2,#221c3c)', border: `2.5px solid ${on ? 'var(--bd,#f6f4ff)' : 'var(--line2,#3a3460)'}`, boxShadow: on ? `3px 3px 0 ${g.accent}` : 'none', transform: on ? 'translateY(-1px)' : 'none', display: 'grid', placeItems: 'center', fontFamily: 'var(--fd)', fontWeight: 800, fontSize: 19, color: 'var(--tx,#f6f4ff)', transition: 'border-color .2s,box-shadow .2s,transform .2s' }}>
+                        {covers[g.slug] ? (
+                          <img src={covers[g.slug]} alt={g.name} loading="lazy" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', borderRadius: 16, opacity: on ? 1 : 0.82 }} />
+                        ) : (
+                          g.abbr
+                        )}
+                        <span style={{ position: 'absolute', top: -7, right: -7, minWidth: 20, height: 20, padding: '0 4px', borderRadius: 10, background: g.accent, border: '2px solid var(--bd,#f6f4ff)', color: '#0b0a12', fontFamily: 'var(--fm)', fontWeight: 700, fontSize: 10.5, display: 'grid', placeItems: 'center', zIndex: 1 }}>{g.count}</span>
+                      </span>
+                      <span style={{ fontFamily: 'var(--fm)', fontSize: 11, fontWeight: 600, color: on ? 'var(--tx,#f6f4ff)' : 'var(--tx3,#736c92)', maxWidth: 114, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{g.name}</span>
+                    </button>
+                  )
+                })}
+                {railGames.length === 0 && <div style={{ fontFamily: 'var(--fm)', fontSize: 10.5, color: 'var(--tx3,#736c92)', textAlign: 'center', padding: '14px 4px', lineHeight: 1.5 }}>No game matches “{query}”.</div>}
+                {rosterGames.length > RAIL_SIZE && (
+                  <button className="press" onClick={() => setShowMore((s) => !s)} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 5, background: 'none', border: 'none', cursor: 'pointer', padding: '8px 2px 4px', marginTop: 2, borderTop: '2px dashed var(--line2,#3a3460)' }}>
+                    <span style={{ width: 80, height: 60, borderRadius: 16, background: 'var(--bg,#0b0a12)', border: '2px dashed var(--line2,#3a3460)', display: 'grid', placeItems: 'center', color: 'var(--tx2,#aaa3c6)' }}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"><circle cx="5" cy="12" r="1.4" /><circle cx="12" cy="12" r="1.4" /><circle cx="19" cy="12" r="1.4" /></svg></span>
+                    <span style={{ fontFamily: 'var(--fm)', fontSize: 9.5, fontWeight: 600, color: 'var(--tx3,#736c92)' }}>{showMore ? 'Less' : 'More'}</span>
                   </button>
-                )
-              })}
-              {railGames.length === 0 && <div style={{ fontFamily: 'var(--fm)', fontSize: 10.5, color: 'var(--tx3,#736c92)', textAlign: 'center', padding: '14px 4px', lineHeight: 1.5 }}>No game matches “{query}”.</div>}
-              {rosterGames.length > RAIL_SIZE && (
-                <button className="press" onClick={() => setShowMore((s) => !s)} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 5, background: 'none', border: 'none', cursor: 'pointer', padding: '8px 2px 4px', marginTop: 2, borderTop: '2px dashed var(--line2,#3a3460)' }}>
-                  <span style={{ width: 80, height: 60, borderRadius: 16, background: 'var(--bg,#0b0a12)', border: '2px dashed var(--line2,#3a3460)', display: 'grid', placeItems: 'center', color: 'var(--tx2,#aaa3c6)' }}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"><circle cx="5" cy="12" r="1.4" /><circle cx="12" cy="12" r="1.4" /><circle cx="19" cy="12" r="1.4" /></svg></span>
-                  <span style={{ fontFamily: 'var(--fm)', fontSize: 9.5, fontWeight: 600, color: 'var(--tx3,#736c92)' }}>{showMore ? 'Less' : 'More'}</span>
-                </button>
-              )}
+                )}
+              </div>
             </div>
           </aside>
 
@@ -464,7 +466,7 @@ export default function TournamentsPage() {
                 <div style={{ fontFamily: 'var(--fd)', fontSize: 17, fontWeight: 800, letterSpacing: '-.02em' }}>Tourny Alert List</div>
                 <div style={{ fontFamily: 'var(--fm)', fontSize: 11.5, color: 'var(--tx2,#aaa3c6)', marginTop: 2 }}>Emails when events for your games start.</div>
               </div>
-              <button className="press" onClick={() => setAlertOpen(false)} style={{ width: 34, height: 34, flexShrink: 0, display: 'grid', placeItems: 'center', background: 'var(--bg,#0b0a12)', border: '2px solid var(--line2,#3a3460)', borderRadius: 10, cursor: 'pointer', color: 'var(--tx,#f6f4ff)' }}><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg></button>
+              <button className="press" aria-label="Close" onClick={() => setAlertOpen(false)} style={{ width: 34, height: 34, flexShrink: 0, display: 'grid', placeItems: 'center', background: 'var(--bg,#0b0a12)', border: '2px solid var(--line2,#3a3460)', borderRadius: 10, cursor: 'pointer', color: 'var(--tx,#f6f4ff)' }}><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg></button>
             </div>
             <div className="rail" style={{ flex: 1, overflowY: 'auto', padding: 16 }}>
               {/* where alerts go */}

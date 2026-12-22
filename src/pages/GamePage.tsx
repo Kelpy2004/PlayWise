@@ -907,16 +907,18 @@ export default function GamePage() {
                       <Icon name="storefront" size={14} style={{ color: 'var(--cyan-tx)' }} />
                       <span style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.15em', color: 'var(--cyan-tx)' }}>Live Stores</span>
                     </div>
-                    {(prices.stores || []).map(store => (
-                      <motion.a key={store.store} href={store.url || '#'} target="_blank" rel="noreferrer" whileHover={{ y: -2 }}
-                        style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: 12, borderRadius: 12, background: 'var(--metric-bg)', border: '1px solid var(--card-border)', marginBottom: 8, cursor: 'pointer', textDecoration: 'none' }}>
-                        <span style={{ fontSize: 14, fontWeight: 600, color: 'var(--ds-text)' }}>{store.store}</span>
-                        <div style={{ textAlign: 'right' }}>
-                          <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 14, fontWeight: 900, color: 'var(--cyan-tx)' }}>{store.currentPrice || 'View'}</span>
-                          {store.cut ? <span style={{ display: 'block', fontSize: 9, color: 'var(--cyan-tx)' }}>{store.cut}% off</span> : null}
-                        </div>
-                      </motion.a>
-                    ))}
+                    <div style={{ maxHeight: 340, overflowY: 'auto', paddingTop: 2 }}>
+                      {(prices.stores || []).map(store => (
+                        <motion.a key={store.store} href={store.url || '#'} target="_blank" rel="noreferrer" whileHover={{ y: -2 }}
+                          style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: 12, borderRadius: 12, background: 'var(--metric-bg)', border: '1px solid var(--card-border)', marginBottom: 8, cursor: 'pointer', textDecoration: 'none' }}>
+                          <span style={{ fontSize: 14, fontWeight: 600, color: 'var(--ds-text)' }}>{store.store}</span>
+                          <div style={{ textAlign: 'right' }}>
+                            <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 14, fontWeight: 900, color: 'var(--cyan-tx)' }}>{store.currentPrice || 'View'}</span>
+                            {store.cut ? <span style={{ display: 'block', fontSize: 9, color: 'var(--cyan-tx)' }}>{store.cut}% off</span> : null}
+                          </div>
+                        </motion.a>
+                      ))}
+                    </div>
                     {(!prices.stores || prices.stores.length === 0) && <p style={{ fontSize: 12, color: 'var(--muted-solid)' }}>No active stores.</p>}
                   </motion.div>
 

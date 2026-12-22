@@ -14,5 +14,8 @@ backend/data/runtime-store.json
 # design prototype exports (reference only, re-exportable)
 design/
 coverage/
+test-results/
+playwright-report/
+.lighthouseci/
 .cache/
 *.traineddata

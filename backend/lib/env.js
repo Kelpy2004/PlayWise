@@ -39,6 +39,7 @@ const envSchema = z.object({
   EMAIL_PROVIDER: z.string().default('smtp'),
   EMAIL_FROM: z.string().optional(),
   EMAIL_REPLY_TO: z.string().optional(),
+  BREVO_API_KEY: z.string().optional(),
   SMTP_HOST: z.string().optional(),
   SMTP_PORT: z.coerce.number().default(587),
   // coerce.boolean would read the text "false" as true

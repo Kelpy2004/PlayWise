@@ -13,7 +13,7 @@ const router = express.Router()
 
 const recommendationSchema = z.object({
   gameSlug: z.string().trim().min(1),
-  priceSnapshot: z.record(z.any()).nullable().optional(),
+  priceSnapshot: z.record(z.string(), z.any()).nullable().optional(),
   sessionId: z.string().trim().optional()
 })
 

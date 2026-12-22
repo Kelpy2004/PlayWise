@@ -42,7 +42,7 @@ const upsertTournamentSchema = z.object({
   startsAt: z.string().datetime(),
   endsAt: z.string().datetime().optional().nullable(),
   status: z.enum(['UPCOMING', 'LIVE_NOW', 'ENDED']).optional(),
-  metadata: z.record(z.any()).optional().nullable()
+  metadata: z.record(z.string(), z.any()).optional().nullable()
 })
 
 router.get(

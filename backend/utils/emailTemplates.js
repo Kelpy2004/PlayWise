@@ -99,21 +99,6 @@ function newsletterCampaignEmail({ heading, intro, lines = [] }) {
   })
 }
 
-function verificationEmail({ username, verifyUrl, expiresInHours }) {
-  return renderLayout({
-    title: 'Verify your PlayWise account',
-    heading: 'Confirm your email to activate PlayWise',
-    intro: `Hi ${username}, your account is almost ready.`,
-    bodyLines: [
-      'Use the button below to verify your email address and unlock sign in with this account.',
-      `This link will expire in ${expiresInHours} hour${expiresInHours === 1 ? '' : 's'}.`
-    ],
-    ctaLabel: 'Verify email',
-    ctaUrl: verifyUrl,
-    footerNote: 'If you did not create this PlayWise account, you can ignore this email.'
-  })
-}
-
 function welcomeEmail({ username, loginUrl }) {
   return renderLayout({
     title: 'Welcome to PlayWise',
@@ -199,6 +184,5 @@ module.exports = {
   signInNoticeEmail,
   tournamentLiveEmail,
   tournamentSoonEmail,
-  verificationEmail,
   welcomeEmail
 }

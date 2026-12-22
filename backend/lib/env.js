@@ -41,7 +41,8 @@ const envSchema = z.object({
   EMAIL_REPLY_TO: z.string().optional(),
   SMTP_HOST: z.string().optional(),
   SMTP_PORT: z.coerce.number().default(587),
-  SMTP_SECURE: z.coerce.boolean().default(false),
+  // coerce.boolean would read the text "false" as true
+  SMTP_SECURE: z.string().optional().transform((value) => value === 'true'),
   SMTP_USER: z.string().optional(),
   SMTP_PASS: z.string().optional(),
   PRICE_ALERT_JOB_INTERVAL_MS: z.coerce.number().default(5 * 60 * 1000),
@@ -61,6 +62,10 @@ const envSchema = z.object({
   PANDASCORE_API_TOKEN: z.string().optional()
 })
 
-const env = envSchema.parse(process.env)
+function parseEnv(source) {
+  return envSchema.parse(source)
+}
 
-module.exports = { env }
+const env = parseEnv(process.env)
+
+module.exports = { env, parseEnv }

@@ -1,79 +1,75 @@
-# PlayWise Architecture
+# Architecture
 
-This document explains how the main PlayWise systems fit together.
-
-## High-Level Flow
+## Overview
 
 ```text
-React UI
-  -> Express REST API
-  -> PostgreSQL / Prisma models
-  -> External APIs and notification workers
+Browser (React SPA on Vercel)
+  |  /api/* is rewritten to the API host
+  v
+Express API on Render
+  |-- Postgres on Supabase (Prisma and pg)
+  |-- background jobs in the same process
+  '-- third-party APIs: IGDB, IsThereAnyDeal, store feeds, tournament APIs, Gemini, email
 ```
 
-The frontend is responsible for discovery, game detail pages, auth screens, wishlist interactions, compatibility inputs, pricing visuals, and assistant UI. The backend owns validation, persistence, auth, catalog sync, pricing lookup, tournament discovery, notification scheduling, and monitoring.
+The frontend handles discovery, game pages, the wishlist, auth screens and the assistant UI. The backend owns validation, persistence, auth, catalog sync, pricing, tournament discovery, notifications and monitoring. Third-party keys only live on the backend.
 
-## Frontend Layers
+## Frontend
 
-- `src/pages` contains route-level screens such as home, game detail, auth, admin, tournament, and browse pages.
-- `src/context` stores app-wide user session state.
-- `src/lib` centralizes API access and client helpers.
-- `src/components` contains reusable UI sections and product widgets.
+- `src/pages` holds route-level screens. Heavy pages such as the game page are lazy-loaded.
+- `src/context` holds app-wide state: session, theme and the app shell.
+- `src/lib` holds the API client and data helpers.
+- `src/data/gameLibrary.json` is the curated list of featured and open-source games. It ships as its own chunk, so only the pages that read it download it.
 
-The frontend calls the backend through REST endpoints and keeps local UI state limited to interaction state, filters, active selections, and optimistic feedback.
+## Backend
 
-## Backend Layers
+- `backend/server.js` only boots the process: it connects the database, starts jobs and listens.
+- `backend/app.js` builds the Express app: security headers, CORS, rate limits, logging, routes and the error handler. Tests import it directly without starting a server.
+- `backend/routes` has one module per API area. Routes parse input and shape responses.
+- `backend/services` holds account logic shared by several routes: user accounts, OAuth and email verification.
+- `backend/lib` holds the env schema, token helpers, logging and database clients.
+- `backend/utils` holds the product services: catalog, pricing, deals, news, tournaments, email and jobs.
 
-- `backend/server.js` boots Express, middleware, routes, static assets, database startup, seeds, catalog sync, and notification jobs.
-- `backend/routes` contains feature-specific REST route modules.
-- `backend/lib` contains shared environment, HTTP, logging, PostgreSQL, and Prisma helpers.
-- `backend/utils` contains product services such as catalog sync, email templates, notification jobs, SEO, tournament discovery, and runtime fallback storage.
-- `backend/prisma/schema.prisma` documents the SQL-backed domain model.
+## Data
 
-## Data Model Areas
+Postgres stores users and provider accounts, games, comments and reactions, favorites, price history and timing snapshots, price alerts, deals and deal subscriptions, tournaments and their subscriptions, newsletter subscribers and a log of sent notifications.
 
-The database stores:
+The schema lives in `backend/prisma/schema.prisma`. Most reads and writes go through Prisma. Account queries use plain `pg` through `backend/lib/postgres.js`, because those flows need explicit transactions and compare-and-set updates.
 
-- Users, provider accounts, and email verification tokens.
-- Games, catalog metadata, pricing signals, and game views.
-- Comments, game reactions, comment reactions, and favorites.
-- Saved hardware profiles and compatibility-related user data.
-- Price alerts, newsletter subscribers, tournament subscriptions, and notification deliveries.
-- Telemetry and recommendation snapshots.
+Prices are stored as floats. They come from third-party APIs as display values and are never summed or charged, so the rounding a float can introduce has no effect.
 
-## Auth And Account System
+## Demo mode
 
-PlayWise supports password-based auth, JWT sessions, Google OAuth, role-aware access, and email verification. Password accounts must verify their email before sign-in. OAuth users can receive sign-in notices for account security.
+When `DATABASE_URL` is empty, every route falls back to an in-memory store in `backend/utils/runtimeStore.js`, which is saved to `backend/data/runtime-store.json` between restarts. This lets anyone run the whole app without a database. Tests use the same store, with disk persistence turned off.
 
-## Notification System
+## Auth
 
-Notification workflows are split into three responsibilities:
+- Passwords are hashed with bcrypt (12 rounds).
+- Sessions are JWTs signed with `JWT_SECRET`. Each token type has its own audience (session, password reset, OAuth state), so a token issued for one purpose is rejected everywhere else.
+- A password reset link carries a fingerprint of the current password hash. Once the password changes the fingerprint no longer matches, so each link works only once. The update itself is a compare-and-set on the old hash.
+- OAuth state is a short-lived signed token, which protects the callback from forged requests.
+- An OAuth sign-in only links to an existing account when the provider says the email is verified. Microsoft does not guarantee that for every account type, so Microsoft emails are never used for linking.
+- Admin rights come only from `ADMIN_EMAILS` or `ADMIN_SETUP_CODE` at sign-up.
+- The frontend keeps the session token in `localStorage`. A strict Content Security Policy blocks third-party and inline scripts, which limits what an injected script could reach.
 
-- Subscription routes store user intent for price, tournament, and newsletter updates.
-- Scheduler jobs periodically evaluate price and tournament data.
-- Email helpers render and send verification, welcome, price, tournament, and newsletter-style messages.
+## Background jobs
 
-Duplicate-notification prevention is handled by storing delivery records and last notification state.
+Price alerts, tournament reminders, deal refreshes and news warm-up run on timers inside the API process. This works because the API runs as a single instance. Running more than one instance would send duplicate emails, and the jobs would need a lock or a separate worker first.
 
-## External Integrations
+## Security
 
-PlayWise is designed to keep external APIs behind backend services so frontend pages do not depend directly on third-party credentials.
+- Helmet sets security headers, including a Content Security Policy. `vercel.json` sends the same policy for the static frontend.
+- CORS only allows `APP_ORIGIN`, `CORS_ORIGINS` and localhost in development.
+- Login, registration, password reset and the assistant have their own tighter rate limits on top of the global one.
+- Logs redact authorization headers and cookies.
+- `/api/health` only reports whether the API and database are up. Integration status and analytics need an admin token.
 
-- Game catalog and metadata enrichment: IGDB and related catalog sources.
-- Pricing signals: ITAD/CheapShark-style store and discount sources.
-- Tournament discovery: start.gg registration/event data.
-- Assistant responses: Gemini API with fallback behavior.
+## External services
+
+- Game catalog: IGDB.
+- Prices and price history: IsThereAnyDeal, with CheapShark as a fallback.
+- Deals and free games: Steam, Epic Games Store, Xbox and Ubisoft feeds.
+- Tournaments: start.gg, FACEIT and PandaScore.
+- Assistant: Gemini, with built-in answers when no key is set or the call fails.
+- Email: Brevo over HTTPS, or any SMTP provider.
 - Monitoring: Sentry.
-- Email delivery: SMTP-compatible providers such as Gmail SMTP.
-
-## Runtime Fallback
-
-When a SQL database is not available, some flows can use runtime fallback storage for development. Production should use PostgreSQL so user activity, alerts, comments, and account records persist reliably.
-
-## Production Concerns
-
-- Keep secrets out of Git and configure them through deployment environment variables.
-- Use PostgreSQL/Supabase session pooling where needed to avoid connection exhaustion.
-- Keep notification batch sizes and scheduler intervals conservative for free-tier email providers.
-- Monitor backend errors and external API failures through Sentry and structured logs.
-- Treat SEO routes and sitemap output as part of deployment readiness.

@@ -7,11 +7,14 @@ const { env } = require('./env')
 const AUDIENCE = {
   session: 'playwise:session',
   passwordReset: 'playwise:password-reset',
-  oauthState: 'playwise:oauth-state'
+  oauthState: 'playwise:oauth-state',
+  unsubscribe: 'playwise:unsubscribe'
 }
 
 const PASSWORD_RESET_TTL = '1h'
 const OAUTH_STATE_TTL = '10m'
+// people open old emails, and the worst a leaked link can do is stop some alerts
+const UNSUBSCRIBE_TTL = '1y'
 
 function sign(payload, audience, expiresIn) {
   return jwt.sign(payload, env.JWT_SECRET, { audience, expiresIn })
@@ -73,12 +76,27 @@ function verifyOAuthState(token) {
   }
 }
 
+function signUnsubscribeToken(email, alerts) {
+  return sign({ email, alerts }, AUDIENCE.unsubscribe, UNSUBSCRIBE_TTL)
+}
+
+function verifyUnsubscribeToken(token) {
+  try {
+    const { email, alerts } = verify(token, AUDIENCE.unsubscribe)
+    return { email, alerts }
+  } catch {
+    return null
+  }
+}
+
 module.exports = {
   passwordFingerprint,
   signOAuthState,
   signPasswordResetToken,
   signSessionToken,
+  signUnsubscribeToken,
   verifyOAuthState,
   verifyPasswordResetToken,
-  verifySessionToken
+  verifySessionToken,
+  verifyUnsubscribeToken
 }

@@ -22,7 +22,7 @@ Check a game before you buy it. Live prices, price history, deals, free games, t
 
 Buying a game usually means a store page, two deal trackers and an esports site open at once. You want to know if it's on sale, whether it was ever cheaper, and if anything is happening around it. PlayWise puts those answers on one page.
 
-The API runs on a free plan, so the first load can be slow if the server was asleep.
+The API runs on a free plan and calls itself every ten minutes to stay awake. It can still be slow for a minute after an update.
 
 ## What it does
 

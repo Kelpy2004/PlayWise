@@ -2,6 +2,8 @@ const fs = require('fs')
 const path = require('path')
 
 const RUNTIME_STORE_PATH = path.resolve(__dirname, '../data/runtime-store.json')
+// tests must start from a known state, not whatever the last local run left on disk
+const PERSIST_TO_DISK = process.env.NODE_ENV !== 'test'
 
 const store = {
   users: [],
@@ -71,6 +73,8 @@ function syncCountersFromStore() {
 }
 
 function saveRuntimeStore() {
+  if (!PERSIST_TO_DISK) return
+
   try {
     ensureDirectory(RUNTIME_STORE_PATH)
     fs.writeFileSync(
@@ -99,12 +103,14 @@ function saveRuntimeStore() {
         2
       )
     )
-  } catch (_) {
+  } catch {
     // Keep demo mode usable even if local persistence fails.
   }
 }
 
 function loadRuntimeStore() {
+  if (!PERSIST_TO_DISK) return
+
   try {
     if (!fs.existsSync(RUNTIME_STORE_PATH)) return
 
@@ -127,7 +133,7 @@ function loadRuntimeStore() {
     store.recommendationSnapshots = Array.isArray(payload.recommendationSnapshots) ? payload.recommendationSnapshots : []
     store.runtimeErrors = Array.isArray(payload.runtimeErrors) ? payload.runtimeErrors : []
     syncCountersFromStore()
-  } catch (_) {
+  } catch {
     // Ignore malformed persistence files and continue with an empty demo store.
   }
 }

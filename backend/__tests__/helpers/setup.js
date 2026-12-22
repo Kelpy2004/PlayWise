@@ -1,18 +1,10 @@
 const express = require('express')
-const helmet = require('helmet')
-const cors = require('cors')
 
-delete process.env.DATABASE_URL
-delete process.env.DIRECT_DATABASE_URL
-
+// a bare app for testing one router at a time, the full middleware stack is covered by appSecurity.test.js
 function createTestApp() {
   const app = express()
-
-  app.use(helmet({ contentSecurityPolicy: false }))
-  app.use(cors({ origin: true, credentials: true }))
   app.use(express.json({ limit: '1mb' }))
   app.use(express.urlencoded({ extended: true }))
-
   return app
 }
 

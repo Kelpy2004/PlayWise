@@ -5,6 +5,7 @@ const express = require('express')
 const rateLimit = require('express-rate-limit')
 const helmet = require('helmet')
 
+const { CONTENT_SECURITY_POLICY } = require('./lib/contentSecurityPolicy')
 const { env } = require('./lib/env')
 const { httpLogger } = require('./lib/logger')
 const { isDatabaseReady } = require('./lib/prisma')
@@ -60,7 +61,7 @@ function createApp() {
   // render's proxy sets X-Forwarded-For, without this every visitor shares its IP and one rate-limit bucket
   app.set('trust proxy', env.TRUST_PROXY)
 
-  app.use(helmet({ contentSecurityPolicy: false }))
+  app.use(helmet({ contentSecurityPolicy: { useDefaults: false, directives: CONTENT_SECURITY_POLICY } }))
   app.use(cors({ origin: getAllowedOrigins(), credentials: true }))
   app.use(createLimiter(MINUTE_MS, env.API_RATE_LIMIT_MAX))
   app.use(express.json({ limit: '1mb' }))

@@ -201,7 +201,7 @@ export default function TimeMachine() {
       const dt = q('[data-tm="date"]'); if (dt) dt.textContent = shortDate(time)
       const ref = game.regular || game.points[0].amount
       const pct = Math.round((1 - price / ref) * 100)
-      const dl = q('[data-tm="delta"]'); if (dl) { dl.textContent = `${pct >= 0 ? `−${pct}` : `+${-pct}`}% vs list price`; dl.style.background = pct >= 50 ? 'var(--lime)' : pct > 0 ? 'var(--cyan)' : 'var(--line2,#3a3460)' }
+      const dl = q('[data-tm="delta"]'); if (dl) { dl.textContent = `${pct >= 0 ? `−${pct}` : `+${-pct}`}% vs list price`; dl.style.background = pct >= 50 ? 'var(--lime)' : pct > 0 ? 'var(--cyan)' : 'var(--line2,#3a3460)'; dl.style.color = pct > 0 ? '#0b0a12' : '#fff' }
       const low = q('[data-tm="low"]'); if (low) low.textContent = fmtMoney(c.min, game.currency)
     }
 

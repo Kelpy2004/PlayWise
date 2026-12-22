@@ -13,6 +13,7 @@ import {
   type NewsVM,
   type TournVM,
 } from '../lib/homeData'
+import { showOriginal } from '../lib/sizedImage'
 import CardLink from '../components/CardLink'
 import LoadNotice, { type LoadState } from '../components/LoadNotice'
 import TimeMachine from '../components/home/TimeMachine'
@@ -345,7 +346,7 @@ export default function HomePage() {
               <div style={{ position: 'relative', height: 'clamp(220px,28vw,310px)', overflow: 'hidden', borderBottom: '3px solid var(--bd,#f6f4ff)' }}>
                 {newsLead.image ? (
                   <div className="lead-img-zoom" style={{ position: 'absolute', inset: 0 }}>
-                    <img src={newsLead.image} alt={newsLead.title} loading="lazy" decoding="async" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
+                    <img src={newsLead.image} alt={newsLead.title} loading="lazy" decoding="async" onError={(e) => showOriginal(e.currentTarget)} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
                     <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(6,5,12,.55), transparent 45%)' }} />
                   </div>
                 ) : (

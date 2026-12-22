@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react'
 
 import { api } from '../lib/api'
-import { sizedImage } from '../lib/sizedImage'
+import { showOriginal, sizedImage } from '../lib/sizedImage'
 import type { NewsItem, NewsSource, NewsSourceSlug } from '../types/api'
 import PageSeo from '../components/PageSeo'
 
@@ -98,7 +98,7 @@ function FeaturedNewsCard({ item }: { item: NewsItem }) {
     <a href={item.url} target="_blank" rel="noreferrer" className="leadcard" style={{ display: 'block', textDecoration: 'none', color: 'var(--tx,#f6f4ff)', ...card, borderRadius: 20, overflow: 'hidden', boxShadow: '6px 7px 0 var(--hard)' }}>
       <div style={{ position: 'relative', aspectRatio: '16 / 8', minHeight: 340, width: '100%', overflow: 'hidden', borderBottom: '2.5px solid var(--bd,#f6f4ff)', background: 'var(--panel,#120f1f)' }}>
         {item.image ? (
-          <img src={item.image} alt={item.title} loading="lazy" className="lead-img-zoom" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
+          <img src={item.image} alt={item.title} onError={(e) => showOriginal(e.currentTarget)} className="lead-img-zoom" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
         ) : (
           <div style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', background: 'var(--card2,#221c3c)' }}>
             <span style={{ fontFamily: 'var(--fd)', fontSize: 96, fontWeight: 800, color: 'rgba(255,255,255,.06)' }}>{getInitial(item.title)}</span>
@@ -130,7 +130,7 @@ function NewsCard({ item, delay = 0 }: { item: NewsItem; delay?: number }) {
     <a href={item.url} target="_blank" rel="noreferrer" className="gcard tcardin" style={{ display: 'flex', flexDirection: 'column', textDecoration: 'none', color: 'var(--tx,#f6f4ff)', ...card, borderRadius: 15, overflow: 'hidden', boxShadow: '4px 5px 0 var(--hard)', animationDelay: `${delay}ms` }}>
       <div style={{ position: 'relative', aspectRatio: '16 / 10', width: '100%', overflow: 'hidden', borderBottom: '2.5px solid var(--bd,#f6f4ff)', background: 'var(--panel,#120f1f)' }}>
         {item.image ? (
-          <img src={item.image} alt={item.title} loading="lazy" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
+          <img src={item.image} alt={item.title} loading="lazy" onError={(e) => showOriginal(e.currentTarget)} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
         ) : (
           <div style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', background: 'var(--card2,#221c3c)' }}>
             <span style={{ fontFamily: 'var(--fd)', fontSize: 52, fontWeight: 800, color: 'rgba(255,255,255,.06)' }}>{getInitial(item.title)}</span>

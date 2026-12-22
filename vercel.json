@@ -5,6 +5,13 @@
   "git": {
     "deploymentEnabled": { "feature/*": false, "fix/*": false, "dependabot/**": false }
   },
+  "images": {
+    "sizes": [960],
+    "qualities": [75],
+    "formats": ["image/webp"],
+    "domains": ["clan.akamai.steamstatic.com", "blogs.nvidia.com"],
+    "minimumCacheTTL": 2678400
+  },
   "rewrites": [
     { "source": "/games/:slug", "destination": "/api/game-page?slug=:slug" },
     { "source": "/sitemap.xml", "destination": "https://playwise-cda1.onrender.com/sitemap.xml" },

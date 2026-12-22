@@ -43,8 +43,15 @@ function getAllowedOrigins() {
   return env.NODE_ENV === 'production' ? configured : [...configured, ...DEV_ORIGINS]
 }
 
-function createLimiter(windowMs, limit) {
-  return rateLimit({ windowMs, limit, standardHeaders: true, legacyHeaders: false })
+function createLimiter(windowMs, limit, keyGenerator) {
+  return rateLimit({ windowMs, limit, keyGenerator, standardHeaders: true, legacyHeaders: false })
+}
+
+// visitors behind a shared proxy IP must not lock each other out, so attempts count per account
+function authAttemptKey(req) {
+  const { usernameOrEmail, email, token } = req.body || {}
+  const account = String(usernameOrEmail || email || token || '').trim().toLowerCase()
+  return `${req.ip}:${account}`
 }
 
 function createApp() {
@@ -59,6 +66,11 @@ function createApp() {
   app.use(express.json({ limit: '1mb' }))
   app.use(express.urlencoded({ extended: true }))
   app.use(httpLogger)
+
+  // login and password endpoints are what attackers brute force, the assistant spends paid API quota
+  const authLimiter = createLimiter(15 * MINUTE_MS, env.AUTH_RATE_LIMIT_MAX, authAttemptKey)
+  app.use(['/api/auth/login', '/api/auth/register', '/api/auth/forgot-password', '/api/auth/reset-password'], authLimiter)
+  app.use('/api/assistant', createLimiter(10 * MINUTE_MS, env.ASSISTANT_RATE_LIMIT_MAX))
 
   app.get('/api/health', (_req, res) => {
     res.json({ ok: true, databaseReady: isDatabaseReady() })

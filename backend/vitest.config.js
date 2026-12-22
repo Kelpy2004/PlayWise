@@ -12,7 +12,7 @@ module.exports = defineConfig({
     include: ['__tests__/**/*.test.js'],
     coverage: {
       provider: 'v8',
-      include: ['routes/**', 'utils/**', 'middleware/**', 'lib/http.js'],
+      include: ['app.js', 'routes/**', 'services/**', 'utils/**', 'middleware/**', 'lib/**'],
       exclude: ['node_modules', '__tests__', 'data']
     }
   }

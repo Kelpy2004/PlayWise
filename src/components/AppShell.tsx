@@ -72,7 +72,7 @@ function Header() {
     navigate(path, { state: { backgroundLocation: location, from: `${location.pathname}${location.search}` } })
 
   return (
-    <header ref={headerRef} style={{ position: 'sticky', top: 0, zIndex: 200, display: 'flex', alignItems: 'center', gap: 16, padding: '14px 26px', background: 'var(--bg,#0b0a12)', transition: 'box-shadow .3s ease' }}>
+    <header ref={headerRef} className="shell-header" style={{ position: 'sticky', top: 0, zIndex: 200, display: 'flex', alignItems: 'center', gap: 16, padding: '14px 26px', background: 'var(--bg,#0b0a12)', transition: 'box-shadow .3s ease' }}>
       <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 3, background: 'var(--grad)' }} />
       <button onClick={() => { navigate('/'); window.scrollTo({ top: 0, behavior: 'smooth' }) }} style={{ display: 'flex', alignItems: 'center', gap: 11, background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}>
         <span style={{ width: 42, height: 42, borderRadius: 13, background: 'var(--card,#1a1630)', border: '2.5px solid var(--bd,#f6f4ff)', boxShadow: '3px 3px 0 var(--vio)', display: 'grid', placeItems: 'center' }}>
@@ -83,7 +83,7 @@ function Header() {
         </span>
       </button>
 
-      <nav style={{ display: 'flex', alignItems: 'center', gap: 2, marginLeft: 10 }}>
+      <nav className="shell-nav" style={{ display: 'flex', alignItems: 'center', gap: 2, marginLeft: 10 }}>
         <NavBtn label="All Games" onClick={() => navigate('/games')} />
         <NavBtn label="Tournaments" onClick={() => navigate('/tournaments')} />
         <NavBtn label="Deals" onClick={() => navigate('/deals')} />
@@ -92,7 +92,7 @@ function Header() {
 
       <div style={{ flex: 1 }} />
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: 9, background: 'var(--card,#1a1630)', border: '2px solid var(--line2,#3a3460)', borderRadius: 11, padding: '8px 13px', width: 212 }}>
+      <div className="shell-search" style={{ display: 'flex', alignItems: 'center', gap: 9, background: 'var(--card,#1a1630)', border: '2px solid var(--line2,#3a3460)', borderRadius: 11, padding: '8px 13px', width: 212 }}>
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--tx3,#736c92)" strokeWidth="2.4"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.2-3.2" /></svg>
         <input
           ref={searchRef}
@@ -102,7 +102,7 @@ function Header() {
         />
       </div>
 
-      <button className="press" onClick={toggleTheme} title="Toggle theme" aria-label="Toggle theme" style={{ width: 42, height: 42, flexShrink: 0, display: 'grid', placeItems: 'center', background: 'var(--card,#1a1630)', border: '2px solid var(--bd,#f6f4ff)', borderRadius: 11, cursor: 'pointer', color: 'var(--tx,#f6f4ff)', boxShadow: '2px 2px 0 var(--hard)', transition: 'transform .1s,box-shadow .1s' }}>
+      <button className="press shell-theme" onClick={toggleTheme} title="Toggle theme" aria-label="Toggle theme" style={{ width: 42, height: 42, flexShrink: 0, display: 'grid', placeItems: 'center', background: 'var(--card,#1a1630)', border: '2px solid var(--bd,#f6f4ff)', borderRadius: 11, cursor: 'pointer', color: 'var(--tx,#f6f4ff)', boxShadow: '2px 2px 0 var(--hard)', transition: 'transform .1s,box-shadow .1s' }}>
         {theme === 'dark' ? (
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 13.5A8 8 0 1 1 10.5 4a6.3 6.3 0 0 0 9.5 9.5Z" /></svg>
         ) : (
@@ -112,7 +112,7 @@ function Header() {
 
       {user ? (
         <>
-          <span style={{ font: 'inherit', fontSize: 13.5, fontWeight: 700, color: 'var(--tx,#f6f4ff)', background: 'var(--card,#1a1630)', border: '2px solid var(--line2,#3a3460)', borderRadius: 11, padding: '9px 15px' }}>{user.username}</span>
+          <span className="wide-only" style={{ font: 'inherit', fontSize: 13.5, fontWeight: 700, color: 'var(--tx,#f6f4ff)', background: 'var(--card,#1a1630)', border: '2px solid var(--line2,#3a3460)', borderRadius: 11, padding: '9px 15px' }}>{user.username}</span>
           <button className="press" onClick={() => { void trackEvent({ category: 'auth', action: 'logout', label: user.username }, token); logout() }} style={{ font: 'inherit', fontSize: 13.5, fontWeight: 700, color: 'var(--tx,#f6f4ff)', background: 'var(--card,#1a1630)', border: '2px solid var(--bd,#f6f4ff)', borderRadius: 11, padding: '9px 15px', cursor: 'pointer', boxShadow: '2px 2px 0 var(--hard)', transition: 'transform .1s,box-shadow .1s' }}>Log out</button>
         </>
       ) : (
@@ -192,7 +192,7 @@ function MotionSwitcher() {
   const { direction, setDirection, toast } = useShell()
   const dirs: Direction[] = ['cinematic', 'arcade', 'liquid']
   return (
-    <div style={{ position: 'fixed', left: 22, bottom: 22, zIndex: 500 }}>
+    <div className="wide-only" style={{ position: 'fixed', left: 22, bottom: 22, zIndex: 500 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 7, background: 'var(--card,#1a1630)', border: '2.5px solid var(--bd,#f6f4ff)', borderRadius: 14, padding: 7, boxShadow: '4px 4px 0 var(--hard)' }}>
         <span style={{ fontFamily: 'var(--fm)', fontSize: 10, fontWeight: 700, letterSpacing: '.1em', color: 'var(--tx3,#736c92)', padding: '0 4px 0 6px' }}>MOTION</span>
         {dirs.map((d) => {

@@ -51,6 +51,20 @@ describe('title search', () => {
     expect(search(query)[0].exact).toBe(false)
   })
 
+  it('forgives a typo in a three letter word, without matching every title that has the other word', () => {
+    const hits = createTitleSearch(['Red Faction', 'Red Dead Redemption 2', 'God of War', 'God Eater'].map((title) => ({ title })))
+    const found = (query) => hits(query).map((hit) => [hit.game.title, hit.exact])
+    expect(found('red ded')).toEqual([['Red Dead Redemption 2', false]])
+    expect(found('god of wra')).toEqual([['God of War', false]])
+  })
+
+  it('puts the title that is one typo away above longer ones with similar words', () => {
+    const hits = createTitleSearch(['The Sims 4: City Living', 'SimCity', 'Dark Souls: Remastered', 'Dark Pals', 'Dark Souls'].map((title) => ({ title })))
+    const found = (query) => hits(query).map((hit) => hit.game.title)
+    expect(found('sim cty')).toEqual(['SimCity', 'The Sims 4: City Living'])
+    expect(found('dark sols')).toEqual(['Dark Souls', 'Dark Souls: Remastered', 'Dark Pals'])
+  })
+
   it('prefers a known short name over words that start the same', () => {
     const hits = createTitleSearch(['Call of Duty', 'Codenames', 'Metal Slug Tactics', 'Grand Theft Auto V'].map((title) => ({ title })))
     expect(hits('cod')[0].game.title).toBe('Call of Duty')

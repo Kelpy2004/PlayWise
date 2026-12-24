@@ -42,7 +42,9 @@ function countTypos(a, b, limit) {
 
 function hasTypo(typed, word) {
   // a wrong digit is a different game, not a typo
-  if (typed.length < 4 || /\d/.test(typed)) return false
+  if (typed.length < 3 || /\d/.test(typed)) return false
+  // one letter turns "ded" into "red" as easily as "dead", so short words have to start the same
+  if (typed.length === 3 && (word.length < 3 || typed[0] !== word[0])) return false
   const allowed = typed.length >= 8 ? 2 : 1
   return countTypos(typed, word, allowed) <= allowed
 }
@@ -75,8 +77,10 @@ function scoreTitle(query, entry) {
     weakest = Math.min(weakest, score)
   }
   const score = total / weights
-  if (score < 0.7 && hasTypo(query.joined, entry.joined)) return { score: 0.7, exact: false }
-  return { score, exact: weakest >= EXACT }
+  const exact = weakest >= EXACT
+  if (exact || !hasTypo(query.joined, entry.joined)) return { score, exact }
+  const oneTypo = countTypos(query.joined, entry.joined, 1) === 1
+  return { score: Math.max(score, oneTypo ? 0.9 : 0.7), exact }
 }
 
 // expects the most popular game first, equal matches keep that order

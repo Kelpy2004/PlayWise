@@ -39,6 +39,14 @@ test('a mistyped search shows the closest games and says they are not exact', as
   expect(document.body.textContent).toContain('No exact match for "elden rign"')
 })
 
+test('a card shows the game name even when the cover art has it too', async () => {
+  searchAnswer = () => Response.json({ match: 'found', games: [{ ...eldenRing, image: 'https://images.igdb.com/igdb/image/upload/t_cover_big/co4jni.jpg' }] })
+  openSearch('elden ring')
+
+  await vi.waitFor(() => expect(document.querySelector('a[href="/games/elden-ring"]')).toBeTruthy())
+  expect(document.querySelector('a[href="/games/elden-ring"]')!.textContent).toContain('Elden Ring')
+})
+
 test('a failed search says so instead of looking empty', async () => {
   searchAnswer = () => Response.json({ message: 'down' }, { status: 500 })
   openSearch('elden ring')
